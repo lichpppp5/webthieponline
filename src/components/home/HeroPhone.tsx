@@ -6,6 +6,7 @@ import { defaultContent, isTemplateHidden, samplePhotosFor, TEMPLATES, type Temp
 import { useSettings } from "@/lib/useSettings";
 import { InvitationView } from "@/components/invitation/InvitationView";
 import { TemplateThumb } from "@/components/invitation/TemplateThumb";
+import { Device } from "./Device";
 
 /** Số mẫu luân phiên ở đầu trang chủ: lấy các mẫu mới nhất (mẫu mới luôn được thêm ở đầu danh sách). */
 const HERO_COUNT = 6;
@@ -33,17 +34,17 @@ export function HeroPhone() {
       <div className="hero-glow" aria-hidden="true" style={{ background: `radial-gradient(circle, ${t.accent}66, transparent 68%)` }} />
       {/* Hai mẫu khác nghiêng phía sau cho thấy có nhiều kiểu thiệp; bấm để chuyển */}
       <button type="button" className="hero-back hero-back-l" onClick={() => setI(prevI)} aria-label={`Xem mẫu ${prev.name}`}>
-        <TemplateThumb key={prev.id} t={prev} live={false} />
+        <Device small><TemplateThumb key={prev.id} t={prev} live={false} /></Device>
       </button>
       <button type="button" className="hero-back hero-back-r" onClick={() => setI(nextI)} aria-label={`Xem mẫu ${next.name}`}>
-        <TemplateThumb key={next.id} t={next} live={false} />
+        <Device small><TemplateThumb key={next.id} t={next} live={false} /></Device>
       </button>
       <div className="float relative z-[2]">
-        <div className="phone-frame h-[600px]" key={id}>
-          <div className="inv-reveal">
+        <Device>
+          <div className="inv-reveal" key={id}>
             <InvitationView content={{ ...defaultContent(id), photos: samplePhotosFor(id, settings) }} templateId={id} mode="preview" showBrand={false} />
           </div>
-        </div>
+        </Device>
       </div>
       <div className="hero-cap">
         <span className="hero-dots">

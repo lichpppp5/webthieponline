@@ -1507,3 +1507,40 @@ html { scroll-behavior: smooth; }
 .hero-link:hover svg { transform: translateX(2px); }
 @media (max-width: 1360px) { .hero-back { display: none; } }
 @media (prefers-reduced-motion: reduce) { .hero-back { transition: none !important; } }
+
+/* =========================================================
+   KHUNG ĐIỆN THOẠI GIỐNG MÁY THẬT (đầu trang chủ)
+   ========================================================= */
+.device { position: relative; height: 624px; padding: 12px; border-radius: 56px;
+  background: linear-gradient(150deg, #4a4752 0%, #1b1a20 22%, #0e0d12 50%, #26242c 78%, #57535f 100%);
+  box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.22), inset 0 0 0 4px #070609, inset 0 0 0 5px rgba(255,255,255,.06),
+    0 2px 0 rgba(255,255,255,.08), 0 50px 90px -34px rgba(0,0,0,.7), 0 30px 50px -30px rgba(0,0,0,.5); }
+.device-screen { position: relative; height: 100%; border-radius: 44px; overflow: hidden; background: #000; isolation: isolate; }
+.device-scroll { position: absolute; inset: 0; overflow: auto; scrollbar-width: none; overscroll-behavior: contain; }
+.device-scroll::-webkit-scrollbar { display: none; }
+.device-scroll .inv-backdrop { height: 600px; margin-bottom: -600px; }
+.device-status { position: absolute; top: 0; left: 0; right: 0; z-index: 5; height: 48px; display: flex; align-items: center; justify-content: space-between; padding: 2px 24px 0 34px;
+  font: 600 14px/1 -apple-system, "SF Pro Text", "Be Vietnam Pro", system-ui, sans-serif; color: #fff; mix-blend-mode: difference; pointer-events: none; }
+.device-icons { display: inline-flex; align-items: center; gap: 5px; }
+.device-island { position: absolute; top: 11px; left: 50%; z-index: 6; width: 100px; height: 30px; translate: -50% 0; border-radius: 20px; background: #000; box-shadow: 0 0 0 1px rgba(255,255,255,.04); }
+.device-island::after { content: ""; position: absolute; right: 12px; top: 50%; width: 10px; height: 10px; translate: 0 -50%; border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #3a4a6a, #0b0f1a 60%); box-shadow: 0 0 0 1.5px #111; }
+.device-home { position: absolute; bottom: 8px; left: 50%; z-index: 5; width: 124px; height: 5px; translate: -50% 0; border-radius: 3px; background: #fff; mix-blend-mode: difference; opacity: .85; pointer-events: none; }
+.device-glare { position: absolute; inset: 0; z-index: 4; pointer-events: none; border-radius: inherit;
+  background: linear-gradient(118deg, rgba(255,255,255,.16) 0%, rgba(255,255,255,.05) 18%, rgba(255,255,255,0) 34%); }
+.device-btn { position: absolute; width: 4px; border-radius: 2px; background: linear-gradient(90deg, #1c1b21, #5a5663 60%, #2a2830); }
+.device-btn-a { left: -3px; top: 118px; height: 30px; }
+.device-btn-v1 { left: -3px; top: 172px; height: 58px; }
+.device-btn-v2 { left: -3px; top: 242px; height: 58px; }
+.device-btn-p { right: -3px; top: 196px; height: 92px; background: linear-gradient(270deg, #1c1b21, #5a5663 60%, #2a2830); }
+/* Bản nhỏ cho hai mẫu nghiêng phía sau */
+.device-sm { height: 100%; padding: 7px; border-radius: 36px; box-shadow: inset 0 0 0 1px rgba(255,255,255,.2), inset 0 0 0 3px #070609, 0 30px 50px -26px rgba(0,0,0,.65); }
+.device-sm .device-screen { border-radius: 29px; }
+.device-sm .device-scroll { overflow: hidden; }
+.device-sm .device-status { height: 32px; padding: 0 16px 0 22px; font-size: 10px; }
+.device-sm .device-icons svg { width: 12px; height: 8px; }
+.device-sm .device-island { top: 8px; width: 62px; height: 19px; }
+.device-sm .device-island::after { right: 7px; width: 6px; height: 6px; }
+.device-sm .device-home { width: 70px; height: 3.5px; bottom: 6px; }
+.hero-back { padding: 0; border: 0; border-radius: 36px; background: none; box-shadow: none; overflow: visible; }
+.device:not(.device-sm) .device-scroll .inv-cover.lay-korean { padding-top: 56px; }
