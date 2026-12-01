@@ -6,8 +6,8 @@ import { useEffect, useRef, useState, type ElementType, type ReactNode, type CSS
  * chỉ những phần tử nằm ngoài màn hình lúc trang tải mới bị ẩn rồi hiện dần.
  */
 export function Reveal({
-  children, as, delay = 0, className = "", style, variant = "up",
-}: { children: ReactNode; as?: ElementType; delay?: number; className?: string; style?: CSSProperties; variant?: "up" | "zoom" | "left" | "right" }) {
+  children, as, delay = 0, className = "", style, variant = "up", id,
+}: { children: ReactNode; as?: ElementType; delay?: number; className?: string; style?: CSSProperties; variant?: "up" | "zoom" | "left" | "right"; id?: string }) {
   const Tag = (as || "div") as ElementType;
   const ref = useRef<HTMLElement>(null);
   const [state, setState] = useState<"idle" | "wait" | "in">("idle");
@@ -26,7 +26,7 @@ export function Reveal({
     return () => { io.disconnect(); clearTimeout(safety); };
   }, []);
   return (
-    <Tag ref={ref} className={`reveal reveal-${variant} ${state === "wait" ? "is-wait" : ""} ${state === "in" ? "is-in" : ""} ${className}`} style={{ ...style, ["--rd" as string]: `${delay}ms` }}>
+    <Tag ref={ref} id={id} className={`reveal reveal-${variant} ${state === "wait" ? "is-wait" : ""} ${state === "in" ? "is-in" : ""} ${className}`} style={{ ...style, ["--rd" as string]: `${delay}ms` }}>
       {children}
     </Tag>
   );
