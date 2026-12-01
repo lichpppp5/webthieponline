@@ -293,11 +293,23 @@ function framed(ctx: CanvasRenderingContext2D, th: Theme, img: Img | null, b: Bo
     const n = Math.floor(w / (pad * 0.9));
     for (let i = 0; i < n; i++) { const hx = x + (i + 0.3) * (w / n); ctx.fillRect(hx, y - pad * 0.7, pad * 0.4, pad * 0.4); ctx.fillRect(hx, y + h + pad * 0.3, pad * 0.4, pad * 0.4); }
   } else if (frame === "arch") {
-    ctx.beginPath(); ctx.moveTo(x, y + h); ctx.lineTo(x, y + w / 2); ctx.arc(0, y + w / 2, w / 2, Math.PI, 0); ctx.lineTo(x + w, y + h); ctx.closePath();
+    // (tên cũ "arch") Khung ảnh bo góc, viền màu nhấn và 4 góc chữ L bên trong ảnh.
+    const r = w * 0.06;
+    rrect(ctx, x, y, w, h, r);
     ctx.fillStyle = th.bg[1]; ctx.fill();
     ctx.shadowColor = "transparent";
     ctx.save(); ctx.clip(); cover(ctx, img, x, y, w, h, mo.zoom, mo.px, mo.py, th); ctx.restore();
     ctx.strokeStyle = th.accent; ctx.lineWidth = Math.max(2, w * 0.012); ctx.stroke();
+    const m = w * 0.045, L = w * 0.11;
+    rrect(ctx, x - m, y - m, w + m * 2, h + m * 2, r + m);
+    ctx.globalAlpha *= 0.6; ctx.lineWidth = Math.max(1, w * 0.004); ctx.stroke(); ctx.globalAlpha /= 0.6;
+    ctx.lineWidth = Math.max(2, w * 0.01); ctx.lineCap = "round";
+    const i = w * 0.05;
+    ctx.beginPath();
+    for (const [cx, cy, dx, dy] of [[x + i, y + i, 1, 1], [x + w - i, y + i, -1, 1], [x + i, y + h - i, 1, -1], [x + w - i, y + h - i, -1, -1]]) {
+      ctx.moveTo(cx, cy + dy * L); ctx.lineTo(cx, cy); ctx.lineTo(cx + dx * L, cy);
+    }
+    ctx.strokeStyle = "rgba(255,255,255,.85)"; ctx.stroke();
   } else {
     ctx.fillStyle = "#000"; ctx.fillRect(x, y, w, h);
     ctx.shadowColor = "transparent";
@@ -353,7 +365,7 @@ function drawScene(ctx: CanvasRenderingContext2D, W: number, H: number, input: R
       break;
     }
     case "single": {
-      const h = H * 0.72, w = th.frame === "arch" ? h * 0.72 : h * 0.8;
+      const h = H * 0.72, w = th.frame === "arch" ? h * 0.75 : h * 0.8;
       const slide = (1 - a(0)) * 60 * u;
       framed(ctx, th, ph(0), { cx: W * 0.34 - slide, cy: H * 0.49, w, h: th.frame === "polaroid" ? h * 0.86 : h, rot: th.frame === "polaroid" ? -3 : 0 }, s, p, a(0));
       text(ctx, s.text || info.names, W * 0.7, H * 0.44, font(76 * u, th.script), th.ink, { alpha: a(0.5), maxW: W * 0.5 });
@@ -408,6 +420,12 @@ function drawScene(ctx: CanvasRenderingContext2D, W: number, H: number, input: R
     }
   }
   if (dark && s.kind !== "full") vignette(ctx, W, H, 0.35);
+}
+
+function rrect(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
 }
 
 function frameBorder(ctx: CanvasRenderingContext2D, W: number, H: number, th: Theme) {

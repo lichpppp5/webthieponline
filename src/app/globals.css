@@ -266,7 +266,7 @@ h1, h2, h3 { text-wrap: balance; }
 /* Ảnh / tranh minh họa trên bìa */
 .inv-media { position: relative; overflow: hidden; flex-shrink: 0; background: var(--t-line); }
 .inv-media .ph, .inv-media .scene { position: absolute; inset: 0; width: 100%; height: 100%; display: block; background-size: cover; background-position: center; }
-.lay-arch .inv-media { width: min(64%, 250px); aspect-ratio: 3 / 4; border-radius: 999px 999px 12px 12px; box-shadow: 0 0 0 6px var(--t-paper), 0 0 0 7.5px var(--t-gold), 0 22px 40px -20px rgba(0,0,0,.45); margin: 6px 0 10px; }
+.lay-arch .inv-media { width: min(64%, 250px); aspect-ratio: 3 / 4; border-radius: 18px; box-shadow: 0 0 0 6px var(--t-paper), 0 0 0 7.5px var(--t-gold), 0 22px 40px -20px rgba(0,0,0,.45); margin: 6px 0 10px; }
 .lay-round .inv-media { width: min(60%, 236px); aspect-ratio: 1; border-radius: 50%; box-shadow: 0 0 0 6px var(--t-paper), 0 0 0 8px var(--t-gold), 0 22px 40px -20px rgba(0,0,0,.45); margin: 6px 0 10px; }
 .lay-split { padding: 0 0 44px; justify-content: flex-start; }
 .lay-split .inv-media { width: 100%; height: 340px; border-radius: 0 0 50% 50% / 0 0 44px 44px; }
@@ -598,7 +598,7 @@ h1, h2, h3 { text-wrap: balance; }
 .lay-magazine .mg-foot .inv-names .amp { display: inline; margin: 0 8px; color: var(--t-gold); opacity: 1; }
 .lay-magazine .inv-greet, .lay-magazine .inv-scroll { text-align: left; }
 
-/* Sơn mài đỏ vàng: khung viền vàng kép, chữ Hỷ, ảnh trong vòm vàng */
+/* Sơn mài đỏ vàng: khung viền vàng kép, chữ Hỷ, ảnh trong khung tranh viền vàng */
 .lay-lacquer { padding: 54px 30px 50px; gap: 12px; }
 .lq-border { position: absolute !important; inset: 14px; border: 1.5px solid var(--t-gold); pointer-events: none; }
 .lq-border::after { content: ""; position: absolute; inset: 6px; border: 1px solid color-mix(in srgb, var(--t-gold) 60%, transparent); }
@@ -606,7 +606,7 @@ h1, h2, h3 { text-wrap: balance; }
 .lq-border i:nth-child(1) { top: -12px; left: -12px; } .lq-border i:nth-child(2) { top: -12px; right: -12px; }
 .lq-border i:nth-child(3) { bottom: -12px; left: -12px; } .lq-border i:nth-child(4) { bottom: -12px; right: -12px; }
 .lay-lacquer .inv-orn { width: 62px; height: 62px; }
-.lay-lacquer .lq-photo .inv-media { width: min(66%, 260px); margin: 0 auto; aspect-ratio: 3 / 4; border-radius: 999px 999px 10px 10px; box-shadow: 0 0 0 4px var(--t-cover), 0 0 0 5.5px var(--t-gold), 0 0 0 11px var(--t-cover), 0 0 0 12px color-mix(in srgb, var(--t-gold) 60%, transparent), 0 26px 44px -22px rgba(0,0,0,.6); }
+.lay-lacquer .lq-photo .inv-media { width: min(66%, 260px); margin: 0 auto; aspect-ratio: 3 / 4; border-radius: 4px; box-shadow: 0 0 0 4px var(--lq-gap), 0 0 0 5.5px var(--t-gold), 0 0 0 11px var(--lq-gap), 0 0 0 12px color-mix(in srgb, var(--t-gold) 60%, transparent), 0 26px 44px -22px rgba(0,0,0,.6); } /* --t-cover có thể là dải màu, không dùng được trong box-shadow */
 .lay-lacquer .lq-photo { width: 100%; margin: 8px 0 12px; }
 .lay-lacquer .inv-names { color: var(--t-gold); font-size: clamp(24px, 14cqi, 66px); }
 
@@ -642,7 +642,7 @@ h1, h2, h3 { text-wrap: balance; }
 .inv-mini .lq-border i:nth-child(odd) { left: -6px; } .inv-mini .lq-border i:nth-child(even) { right: -6px; }
 .inv-mini .lay-lacquer .inv-orn { width: 28px; height: 28px; }
 .inv-mini .lay-lacquer .lq-photo { margin: 2px 0 4px; }
-.inv-mini .lay-lacquer .lq-photo .inv-media { width: 52%; box-shadow: 0 0 0 2px var(--t-cover), 0 0 0 3px var(--t-gold), 0 0 0 6px var(--t-cover), 0 0 0 6.5px var(--t-gold); }
+.inv-mini .lay-lacquer .lq-photo .inv-media { width: 52%; box-shadow: 0 0 0 2px var(--lq-gap), 0 0 0 3px var(--t-gold), 0 0 0 6px var(--lq-gap), 0 0 0 6.5px var(--t-gold); }
 .inv-mini .lay-filmstrip { gap: 6px; }
 .inv-mini .fs-strip { padding: 10px 13px 6px; }
 .inv-mini .fs-strip::before, .inv-mini .fs-strip::after { width: 6px; background: repeating-linear-gradient(180deg, transparent 0 4px, #f4efe6 4px 8px, transparent 8px 11px); }
@@ -1331,3 +1331,21 @@ html { scroll-behavior: smooth; }
 .paid-tag.ok { color: #fff; background: linear-gradient(90deg, var(--gold), color-mix(in srgb, var(--gold) 60%, var(--accent))); }
 [data-theme="dark"] .paid-tag:not(.ok) { color: #ffd98a; }
 .plan-note { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 10px 12px; border-radius: 12px; font-size: 13px; background: color-mix(in srgb, var(--gold) 10%, transparent); }
+
+
+/* =========================================================
+   KHUNG ẢNH BÌA (thay khung vòm): khung chữ nhật, góc hoa văn vàng
+   ========================================================= */
+/* Kiểu "arch" cũ: thẻ ảnh bo góc mềm, 4 góc chữ L vàng bên trong ảnh */
+.lay-arch > .inv-media::after { content: ""; position: absolute; inset: 10px; z-index: 2; pointer-events: none; border-radius: 8px;
+  background: linear-gradient(color-mix(in srgb, var(--t-gold) 85%, #fff), color-mix(in srgb, var(--t-gold) 85%, #fff)) left top / 22px 2px, linear-gradient(color-mix(in srgb, var(--t-gold) 85%, #fff), color-mix(in srgb, var(--t-gold) 85%, #fff)) left top / 2px 22px, linear-gradient(color-mix(in srgb, var(--t-gold) 85%, #fff), color-mix(in srgb, var(--t-gold) 85%, #fff)) right top / 22px 2px, linear-gradient(color-mix(in srgb, var(--t-gold) 85%, #fff), color-mix(in srgb, var(--t-gold) 85%, #fff)) right top / 2px 22px, linear-gradient(color-mix(in srgb, var(--t-gold) 85%, #fff), color-mix(in srgb, var(--t-gold) 85%, #fff)) left bottom / 22px 2px, linear-gradient(color-mix(in srgb, var(--t-gold) 85%, #fff), color-mix(in srgb, var(--t-gold) 85%, #fff)) left bottom / 2px 22px, linear-gradient(color-mix(in srgb, var(--t-gold) 85%, #fff), color-mix(in srgb, var(--t-gold) 85%, #fff)) right bottom / 22px 2px, linear-gradient(color-mix(in srgb, var(--t-gold) 85%, #fff), color-mix(in srgb, var(--t-gold) 85%, #fff)) right bottom / 2px 22px; background-repeat: no-repeat;
+  filter: drop-shadow(0 1px 2px rgba(0,0,0,.35)); }
+/* Sơn mài: khung tranh, viền chỉ vàng mảnh lồng bên trong + góc vàng đậm */
+.lay-lacquer .lq-photo .inv-media::after { content: ""; position: absolute; inset: 8px; z-index: 2; pointer-events: none;
+  border: 1px solid color-mix(in srgb, var(--t-gold) 70%, transparent);
+  background: linear-gradient(var(--t-gold), var(--t-gold)) left top / 16px 3px, linear-gradient(var(--t-gold), var(--t-gold)) left top / 3px 16px, linear-gradient(var(--t-gold), var(--t-gold)) right top / 16px 3px, linear-gradient(var(--t-gold), var(--t-gold)) right top / 3px 16px, linear-gradient(var(--t-gold), var(--t-gold)) left bottom / 16px 3px, linear-gradient(var(--t-gold), var(--t-gold)) left bottom / 3px 16px, linear-gradient(var(--t-gold), var(--t-gold)) right bottom / 16px 3px, linear-gradient(var(--t-gold), var(--t-gold)) right bottom / 3px 16px; background-repeat: no-repeat; background-origin: border-box;
+  box-shadow: inset 0 0 0 3px rgba(0,0,0,.08); }
+.inv-mini .lay-arch > .inv-media { border-radius: 8px; }
+.inv-mini .lay-arch > .inv-media::after { inset: 5px; border-radius: 4px; background-size: 10px 1.5px, 1.5px 10px; }
+.inv-mini .lay-lacquer .lq-photo .inv-media::after { inset: 4px; background-size: 8px 2px, 2px 8px; }
+.lay-lacquer .lq-photo { --lq-gap: color-mix(in srgb, var(--t-accent) 45%, #000); }
