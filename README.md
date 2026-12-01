@@ -79,15 +79,19 @@ Mỗi đơn mới: bot nhắn mã đơn, email, gói, số tiền, kèm nút **�
 
 Vào **/quan-tri/mau-thiep**, mục “Ảnh mẫu theo loại thiệp”: tải tối đa 12 ảnh cho mỗi loại (cưới, sinh nhật, thôi nôi, khai trương, tân gia, sự kiện). Ảnh hiện ở trang xem mẫu (ảnh bìa + album) và làm ảnh đại diện cho các mẫu trong thư viện; mỗi mẫu tự lấy một ảnh bìa khác nhau, hoặc chọn tay cho từng mẫu. Dùng ảnh tự chụp hoặc ảnh có giấy phép thương mại (Unsplash, Pexels).
 
-Khi chưa tải ảnh riêng, web dùng **bộ 104 ảnh có sẵn** trong `public/mau/` (giấy phép [Pexels](https://www.pexels.com/license/): dùng thương mại miễn phí, không bắt buộc ghi nguồn). Tên tác giả và link gốc của từng ảnh nằm trong `src/lib/samplePhotos.json`. Bộ ảnh đã được soát tay (bỏ ảnh có tên người thật hay thương hiệu trên phông). Tải lại bằng khoá Pexels miễn phí:
+Khi chưa tải ảnh riêng, web dùng **bộ 162 ảnh có sẵn** trong `public/mau/` (giấy phép [Pexels](https://www.pexels.com/license/): dùng thương mại miễn phí, không bắt buộc ghi nguồn). Bộ ảnh đã được soát tay từng tấm: **chỉ người châu Á** (phần lớn là người Việt: áo dài, lễ gia tiên, Tết) hoặc ảnh không có người (bàn tiệc, nội thất, bánh); bỏ ảnh có tên người thật hay thương hiệu trên phông. `src/lib/samplePhotos.json` ghi tác giả, link gốc và **điểm tâm** (`x`, `y`) của từng ảnh để ảnh bìa căn đúng khuôn mặt. Ảnh dùng cho từng mẫu khai báo ở trường `photos` của mẫu trong `src/lib/catalog.ts`.
+
+Tải thêm ảnh bằng khoá Pexels miễn phí (giữ nguyên bộ đã soát, đánh số tiếp):
 
 ```bash
-PEXELS_API_KEY=xxxx node scripts/tai-anh-pexels.mjs          # tải lại cả bộ
-PEXELS_API_KEY=xxxx node scripts/tai-anh-pexels.mjs cuoi     # chỉ một loại
-PEXELS_API_KEY=xxxx node scripts/tai-anh-pexels.mjs --them tangia 8 "family home" "dining table"   # tải thêm, giữ ảnh cũ
+PEXELS_API_KEY=xxxx node scripts/tai-anh-pexels.mjs --them tangia 8 "asian family home" "vietnamese family meal"
 ```
 
-Tải lại sẽ thay toàn bộ ảnh của loại đó, nên cần soát lại bằng mắt. Không ghi khoá vào code.
+Không chạy chế độ tải lại cả bộ (`node scripts/tai-anh-pexels.mjs`) trừ khi muốn làm lại từ đầu: lệnh đó xoá bộ ảnh đã soát và các mẫu sẽ trỏ sai ảnh. Không ghi khoá vào code.
+
+## Căn chỉnh ảnh trong trình soạn thiệp
+
+Ở mục **Ảnh** của trình soạn, bấm vào một ảnh để mở hộp căn chỉnh: kéo để dời ảnh, cuộn chuột / chụm hai ngón / thanh trượt để phóng to thu nhỏ (100–300%), xem trước theo khung bìa dọc, 3:4 hoặc vuông, có lưới chia ba. Vị trí lưu ngay trong đường dẫn ảnh (`anh.jpg#x=50&y=30&z=1.2`, xem `src/lib/photo.ts`) nên áp dụng cho mọi khung ảnh trong thiệp (bìa, album); ảnh cũ không có thông tin này vẫn hiển thị như trước.
 
 Icon minh hoạ trong thiệp (nhẫn cưới, bánh kem, lục lạc, ruy băng, ngôi nhà, ly rượu, lịch, bản đồ, máy ảnh, phong thư, lì xì...) được vẽ riêng trong `src/components/invitation/SecIcon.tsx` và tự đổi theo màu của từng mẫu.
 

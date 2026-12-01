@@ -3,6 +3,7 @@ import { CATMAP } from "@/lib/catalog";
 import type { InvitationContent } from "@/lib/types";
 import { WEEKDAYS, fmtDot, parseISODate } from "@/lib/format";
 import { Ornament } from "./Ornament";
+import { photoBg } from "@/lib/photo";
 import { Decor, Particles, Scene } from "./Decor";
 
 /** Chữ cái đầu của tên gọi (từ cuối cùng), ví dụ "Minh Khôi" → "K". */
@@ -37,7 +38,7 @@ export function Cover({ c, t, guest, photo, scrollHint, still }: { c: Invitation
   );
   const media = (
     <div className="inv-media">
-      {photo ? <div className="ph" style={{ backgroundImage: `url("${photo}")` }} /> : <Scene kind={t.scene} t={t} initials={mono} />}
+      {photo ? <div className="ph" style={photoBg(photo)} /> : <Scene kind={t.scene} t={t} initials={mono} />}
     </div>
   );
   const date = e0 && <div className="inv-date">{fmtDot(e0.date)}</div>;
@@ -207,7 +208,8 @@ export function Cover({ c, t, guest, photo, scrollHint, still }: { c: Invitation
   }
 
   return (
-    <header className={`inv-cover lay-${layout}${bgPhoto ? " has-photo" : ""}`} style={bgPhoto ? { backgroundImage: `url("${photo}")` } : undefined}>
+    <header className={`inv-cover lay-${layout}${bgPhoto ? " has-photo" : ""}`}>
+      {bgPhoto && <div className="cov-bg" style={photoBg(photo)} aria-hidden="true" />}
       {!bgPhoto && <Decor kind={t.decor} t={t} />}
       {layout === "frame" && <div className="frame-line" aria-hidden="true" />}
       {!still && <Particles kind={t.effect} t={t} />}

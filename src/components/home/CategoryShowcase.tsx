@@ -1,18 +1,19 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { CATEGORIES } from "@/lib/catalog";
+import { CATEGORIES, focusOf } from "@/lib/catalog";
+import { photoImg, photoSrc } from "@/lib/photo";
 import type { CategoryId } from "@/lib/types";
 import { Reveal } from "@/components/site/Reveal";
 import { TplCount } from "@/components/site/TplCount";
 
 /** Ảnh đại diện, tên gọi và mô tả nhu cầu cho từng loại thiệp ở trang chủ. */
 export const CAT_SHOW: Record<CategoryId, { title: string; desc: string; photo: string }> = {
-  cuoi: { title: "Thiệp cưới", desc: "Lễ gia tiên, tiệc cưới, ảnh cưới, mừng cưới qua mã QR", photo: "/mau/cuoi/7.jpg" },
-  sinhnhat: { title: "Thiệp sinh nhật", desc: "Tiệc cùng bạn bè, gia đình, đồng nghiệp", photo: "/mau/sinhnhat/6.jpg" },
-  thoinoi: { title: "Thôi nôi · đầy tháng", desc: "Mừng bé tròn tháng, tròn tuổi", photo: "/mau/thoinoi/7.jpg" },
-  khaitruong: { title: "Khai trương", desc: "Cửa hàng, quán, văn phòng, chi nhánh mới", photo: "/mau/khaitruong/8.jpg" },
-  tangia: { title: "Tân gia", desc: "Mời ghé nhà mới, bữa cơm ấm cúng", photo: "/mau/tangia/1.jpg" },
-  sukien: { title: "Sự kiện · tiệc", desc: "Tất niên, gala, hội nghị, tri ân khách hàng", photo: "/mau/sukien/2.jpg" },
+  cuoi: { title: "Thiệp cưới", desc: "Lễ gia tiên, tiệc cưới, ảnh cưới, mừng cưới qua mã QR", photo: "/mau/cuoi/1.jpg" },
+  sinhnhat: { title: "Thiệp sinh nhật", desc: "Tiệc cùng bạn bè, gia đình, đồng nghiệp", photo: "/mau/sinhnhat/1.jpg" },
+  thoinoi: { title: "Thôi nôi · đầy tháng", desc: "Mừng bé tròn tháng, tròn tuổi", photo: "/mau/thoinoi/2.jpg" },
+  khaitruong: { title: "Khai trương", desc: "Cửa hàng, quán, văn phòng, chi nhánh mới", photo: "/mau/khaitruong/9.jpg" },
+  tangia: { title: "Tân gia", desc: "Mời ghé nhà mới, bữa cơm ấm cúng", photo: "/mau/tangia/2.jpg" },
+  sukien: { title: "Sự kiện · tiệc", desc: "Tất niên, gala, hội nghị, tri ân khách hàng", photo: "/mau/sukien/1.jpg" },
 };
 
 /** Lưới loại thiệp ở trang chủ: thẻ cưới lớn, các dịp khác nhỏ hơn; bấm vào là tới thư viện đã lọc sẵn. */
@@ -33,7 +34,7 @@ export function CategoryShowcase() {
             <Reveal key={c.id} delay={i * 70} variant="zoom" className={`cat-card${c.id === "cuoi" ? " cat-big" : c.id === "sukien" ? " cat-wide" : ""}`}>
               <Link href={`/mau-thiep?loai=${c.id}`} className="cat-link" aria-label={`${s.title}: xem mẫu`}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={s.photo} alt="" loading={i < 3 ? "eager" : "lazy"} />
+                <img src={photoSrc(s.photo)} alt="" loading={i < 3 ? "eager" : "lazy"} style={photoImg(focusOf(s.photo))} />
                 <span className="cat-shade" aria-hidden="true" />
                 <span className="cat-body">
                   <span className="cat-count"><TplCount cat={c.id} /> mẫu</span>

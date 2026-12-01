@@ -2,10 +2,12 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { ArrowDown, ArrowLeft, ArrowUp, Check, ImagePlus, Loader2, Music2, Play, Plus, Square, Trash2, X } from "lucide-react";
+import { ArrowDown, ArrowLeft, ArrowUp, Check, ImagePlus, Loader2, Music2, Play, Plus, Square, Trash2, X, Crop } from "lucide-react";
 import { BANKS, CATMAP, MUSIC_LIST, TEMPLATES, defaultContent, getTemplate, isTemplateHidden } from "@/lib/catalog";
 import type { EventItem, Invitation, InvitationContent, InvitationStatus, SectionToggles } from "@/lib/types";
 import { lunarText } from "@/lib/lunar";
+import { photoBg } from "@/lib/photo";
+import { PhotoAdjust } from "./PhotoAdjust";
 import { randomId, slugify } from "@/lib/format";
 import { resizeImage } from "@/lib/image";
 import { musicBox } from "@/lib/music";
@@ -39,6 +41,7 @@ export function Editor({ initial, templateId }: { initial?: Invitation; template
   const plan = planOf(initial);
   const limits = limitsOf(settings, plan);
   const MAX_PHOTOS = limits.photos;
+  const [adjust, setAdjust] = useState<number | null>(null);
 
   // auto slug from names for new invitations, until the user edits the link by hand
   const suffix = useRef(randomId(4));
@@ -238,10 +241,12 @@ export function Editor({ initial, templateId }: { initial?: Invitation; template
           <Panel title="Ảnh" hint={`${c.photos.length}/${MAX_PHOTOS} · ảnh đầu tiên làm ảnh bìa`}>
             <div className="grid grid-cols-3 gap-3 sm:grid-cols-4 md:grid-cols-6">
               {c.photos.map((p, i) => (
-                <div key={p + i} className="group relative aspect-square overflow-hidden rounded-xl border" style={{ borderColor: "var(--line)", backgroundImage: `url("${p}")`, backgroundSize: "cover", backgroundPosition: "center" }}>
-                  {i === 0 && <span className="absolute left-1.5 top-1.5 rounded-md bg-black/60 px-1.5 py-0.5 text-[10px] font-semibold text-white">Ảnh bìa</span>}
+                <div key={p + i} className="group relative aspect-square overflow-hidden rounded-xl border" style={{ borderColor: "var(--line)" }}>
+                  <button className="absolute inset-0 cursor-pointer overflow-hidden" onClick={() => setAdjust(i)} aria-label={`Căn chỉnh ảnh ${i + 1}`} title="Căn vị trí, phóng to / thu nhỏ"><span className="absolute inset-0" style={photoBg(p)} /></button>
+                  {i === 0 && <span className="pointer-events-none absolute left-1.5 top-1.5 rounded-md bg-black/60 px-1.5 py-0.5 text-[10px] font-semibold text-white">Ảnh bìa</span>}
                   <div className="absolute inset-x-0 bottom-0 flex justify-between bg-gradient-to-t from-black/60 to-transparent p-1 opacity-100 sm:opacity-0 sm:group-hover:opacity-100">
                     <button className="rounded bg-white/90 p-1 text-black" onClick={() => up({ photos: move(c.photos, i, -1) })} aria-label="Dời lên trước"><ArrowLeft size={12} /></button>
+                    <button className="rounded bg-white/90 p-1 text-black" onClick={() => setAdjust(i)} aria-label="Căn chỉnh ảnh"><Crop size={12} /></button>
                     <button className="rounded bg-white/90 p-1 text-black" onClick={() => up({ photos: c.photos.filter((_, k) => k !== i) })} aria-label="Xóa ảnh"><X size={12} /></button>
                   </div>
                 </div>
@@ -254,7 +259,11 @@ export function Editor({ initial, templateId }: { initial?: Invitation; template
                 </label>
               )}
             </div>
-            <p className="hint">Ảnh được thu nhỏ tự động trước khi tải lên. Ảnh dọc 3:4 hiển thị đẹp nhất.</p>
+            <p className="hint">Bấm vào ảnh để căn vị trí và phóng to / thu nhỏ cho vừa khung. Ảnh được thu nhỏ dung lượng tự động trước khi tải lên; ảnh dọc hiển thị đẹp nhất.</p>
+            {adjust !== null && c.photos[adjust] && (
+              <PhotoAdjust url={c.photos[adjust]} isCover={adjust === 0} onClose={() => setAdjust(null)}
+                onSave={(u) => up({ photos: c.photos.map((x, k) => (k === adjust ? u : x)) })} />
+            )}
           </Panel>
 
           {cat.two && (

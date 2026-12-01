@@ -11,6 +11,7 @@ import { Cover } from "./Cover";
 import { Ornament } from "./Ornament";
 import { Decor, Particles } from "./Decor";
 import { themeStyle } from "./theme";
+import { photoBg, photoSrc } from "@/lib/photo";
 import { BtnIcon, INVITE_ICON, SecIcon } from "./SecIcon";
 
 export type ViewMode = "preview" | "sample" | "live";
@@ -213,7 +214,7 @@ export function InvitationView({ content: c, templateId, mode, invitationId, gue
           <h2 className="inv-h">Album</h2>
           <div className={`inv-album alb-${t.album || "grid"}`}>
             {album.length > 0
-              ? album.map((p, i) => <button key={i} className="a" style={{ backgroundImage: `url("${p}")` }} onClick={() => setLightbox(p)} aria-label={`Xem ảnh ${i + 1}`} />)
+              ? album.map((p, i) => <button key={i} className="a" onClick={() => setLightbox(p)} aria-label={`Xem ảnh ${i + 1}`}><span className="a-ph" style={photoBg(p)} /></button>)
               : [0, 1, 2, 3, 4].map((i) => (
                   <div key={i} className="a fake" style={{ background: `linear-gradient(${120 + i * 40}deg, ${t.accent}, ${t.gold} ${50 + i * 8}%, ${t.paper})` }}>Ảnh của bạn</div>
                 ))}
@@ -254,7 +255,7 @@ export function InvitationView({ content: c, templateId, mode, invitationId, gue
       {lightbox && (
         <div className="inv-lightbox" onClick={() => setLightbox(null)} role="dialog" aria-label="Ảnh">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={lightbox} alt="" />
+          <img src={photoSrc(lightbox)} alt="" />
         </div>
       )}
     </article>

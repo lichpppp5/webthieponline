@@ -676,3 +676,9 @@ h1, h2, h3 { text-wrap: balance; }
 .cat-tabs button:hover { border-color: var(--accent); }
 .cat-tabs button.on { background: var(--accent); border-color: var(--accent); color: #fff; }
 @media (prefers-reduced-motion: reduce) { .cat-link img, .cat-cta svg { transition: none; } }
+
+/* Ảnh có vị trí & mức phóng (src/lib/photo.ts) */
+.inv-cover.has-photo { isolation: isolate; }
+.inv-cover > .cov-bg { position: absolute; inset: 0; z-index: -1; }
+.inv-album .a { position: relative; overflow: hidden; }
+.inv-album .a .a-ph { position: absolute; inset: 0; display: block; }

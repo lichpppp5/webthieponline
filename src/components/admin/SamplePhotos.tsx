@@ -2,6 +2,7 @@
 import { useRef, useState } from "react";
 import { ArrowLeft, ImagePlus, Loader2, Trash2 } from "lucide-react";
 import { BUILTIN_PHOTOS, CATEGORIES } from "@/lib/catalog";
+import { photoSrc } from "@/lib/photo";
 import type { CategoryId, SiteSettings } from "@/lib/types";
 import { getApi } from "@/lib/data";
 import { resizeImage } from "@/lib/image";
@@ -62,7 +63,7 @@ export function SamplePhotos({ s, update }: { s: SiteSettings; update: (f: (s: S
           <p>Đang dùng <b>{BUILTIN_PHOTOS[cat]!.length} ảnh có sẵn</b> (Pexels, được dùng thương mại miễn phí). Tải ảnh riêng lên thì ảnh của bạn sẽ thay thế bộ này.</p>
           <div className="mt-3 flex gap-2 overflow-x-auto pb-1">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            {BUILTIN_PHOTOS[cat]!.map((src, i) => <img key={src} src={src} alt={`Ảnh có sẵn ${i + 1}`} className="h-24 w-16 shrink-0 rounded-lg object-cover" loading="lazy" />)}
+            {BUILTIN_PHOTOS[cat]!.map((src, i) => <img key={src} src={photoSrc(src)} alt={`Ảnh có sẵn ${i + 1}`} className="h-24 w-16 shrink-0 rounded-lg object-cover" loading="lazy" />)}
           </div>
           <button className="btn btn-sm mt-2" onClick={() => setList([...(BUILTIN_PHOTOS[cat] || [])])}>Chép bộ ảnh có sẵn để sắp xếp / xoá bớt</button>
         </div>
@@ -71,7 +72,7 @@ export function SamplePhotos({ s, update }: { s: SiteSettings; update: (f: (s: S
         {list.map((src, i) => (
           <figure key={src + i} className="group relative aspect-[3/4] overflow-hidden rounded-xl" style={{ background: "var(--soft)" }}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={src} alt={`Ảnh mẫu ${i + 1}`} className="h-full w-full object-cover" loading="lazy" />
+            <img src={photoSrc(src)} alt={`Ảnh mẫu ${i + 1}`} className="h-full w-full object-cover" loading="lazy" />
             <span className="absolute left-1.5 top-1.5 rounded-md bg-black/55 px-1.5 text-xs text-white">{i + 1}</span>
             <div className="absolute inset-x-1.5 bottom-1.5 flex justify-between gap-1">
               {i > 0 ? <button className="btn btn-sm !px-1.5" onClick={() => move(i)} aria-label="Đưa lên trước"><ArrowLeft size={14} /></button> : <span />}
