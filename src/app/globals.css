@@ -1577,3 +1577,13 @@ html { scroll-behavior: smooth; }
 .skin-prev::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 56px; z-index: 5; pointer-events: none;
   background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--card) 92%, transparent)); }
 .skin-card-body { border-top: 1px solid var(--line); }
+
+/* Hiệu năng: bìa thu nhỏ chỉ chạy hiệu ứng khi đang được xem (rê chuột / giữa màn hình) */
+.inv-mini:not(.playing), .inv-mini:not(.playing) *, .inv-mini:not(.playing) *::before, .inv-mini:not(.playing) *::after { animation-play-state: paused !important; }
+/* Không để hiệu ứng trượt vào làm trang tràn ngang trên điện thoại (clip không phá position: sticky) */
+html, body { overflow-x: clip; }
+
+/* Khung trưng bày: phần thiệp nằm ngoài màn hình được bỏ qua khi vẽ (kể cả hiệu ứng) */
+.device-lite .inv-cover, .device-lite .inv-sec, .device-lite .inv-end { content-visibility: auto; contain-intrinsic-size: auto 600px; }
+/* Bản xem trước kiểu trang là hình tĩnh: không chạy ánh nhũ / ánh nút */
+.skin-prev *, .skin-prev *::before, .skin-prev *::after { animation-play-state: paused !important; }

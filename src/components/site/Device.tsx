@@ -23,11 +23,13 @@ export function ScreenChrome() {
  * Khung điện thoại giống máy thật: viền kim loại, nút cạnh, màn hình cuộn được bên trong.
  * scrollRef trỏ vào vùng cuộn (để tự cuộn tới một mục của thiệp).
  */
-export function Device({ children, small = false, scrollRef, className = "", style }: {
+export function Device({ children, small = false, lite = false, scrollRef, className = "", style }: {
   children: ReactNode; small?: boolean; scrollRef?: Ref<HTMLDivElement>; className?: string; style?: CSSProperties;
+  /** Khung trưng bày (trang chủ…): phần thiệp ngoài màn hình không vẽ, không chạy hiệu ứng, cho trang cuộn mượt. */
+  lite?: boolean;
 }) {
   return (
-    <div className={`device${small ? " device-sm" : ""} ${className}`} style={style}>
+    <div className={`device${small ? " device-sm" : ""}${lite ? " device-lite" : ""} ${className}`} style={style}>
       {!small && (
         <>
           <span className="device-btn device-btn-a" aria-hidden="true" />

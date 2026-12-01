@@ -41,7 +41,7 @@ export function GuestShowcase() {
     <section className="container-x mt-24" aria-labelledby="guest-title">
       <div className="grid items-center gap-12 lg:grid-cols-[minmax(0,380px)_1fr]">
         <Reveal variant="left" className="mx-auto w-[300px] max-w-full sm:w-[340px]">
-          <Device scrollRef={box} style={{ height: 640 }}>
+          <Device lite scrollRef={box} style={{ height: 640 }}>
             <InvitationView content={content} templateId={DEMO} mode="preview" showBrand={false} />
           </Device>
         </Reveal>

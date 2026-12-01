@@ -40,7 +40,7 @@ export function HeroPhone() {
         <Device small><TemplateThumb key={next.id} t={next} live={false} /></Device>
       </button>
       <div className="float relative z-[2]">
-        <Device>
+        <Device lite>
           <div className="inv-reveal" key={id}>
             <InvitationView content={{ ...defaultContent(id), photos: samplePhotosFor(id, settings) }} templateId={id} mode="preview" showBrand={false} />
           </div>
