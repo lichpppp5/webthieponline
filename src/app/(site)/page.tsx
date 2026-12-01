@@ -9,6 +9,7 @@ import { TemplateTabs } from "@/components/home/TemplateTabs";
 import { SkinShowcase } from "@/components/home/SkinShowcase";
 import { GuestShowcase } from "@/components/home/GuestShowcase";
 import { Faq } from "@/components/home/Faq";
+import { TplCount } from "@/components/site/TplCount";
 
 export default function Home() {
   return (
@@ -18,11 +19,11 @@ export default function Home() {
         <div className="hero-bg" aria-hidden="true">
           <span className="blob blob-1" /><span className="blob blob-2" /><span className="blob blob-3" />
         </div>
-        <Petals />
+        <div className="hero-petals" aria-hidden="true"><Petals count={10} /></div>
         <div className="container-x relative grid items-center gap-12 py-14 md:grid-cols-[1.1fr_1fr] md:py-20">
           <div className="flex flex-col gap-6">
             <span className="fu eyebrow inline-flex w-fit items-center gap-2 rounded-full px-3 py-1.5 shadow-soft" style={{ background: "color-mix(in srgb, var(--card) 85%, transparent)", ["--d" as string]: "0ms" }}>
-              <Sparkles size={14} /> 66 mẫu thiệp cho mọi dịp vui
+              <Sparkles size={14} /> <TplCount /> mẫu thiệp cho mọi dịp vui
             </span>
             <h1 className="fu font-display text-[40px] font-bold leading-[1.08] tracking-tight sm:text-[56px]" style={{ ["--d" as string]: "120ms" }}>
               Một tấm thiệp, <span className="text-shine font-script text-[1.15em] font-normal">trăm lời mời</span> riêng.
