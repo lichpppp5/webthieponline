@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { ArrowDown, ArrowLeft, ArrowUp, Check, CheckCircle2, Circle, Crown, Eye, ExternalLink, ImagePlus, Loader2, Lock, Music2, PenLine, Play, Plus, Square, Trash2, X, Crop } from "lucide-react";
-import { BANKS, CATMAP, MUSIC_LIST, SKINS, TEMPLATES, defaultContent, getTemplate, isTemplateHidden } from "@/lib/catalog";
+import { BANKS, CATMAP, MUSIC_LIST, SKINS, TEMPLATES, defaultContent, getTemplate, isTemplateHidden, monogramOf } from "@/lib/catalog";
 import { TemplateThumb } from "@/components/invitation/TemplateThumb";
 import type { EventItem, Invitation, InvitationContent, InvitationStatus, SectionToggles } from "@/lib/types";
 import { lunarText } from "@/lib/lunar";
@@ -328,6 +328,10 @@ export function Editor({ initial, templateId }: { initial?: Invitation; template
             <Area id="message" label="Lời mời" value={c.message} onChange={(v) => up({ message: v })} />
             <Text id="closing" label="Lời cảm ơn cuối thiệp" value={c.closing} onChange={(v) => up({ closing: v })} />
             <Text id="dress" label="Trang phục gợi ý (không bắt buộc)" value={c.dressCode} onChange={(v) => up({ dressCode: v })} placeholder="VD: Tông màu pastel" />
+            {t.opening !== "none" && (
+              <Text id="monogram" label="Chữ trên con dấu sáp mở thiệp" value={c.monogram || ""} onChange={(v) => up({ monogram: v })} maxLength={5}
+                placeholder={`Để trống: tự lấy chữ cái đầu tên (${monogramOf({ ...c, monogram: "" }, t.cat) || "K&A"})`} />
+            )}
           </Panel></S>
 
           {cat.two && (

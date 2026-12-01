@@ -10,11 +10,11 @@ import { Reveal } from "@/components/site/Reveal";
 
 /** Mẫu đại diện cho từng kiểu trang. */
 const SAMPLE: Partial<Record<Skin, string>> = {
-  glass: "hong-nhung", opal: "ngoc-trai", classic: "nang-mai", minimal: "han-thanh", editorial: "bia-cuoi",
+  glass: "hong-nhung", opal: "ngoc-trai", coquette: "no-hong", classic: "nang-mai", minimal: "han-thanh", editorial: "bia-cuoi",
   lacquer: "hong-hy", luxe: "tiec-vang", vintage: "hop-lop", playful: "be-yeu",
 };
 const DESC: Partial<Record<Skin, string>> = {
-  glass: "Nền ảnh mờ, thẻ kính trong suốt", opal: "Nền ngọc trai, ánh cầu vồng, chữ bạc", classic: "Giấy mịn, hoa văn, khung viền kép", minimal: "Nhiều khoảng trắng, chữ mảnh tinh tế",
+  glass: "Nền ảnh mờ, thẻ kính trong suốt", opal: "Nền ngọc trai, ánh cầu vồng, chữ bạc", coquette: "Hồng pastel, nơ ruy băng, đường khâu", classic: "Giấy mịn, hoa văn, khung viền kép", minimal: "Nhiều khoảng trắng, chữ mảnh tinh tế",
   editorial: "Căn trái, đánh số mục như tạp chí", lacquer: "Khung sơn mài, dải lụa đỏ, chữ Hỷ", luxe: "Đen vàng, viền art-deco",
   vintage: "Giấy kraft, băng dính washi, vé mời", playful: "Khối màu pastel, bo tròn, vui mắt",
 };

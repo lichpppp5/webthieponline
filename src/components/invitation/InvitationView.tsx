@@ -1,7 +1,7 @@
 "use client";
 import { SITE } from "@/lib/site";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { BANKMAP, CATMAP, getTemplate, type Template } from "@/lib/catalog";
+import { BANKMAP, CATMAP, getTemplate, monogramOf, type Template } from "@/lib/catalog";
 import type { Attending, InvitationContent, Wish } from "@/lib/types";
 import { WEEKDAYS, googleCalendarUrl, mapsUrl, parseISODate } from "@/lib/format";
 import { lunarText } from "@/lib/lunar";
@@ -13,7 +13,7 @@ import { Ornament } from "./Ornament";
 import { Decor, Particles } from "./Decor";
 import { themeStyle } from "./theme";
 import { photoBg, photoSrc } from "@/lib/photo";
-import { BtnIcon, INVITE_ICON, SecHead, SecIcon } from "./SecIcon";
+import { BtnIcon, INVITE_ICON, SecHead } from "./SecIcon";
 import { Glow } from "./Glow";
 
 export type ViewMode = "preview" | "sample" | "live";
@@ -65,6 +65,8 @@ export function InvitationView({ content: c, templateId, mode, invitationId, gue
   };
 
   const names = cat.two ? `${c.name1} & ${c.name2}` : c.name1;
+  const mono = monogramOf(c, t.cat);
+  const monoEl = <span className={`wax-mono${mono.length > 3 ? " sm" : ""}`}>{mono.includes("&") ? mono.split("&").flatMap((x, i) => (i ? [<i key={i}>&amp;</i>, x] : [x])) : mono}</span>;
   // Số thứ tự các mục đang hiện (kiểu trang Tạp chí hiển thị 01, 02…)
   const order = ["invite", events.length > 0 && "events", e0 && (S.calendar || S.countdown) && "save", cat.two && S.story && c.story.length > 0 && "story",
     S.album && (album.length > 0 || mode !== "live") && "album", S.rsvp && "rsvp", S.wishes && "wishes", S.gift && c.banks.some((b) => b.bin && b.account) && "gift"].filter(Boolean) as string[];
@@ -82,7 +84,7 @@ export function InvitationView({ content: c, templateId, mode, invitationId, gue
           <div className="inv-eyebrow">{eyebrow}</div>
           <div className="inv-names" style={{ fontSize: 46 }}>{names}</div>
           {guest && <div className="inv-greet">Gửi <b>{guest.name}</b></div>}
-          <button className="seal" onClick={open} aria-label="Mở thiệp">Mở</button>
+          <button className="seal wax" onClick={open} aria-label="Mở thiệp">{mono ? monoEl : "Mở"}</button>
           <div className="inv-k" style={{ color: "inherit" }}>Chạm để mở thiệp</div>
         </div>
       )}
@@ -99,8 +101,8 @@ export function InvitationView({ content: c, templateId, mode, invitationId, gue
             </div>
             <div className="envl-front" />
             <div className="envl-flap" />
-            <button className="envl-seal" onClick={open} aria-label="Mở thiệp" disabled={opening}>
-              <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path fill="currentColor" d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.1 0 3.6 1.2 5.3 3 1.7-1.8 3.2-3 5.3-3 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21z" /></svg>
+            <button className="envl-seal wax" onClick={open} aria-label="Mở thiệp" disabled={opening}>
+              {mono ? monoEl : <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path fill="currentColor" d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.1 0 3.6 1.2 5.3 3 1.7-1.8 3.2-3 5.3-3 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21z" /></svg>}
             </button>
           </div>
           {guest && <div className="inv-greet">Gửi <b>{guest.name}</b></div>}
@@ -117,7 +119,7 @@ export function InvitationView({ content: c, templateId, mode, invitationId, gue
             <div className="inv-eyebrow">{eyebrow}</div>
             <div className="inv-names" style={{ fontSize: 46 }}>{names}</div>
             {guest && <div className="inv-greet">Gửi <b>{guest.name}</b></div>}
-            <button className="seal" onClick={open} aria-label="Mở thiệp" disabled={opening}>Mở</button>
+            <button className="seal wax" onClick={open} aria-label="Mở thiệp" disabled={opening}>{mono ? monoEl : "Mở"}</button>
             <div className="inv-k" style={{ color: "inherit" }}>Chạm để kéo rèm</div>
           </div>
         </div>
@@ -321,7 +323,7 @@ function GiftCard({ label, bin, account, holder, note }: { label: string; bin: s
       <small>{label || "Tài khoản"}</small>
       {!open ? (
         <>
-          <div className="gift-box" aria-hidden="true"><SecIcon name="gift" size={34} /></div>
+          <div className="gift-box" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="8" width="18" height="4" rx="1" /><path d="M12 8v13M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7M7.5 8a2.5 2.5 0 0 1 0-5C10 3 12 8 12 8s2-5 4.5-5a2.5 2.5 0 0 1 0 5" /></svg></div>
           <button className="inv-btn fill" type="button" onClick={() => setOpen(true)} aria-expanded={false}>Mở mã QR mừng</button>
         </>
       ) : (

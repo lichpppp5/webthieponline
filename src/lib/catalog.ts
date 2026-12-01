@@ -45,7 +45,7 @@ export const CATEGORIES: Category[] = [
 ];
 export const CATMAP = Object.fromEntries(CATEGORIES.map((c) => [c.id, c])) as Record<CategoryId, Category>;
 
-export type Ornament = "hy" | "ring" | "leaf" | "star" | "blossom" | "balloon" | "cake" | "cloud" | "ribbon" | "house" | "lotus" | "wave" | "deco" | "monogram" | "moon";
+export type Ornament = "hy" | "ring" | "leaf" | "star" | "blossom" | "balloon" | "cake" | "cloud" | "ribbon" | "house" | "lotus" | "wave" | "deco" | "monogram" | "moon" | "bow";
 /** Bố cục trang bìa */
 export type CoverLayout = "classic" | "frame" | "arch" | "round" | "split" | "editorial" | "minimal" | "folded" | "envelope" | "polaroid" | "stamp"
   /* Bộ bìa lấy ảnh làm trọng tâm (12/2026) */
@@ -60,9 +60,9 @@ export type Effect = "none" | "petals" | "blossom" | "hearts" | "confetti" | "sn
 export type Opening = "seal" | "envelope" | "curtain" | "none";
 export type AlbumStyle = "grid" | "slider" | "polaroid";
 /** Kiểu trang (phần thân thiệp, từ lời mời trở xuống). */
-export type Skin = "soft" | "glass" | "opal" | "classic" | "minimal" | "editorial" | "lacquer" | "luxe" | "vintage" | "playful";
+export type Skin = "soft" | "glass" | "opal" | "coquette" | "classic" | "minimal" | "editorial" | "lacquer" | "luxe" | "vintage" | "playful";
 export const SKINS: [Skin, string][] = [
-  ["glass", "Kính trong suốt"], ["opal", "Ngọc trai óng ánh"], ["classic", "Giấy cổ điển"], ["minimal", "Tối giản Hàn Quốc"], ["editorial", "Tạp chí"],
+  ["glass", "Kính trong suốt"], ["opal", "Ngọc trai óng ánh"], ["coquette", "Nơ hồng"], ["classic", "Giấy cổ điển"], ["minimal", "Tối giản Hàn Quốc"], ["editorial", "Tạp chí"],
   ["lacquer", "Truyền thống đỏ vàng"], ["luxe", "Sang trọng đen vàng"], ["vintage", "Scrapbook vintage"], ["playful", "Vui nhộn trẻ em"], ["soft", "Nhẹ nhàng"],
 ];
 /** Tranh minh họa khi chưa có ảnh */
@@ -117,6 +117,19 @@ export const isTemplateHidden = (t: Pick<Template, "legacy">, o?: { hidden?: boo
 export const TONES = ["Đỏ", "Hồng", "Trắng", "Be", "Xanh lá", "Xanh dương", "Đen vàng", "Đen trắng", "Vàng cam", "Tím", "Ngọc trai", "Mận", "Ô liu", "Đất nung", "Đêm sao"] as const;
 
 export const TEMPLATES: Template[] = [
+  /* ===== Nơ hồng (coquette): pastel, nơ ruy băng, đường khâu, rèm vải ===== */
+  { id: "no-hong", skin: "coquette", name: "Nơ Hồng", cat: "cuoi", style: "Coquette", orn: "bow", isNew: true, tone: "Hồng", layout: "korean", decor: "none", effect: "hearts", opening: "curtain", album: "polaroid", photos: ["/mau/cuoi/10.jpg", "/mau/cuoi/3.jpg", "/mau/cuoi/7.jpg", "/mau/cuoi/23.jpg", "/mau/cuoi/8.jpg"],
+    disp: "'Cormorant Garamond'", script: "'Great Vibes'", body: "'Be Vietnam Pro'",
+    cover: "#fff1f4", coverInk: "#7a3048", paper: "#fff6f8", ink: "#6b2a40", muted: "#a07784", accent: "#e48aa6", onAccent: "#ffffff", gold: "#f6c9d6", line: "#f7dde5", card: "#ffffff" },
+  { id: "ruy-bang", skin: "coquette", name: "Ruy Băng", cat: "cuoi", style: "Coquette", orn: "bow", isNew: true, tone: "Hồng", layout: "hero", decor: "none", effect: "petals", opening: "envelope", album: "slider", photos: ["/mau/cuoi/3.jpg", "/mau/cuoi/23.jpg", "/mau/cuoi/10.jpg", "/mau/cuoi/8.jpg", "/mau/cuoi/7.jpg"],
+    disp: "'Playfair Display'", script: "'Great Vibes'", body: "'Lora'",
+    cover: "#4a2533", coverInk: "#ffffff", paper: "#fff5f7", ink: "#64283c", muted: "#a07784", accent: "#d9768f", onAccent: "#ffffff", gold: "#f3c2d0", line: "#f6dbe3", card: "#ffffff" },
+  { id: "tiec-no", skin: "coquette", name: "Tiệc Nơ", cat: "sinhnhat", style: "Coquette", orn: "bow", isNew: true, tone: "Hồng", layout: "polaroid", decor: "none", effect: "hearts", opening: "envelope", album: "polaroid", photos: ["/mau/sinhnhat/3.jpg", "/mau/sinhnhat/4.jpg", "/mau/sinhnhat/5.jpg", "/mau/sinhnhat/28.jpg", "/mau/sinhnhat/11.jpg"],
+    disp: "'Playfair Display'", script: "'Dancing Script'", body: "'Be Vietnam Pro'",
+    cover: "#fff0f4", coverInk: "#7a3048", paper: "#fff6f8", ink: "#6b2a40", muted: "#a07784", accent: "#e58aa8", onAccent: "#ffffff", gold: "#f7cbd8", line: "#f7dde5", card: "#ffffff" },
+  { id: "be-no", skin: "coquette", name: "Bé Nơ", cat: "thoinoi", style: "Coquette", orn: "bow", isNew: true, tone: "Hồng", layout: "round", decor: "none", effect: "hearts", opening: "envelope", album: "polaroid", photos: ["/mau/thoinoi/9.jpg", "/mau/thoinoi/18.jpg", "/mau/thoinoi/25.jpg", "/mau/thoinoi/17.jpg", "/mau/thoinoi/15.jpg"],
+    disp: "'Playfair Display'", script: "'Dancing Script'", body: "'Be Vietnam Pro'",
+    cover: "#fff3f6", coverInk: "#7a3048", paper: "#fff7f9", ink: "#6b2a40", muted: "#a58290", accent: "#ec8fae", onAccent: "#ffffff", gold: "#f8d0dc", line: "#f8e0e7", card: "#ffffff" },
   /* ===== Xu hướng 2026 (Pinterest): ngọc trai óng ánh, tông mận · vang · ô liu · đất nung, trăng sao cho Gen Z ===== */
   { id: "ngoc-trai", skin: "opal", name: "Ngọc Trai", cat: "cuoi", style: "Óng ánh", orn: "ring", isNew: true, tone: "Ngọc trai", layout: "korean", decor: "none", effect: "sparkle", opening: "envelope", album: "slider", photos: ["/mau/cuoi/23.jpg", "/mau/cuoi/10.jpg", "/mau/cuoi/3.jpg", "/mau/cuoi/7.jpg", "/mau/cuoi/8.jpg"],
     disp: "'Cormorant Garamond'", script: "'Great Vibes'", body: "'Be Vietnam Pro'",
@@ -595,6 +608,19 @@ export function defaultContent(templateId: string, sample = true): InvitationCon
 }
 
 /** Fill in fields missing from content saved by an older version. */
+/** Chữ trên con dấu sáp: chữ cái đầu tên (hai người: "K&A"), hoặc chữ người dùng tự đặt. */
+export function monogramOf(c: Pick<InvitationContent, "name1" | "name2"> & { monogram?: string }, cat: CategoryId): string {
+  const own = (c.monogram || "").trim();
+  if (own) return own.slice(0, 5);
+  const words = (s: string) => s.trim().split(/\s+/).filter((w) => /\p{L}/u.test(w));
+  const first = (w?: string) => (w ? [...w].find((ch) => /\p{L}/u.test(ch)) || "" : "").toLocaleUpperCase("vi");
+  const last = (s: string) => first(words(s).at(-1));
+  if (CATMAP[cat].two) return [last(c.name1), last(c.name2)].filter(Boolean).join("&");
+  // Thiệp một người (sinh nhật, thôi nôi): chữ đầu của tên gọi; thiệp cửa hàng / sự kiện: chữ đầu hai từ đầu.
+  if (cat === "sinhnhat" || cat === "thoinoi") return last(c.name1);
+  return words(c.name1).slice(0, 2).map((w) => first(w)).join("");
+}
+
 export function normalizeContent(c: Partial<InvitationContent>, templateId: string): InvitationContent {
   const d = defaultContent(templateId, false);
   return {

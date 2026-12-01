@@ -26,6 +26,16 @@ export function Ornament({ kind, className = "inv-orn" }: { kind: O; className?:
           <circle cx="50" cy="24" r="5" />
         </svg>
       );
+    case "bow":
+      return (
+        <svg {...p} fill="currentColor">
+          <g transform="translate(18 26)">
+            <path d="M32 18C26 8 12 2 6 6s-2 20 8 22c6 1 13-3 18-8zM32 18c6-10 20-16 26-12s2 20-8 22c-6 1-13-3-18-8z" />
+            <path d="M29 21l-9 26 7-2 4 6 3-28zM35 21l9 26-7-2-4 6-3-28z" opacity=".85" />
+            <ellipse cx="32" cy="19" rx="5.5" ry="6" />
+          </g>
+        </svg>
+      );
     case "moon":
       return (
         <svg {...p} fill="currentColor">

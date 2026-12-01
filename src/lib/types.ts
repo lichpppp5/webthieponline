@@ -62,6 +62,8 @@ export interface InvitationContent {
   photos: string[];
   music: MusicSetting;
   show: SectionToggles;
+  /** Chữ trên con dấu sáp mở thiệp; để trống = tự lấy chữ cái đầu tên. */
+  monogram?: string;
 }
 
 export type InvitationStatus = "draft" | "published";
