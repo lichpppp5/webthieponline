@@ -1314,3 +1314,20 @@ html { scroll-behavior: smooth; }
 .ss-opt input { accent-color: var(--accent); }
 .ss-prog { height: 10px; border-radius: 999px; background: var(--soft); overflow: hidden; }
 .ss-prog i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--accent), var(--gold)); transition: width .25s linear; }
+
+
+/* =========================================================
+   PHÂN ĐỊNH GÓI MIỄN PHÍ / CAO CẤP TRONG TRÌNH SOẠN
+   ========================================================= */
+.plan-card { display: flex; flex-direction: column; gap: 8px; padding: 14px 16px; border-radius: 16px; border: 1px dashed color-mix(in srgb, var(--gold) 55%, var(--line)); background: color-mix(in srgb, var(--gold) 7%, var(--card)); font-size: 13px; line-height: 1.5; }
+.plan-card b { display: flex; align-items: center; gap: 6px; font-size: 14px; }
+.plan-card span { color: var(--muted); }
+.plan-card .btn { align-self: flex-start; }
+.plan-card.paid { border-style: solid; border-color: color-mix(in srgb, var(--gold) 60%, transparent); background: linear-gradient(135deg, color-mix(in srgb, var(--gold) 14%, var(--card)), var(--card)); }
+.plan-card.paid b { color: color-mix(in srgb, var(--gold) 75%, var(--ink, currentColor)); }
+.plan-card.compact { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 4px 10px; padding: 10px 12px; }
+.plan-card.compact span { flex: 1 1 220px; }
+.paid-tag { display: inline-flex; align-items: center; gap: 3px; margin-left: 6px; padding: 1px 7px; border-radius: 999px; font-size: 10.5px; font-weight: 700; letter-spacing: .02em; color: #8a5a00; background: color-mix(in srgb, var(--gold) 28%, transparent); vertical-align: middle; }
+.paid-tag.ok { color: #fff; background: linear-gradient(90deg, var(--gold), color-mix(in srgb, var(--gold) 60%, var(--accent))); }
+[data-theme="dark"] .paid-tag:not(.ok) { color: #ffd98a; }
+.plan-note { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 10px 12px; border-radius: 12px; font-size: 13px; background: color-mix(in srgb, var(--gold) 10%, transparent); }

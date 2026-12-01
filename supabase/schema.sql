@@ -1,5 +1,5 @@
 -- =========================================================
--- ThiepOnline · cơ sở dữ liệu Supabase
+-- ThiepMungOnline (thiepmungonline.net) · cơ sở dữ liệu Supabase
 -- Chạy toàn bộ file này trong Supabase > SQL Editor (một lần).
 -- =========================================================
 

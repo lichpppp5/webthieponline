@@ -1,5 +1,5 @@
 // Chỉ dùng trên máy chủ (route API). Gửi email qua Resend (https://resend.com).
-// Biến môi trường: RESEND_API_KEY, EMAIL_FROM (ví dụ "ThiepOnline <thong-bao@ten-mien.vn>", tên miền đã xác minh trong Resend).
+// Biến môi trường: RESEND_API_KEY, EMAIL_FROM (ví dụ "ThiepMungOnline <thong-bao@ten-mien.vn>", tên miền đã xác minh trong Resend).
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import type { EmailKind, Invitation, Order, SiteSettings } from "../types";
 import { BANKMAP, CATMAP, getTemplate } from "../catalog";

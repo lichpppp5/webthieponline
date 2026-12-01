@@ -1,6 +1,6 @@
 # Phân tích thị trường thiệp mời online (12/2026)
 
-Tài liệu nội bộ để quyết định giá, gói và tính năng của ThiepOnline. Số liệu lấy từ trang công khai của từng bên tại thời điểm khảo sát; giá đối thủ thay đổi thường xuyên nên cần xem lại mỗi quý.
+Tài liệu nội bộ để quyết định giá, gói và tính năng của ThiepMungOnline. Số liệu lấy từ trang công khai của từng bên tại thời điểm khảo sát; giá đối thủ thay đổi thường xuyên nên cần xem lại mỗi quý.
 
 ## Đối thủ chính
 

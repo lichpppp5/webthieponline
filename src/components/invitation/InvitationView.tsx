@@ -1,4 +1,5 @@
 "use client";
+import { SITE } from "@/lib/site";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { BANKMAP, CATMAP, getTemplate, type Template } from "@/lib/catalog";
 import type { Attending, InvitationContent, Wish } from "@/lib/types";
@@ -246,7 +247,7 @@ export function InvitationView({ content: c, templateId, mode, invitationId, gue
         <Ornament kind={t.orn} />
         <p>{c.closing}</p>
         <div className="inv-names">{names}</div>
-        {showBrand && <a className="inv-brand" href="/">Tạo thiệp online miễn phí tại ThiepOnline.net</a>}
+        {showBrand && <a className="inv-brand" href="/">Tạo thiệp online miễn phí tại {SITE.domain}</a>}
       </footer>
 
       {mode === "live" && hasMusic && opened && (

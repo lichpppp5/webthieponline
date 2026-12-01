@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-/** Biểu tượng ThiepOnline: phong bì có con dấu trái tim. Dùng được ở 32px. */
+/** Biểu tượng ThiepMungOnline: phong bì có con dấu trái tim. Dùng được ở 32px. */
 export function LogoMark({ size = 36 }: { size?: number }) {
   return (
     <svg className="logo-mark" width={size} height={size} viewBox="0 0 32 32" aria-hidden="true">
@@ -22,10 +22,10 @@ export function LogoMark({ size = 36 }: { size?: number }) {
 
 export function Logo() {
   return (
-    <Link href="/" className="logo group flex items-center gap-2.5" aria-label="ThiepOnline – trang chủ">
+    <Link href="/" className="logo group flex items-center gap-2.5" aria-label="ThiepMungOnline – trang chủ">
       <LogoMark />
       <span className="font-display text-[22px] font-bold tracking-tight">
-        Thiep<span className="logo-word">Online</span>
+        ThiepMung<span className="logo-word">Online</span>
       </span>
     </Link>
   );

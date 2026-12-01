@@ -89,7 +89,7 @@ export default function Page() {
         <Reveal variant="left" className="zalo-card">
           <MessageCircle size={28} />
           <p className="font-semibold">Mời anh chị dự đám cưới của em ạ 💌</p>
-          <span className="zalo-link">thieponline.net/t/khoi-an?k=…</span>
+          <span className="zalo-link">thiepmungonline.net/t/khoi-an?k=…</span>
           <small>Nhấn để mở thiệp mời</small>
         </Reveal>
         <div>

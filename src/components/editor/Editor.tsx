@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { ArrowDown, ArrowLeft, ArrowUp, Check, CheckCircle2, Circle, Eye, ExternalLink, ImagePlus, Loader2, Music2, PenLine, Play, Plus, Square, Trash2, X, Crop } from "lucide-react";
+import { ArrowDown, ArrowLeft, ArrowUp, Check, CheckCircle2, Circle, Crown, Eye, ExternalLink, ImagePlus, Loader2, Lock, Music2, PenLine, Play, Plus, Square, Trash2, X, Crop } from "lucide-react";
 import { BANKS, CATMAP, MUSIC_LIST, SKINS, TEMPLATES, defaultContent, getTemplate, isTemplateHidden } from "@/lib/catalog";
 import { TemplateThumb } from "@/components/invitation/TemplateThumb";
 import type { EventItem, Invitation, InvitationContent, InvitationStatus, SectionToggles } from "@/lib/types";
@@ -17,12 +17,40 @@ import { InvitationView } from "@/components/invitation/InvitationView";
 import { useToast } from "@/components/site/Toast";
 import { DemoBanner } from "@/components/site/DemoBanner";
 import { Area, Grid, Panel, Select, Text, Toggle } from "./Fields";
-import { PLAN_LABEL, limitsOf, planOf } from "@/lib/plans";
+import { PLAN_LABEL, PLAN_RANK, activePlan, limitsOf, planOf } from "@/lib/plans";
+import { fmtDate } from "@/lib/format";
+import { SITE } from "@/lib/site";
+import type { MyAccount, PlanId } from "@/lib/types";
 import { useSettings } from "@/lib/useSettings";
 
 /** Khung một bước soạn: neo để nhảy tới, báo bước đang sửa khi bấm / gõ vào (định nghĩa ngoài Editor để ô nhập không bị tạo lại). */
 function S({ id, active, onFocus, children }: { id: string; active: string; onFocus: (id: string) => void; children: React.ReactNode }) {
   return <div id={`buoc-${id}`} className={`ed-step${active === id ? " on" : ""}`} onFocusCapture={() => onFocus(id)} onPointerDownCapture={() => onFocus(id)}>{children}</div>;
+}
+
+/** Nhãn nhỏ đánh dấu tính năng trả phí. */
+function PaidTag({ on }: { on: boolean }) {
+  return on
+    ? <span className="paid-tag ok" title="Đã mở trong gói của bạn"><Crown size={11} /> Cao cấp</span>
+    : <span className="paid-tag" title="Cần nâng cấp tài khoản"><Lock size={11} /> Cao cấp</span>;
+}
+
+/** Thẻ cho biết thiệp đang theo gói nào và gói Miễn phí bị giới hạn gì. */
+function PlanCard({ plan, acc, photos, compact }: { plan: PlanId; acc: MyAccount | null; photos: number; compact?: boolean }) {
+  const free = plan === "free";
+  if (!free) return (
+    <div className={`plan-card paid${compact ? " compact" : ""}`}>
+      <b><Crown size={15} /> Gói {PLAN_LABEL[plan]}</b>
+      <span>Đã mở: {photos} ảnh, tải nhạc riêng, xuất Excel, ẩn dòng thương hiệu.{acc?.plan_expires_at ? ` Dùng đến ${fmtDate(acc.plan_expires_at)}.` : ""}</span>
+    </div>
+  );
+  return (
+    <div className={`plan-card${compact ? " compact" : ""}`}>
+      <b>Gói Miễn phí</b>
+      <span>Dùng mọi mẫu, gửi link, xác nhận tham dự, lời chúc, VietQR. Giới hạn: {photos} ảnh, nhạc có sẵn, có dòng “Tạo thiệp tại {SITE.domain}” cuối thiệp.</span>
+      <Link href="/nang-cap" target="_blank" className="btn btn-sm btn-primary"><Crown size={14} /> Nâng cấp Cao cấp</Link>
+    </div>
+  );
 }
 
 const emptyEvent = (): EventItem => ({ title: "", date: "", time: "", venue: "", address: "", mapUrl: "" });
@@ -44,7 +72,12 @@ export function Editor({ initial, templateId }: { initial?: Invitation; template
   const t = getTemplate(tpl);
   const cat = CATMAP[t.cat];
   const settings = useSettings();
-  const plan = planOf(initial);
+  // Gói hiệu lực = gói cao hơn giữa gói đã ghi trên thiệp và gói hiện tại của tài khoản
+  // (thiệp mới chưa lưu cũng được hưởng ngay gói của tài khoản).
+  const [acc, setAcc] = useState<MyAccount | null>(null);
+  useEffect(() => { getApi().myAccount().then(setAcc).catch(() => {}); }, []);
+  const accPlan = activePlan(acc);
+  const plan: PlanId = PLAN_RANK[accPlan] > PLAN_RANK[planOf(initial)] ? accPlan : planOf(initial);
   const limits = limitsOf(settings, plan);
   const MAX_PHOTOS = limits.photos;
   const [adjust, setAdjust] = useState<number | null>(null);
@@ -83,7 +116,7 @@ export function Editor({ initial, templateId }: { initial?: Invitation; template
 
   const addPhotos = async (files: FileList | null) => {
     if (!files?.length) return;
-    if (files.length > MAX_PHOTOS - c.photos.length) toast(`Gói ${PLAN_LABEL[plan]} tối đa ${MAX_PHOTOS} ảnh. Nâng cấp thiệp để thêm ảnh.`);
+    if (files.length > MAX_PHOTOS - c.photos.length) toast(`Gói ${PLAN_LABEL[plan]} tối đa ${MAX_PHOTOS} ảnh. Nâng cấp tài khoản để thêm ảnh.`);
     const list = Array.from(files).slice(0, Math.max(0, MAX_PHOTOS - c.photos.length));
     if (!list.length) return;
     setUploading(list.length);
@@ -249,6 +282,7 @@ export function Editor({ initial, templateId }: { initial?: Invitation; template
               <div className="ed-bar mt-2"><i style={{ width: `${pct}%` }} /></div>
               <p className="muted mt-2 text-xs">{pct === 100 ? "Đủ thông tin để phát hành." : `Còn: ${req.filter((s) => !s.done).map((s) => s.label.toLowerCase()).join(", ")}.`}</p>
             </div>
+            <PlanCard plan={plan} acc={acc} photos={MAX_PHOTOS} />
             <nav className="ed-nav" aria-label="Các bước soạn">
               {steps.map((s, i) => (
                 <button key={s.id} className={active === s.id ? "on" : ""} onClick={() => goStep(s.id)} aria-current={active === s.id ? "step" : undefined}>
@@ -265,6 +299,7 @@ export function Editor({ initial, templateId }: { initial?: Invitation; template
         {/* FORM */}
         <div className={`flex min-w-0 flex-col gap-4 ${tab === "preview" ? "hidden lg:flex" : ""}`}>
           <DemoBanner />
+          <div className="lg:hidden"><PlanCard plan={plan} acc={acc} photos={MAX_PHOTOS} compact /></div>
 
           <S id="mau" active={active} onFocus={focusStep}><Panel title="Mẫu thiệp" hint={`${cat.label} · đang dùng ${t.name}`}>
             <div className="flex flex-wrap gap-1.5">
@@ -333,7 +368,7 @@ export function Editor({ initial, templateId }: { initial?: Invitation; template
             ))}
           </Panel></S>
 
-          <S id="anh" active={active} onFocus={focusStep}><Panel title="Ảnh" hint={`${c.photos.length}/${MAX_PHOTOS} · ảnh đầu tiên làm ảnh bìa`}>
+          <S id="anh" active={active} onFocus={focusStep}><Panel title="Ảnh" hint={`${c.photos.length}/${MAX_PHOTOS} ảnh (gói ${PLAN_LABEL[plan]}) · ảnh đầu tiên làm ảnh bìa`}>
             <div className="grid grid-cols-3 gap-3 sm:grid-cols-4 md:grid-cols-6">
               {c.photos.map((p, i) => (
                 <div key={p + i} className="group relative aspect-square overflow-hidden rounded-xl border" style={{ borderColor: "var(--line)" }}>
@@ -354,6 +389,9 @@ export function Editor({ initial, templateId }: { initial?: Invitation; template
                 </label>
               )}
             </div>
+            {c.photos.length >= MAX_PHOTOS && plan === "free" && (
+              <p className="plan-note"><Lock size={14} /> Đã đủ {MAX_PHOTOS} ảnh của gói Miễn phí. Gói Cao cấp cho tối đa {limitsOf(settings, "premium").photos} ảnh mỗi thiệp. <Link href="/nang-cap" target="_blank" className="underline">Nâng cấp</Link></p>
+            )}
             <p className="hint">Bấm vào ảnh để căn vị trí và phóng to / thu nhỏ cho vừa khung. Ảnh được thu nhỏ dung lượng tự động trước khi tải lên; ảnh dọc hiển thị đẹp nhất.</p>
             {adjust !== null && c.photos[adjust] && (
               <PhotoAdjust url={c.photos[adjust]} isCover={adjust === 0} onClose={() => setAdjust(null)}
@@ -395,12 +433,12 @@ export function Editor({ initial, templateId }: { initial?: Invitation; template
           <S id="nhac" active={active} onFocus={focusStep}><Panel title="Nhạc nền" defaultOpen={false}>
             <div className="flex flex-wrap gap-2">
               {([["builtin", "Nhạc có sẵn"], ["upload", "Tải nhạc của bạn"], ["none", "Không dùng nhạc"]] as const).map(([k, l]) => (
-                <button key={k} className="btn btn-sm" style={c.music.kind === k ? { borderColor: "var(--accent)", color: "var(--accent)" } : undefined} onClick={() => up({ music: { ...c.music, kind: k } })}>{l}</button>
+                <button key={k} className="btn btn-sm" style={c.music.kind === k ? { borderColor: "var(--accent)", color: "var(--accent)" } : undefined} onClick={() => up({ music: { ...c.music, kind: k } })}>{l}{k === "upload" && <PaidTag on={limits.uploadMusic} />}</button>
               ))}
             </div>
             {c.music.kind === "builtin" && <Select id="music" label="Giai điệu" value={c.music.builtin} onChange={(v) => up({ music: { ...c.music, builtin: v } })} options={MUSIC_LIST} />}
             {c.music.kind === "upload" && !limits.uploadMusic && c.music.url === "" && (
-              <p className="hint">Tải nhạc riêng thuộc gói Cao cấp. <Link href="/nang-cap" target={id ? undefined : "_blank"} className="underline">Nâng cấp tài khoản</Link></p>
+              <p className="plan-note"><Lock size={14} /> Tải nhạc riêng thuộc gói Cao cấp. Gói Miễn phí dùng các giai điệu có sẵn. <Link href="/nang-cap" target={id ? undefined : "_blank"} className="underline">Nâng cấp tài khoản</Link></p>
             )}
             {c.music.kind === "upload" && (limits.uploadMusic || c.music.url !== "") && (
               <div className="flex flex-wrap items-center gap-3">
@@ -451,9 +489,10 @@ export function Editor({ initial, templateId }: { initial?: Invitation; template
                 <button className="btn btn-sm btn-ghost" onClick={() => setPreviewKey((k) => k + 1)}>Về đầu</button>
               </span>
             </div>
-            <div key={previewKey} ref={previewRef} className="phone-frame mx-auto h-[calc(100vh-170px)] max-h-[780px] min-h-[520px] w-full max-w-[400px]">
-              <InvitationView content={c} templateId={tpl} mode="preview" />
+            <div key={previewKey} ref={previewRef} className="phone-frame mx-auto h-[calc(100vh-200px)] max-h-[780px] min-h-[520px] w-full max-w-[400px]">
+              <InvitationView content={c} templateId={tpl} mode="preview" showBrand={!limits.hideBrand} />
             </div>
+            {!limits.hideBrand && <p className="muted mt-2 text-center text-xs">Gói Miễn phí: cuối thiệp có dòng “Tạo thiệp tại {SITE.domain}”. <Link href="/nang-cap" target="_blank" className="underline">Ẩn dòng này</Link></p>}
           </div>
         </div>
       </div>

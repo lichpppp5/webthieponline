@@ -58,7 +58,7 @@ export default function Page() {
           <b>Chưa gửi được email.</b> <span className="muted">Cần nối Supabase và thêm biến môi trường máy chủ:</span>
           <ul className="muted mt-1 list-disc pl-5">
             {!status.server && <li><code>SUPABASE_SERVICE_ROLE_KEY</code> (Supabase → Project Settings → API)</li>}
-            {!status.email && <li><code>RESEND_API_KEY</code> và <code>EMAIL_FROM</code> (tạo tài khoản miễn phí tại resend.com, xác minh tên miền, ví dụ EMAIL_FROM = “ThiepOnline &lt;thong-bao@ten-mien.vn&gt;”)</li>}
+            {!status.email && <li><code>RESEND_API_KEY</code> và <code>EMAIL_FROM</code> (tạo tài khoản miễn phí tại resend.com, xác minh tên miền, ví dụ EMAIL_FROM = “ThiepMungOnline &lt;thong-bao@ten-mien.vn&gt;”)</li>}
           </ul>
           <p className="muted mt-1">Bạn vẫn soạn và lưu mẫu email được; chúng sẽ được dùng ngay khi cấu hình xong.</p>
         </div>

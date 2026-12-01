@@ -3,6 +3,7 @@ import { Check, Minus } from "lucide-react";
 import { useSettings } from "@/lib/useSettings";
 import { fmtVnd, monthsLabel } from "@/lib/plans";
 import type { PlanConfig } from "@/lib/types";
+import { SITE } from "@/lib/site";
 
 type Row = [string, (p: PlanConfig) => string | boolean];
 const ROWS: Row[] = [
@@ -13,10 +14,11 @@ const ROWS: Row[] = [
   ["Link riêng cho từng khách", () => true],
   ["Xác nhận tham dự & sổ lưu bút", () => true],
   ["Mã VietQR mừng cưới", () => true],
+  ["Trình chiếu ảnh & tải video", () => true],
   ["Số ảnh mỗi thiệp", (p) => `${p.limits.photos} ảnh`],
   ["Tải nhạc riêng", (p) => p.limits.uploadMusic],
   ["Xuất danh sách khách ra Excel", (p) => p.limits.exportCsv],
-  ["Ẩn dòng chữ thương hiệu", (p) => p.limits.hideBrand],
+  [`Ẩn dòng “Tạo thiệp tại ${SITE.domain}” cuối thiệp`, (p) => p.limits.hideBrand],
   ["Làm thiệp hộ", (p) => p.id === "studio"],
 ];
 

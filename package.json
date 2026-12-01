@@ -2,7 +2,7 @@
   "name": "loi-moi",
   "version": "1.0.0",
   "private": true,
-  "description": "ThiepOnline - web tạo thiệp mời online (cưới, sinh nhật, thôi nôi, khai trương, tân gia, sự kiện)",
+  "description": "ThiepMungOnline (thiepmungonline.net) - web tạo thiệp mời online (cưới, sinh nhật, thôi nôi, khai trương, tân gia, sự kiện)",
   "scripts": {
     "dev": "next dev",
     "build": "next build",

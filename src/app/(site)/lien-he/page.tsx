@@ -5,7 +5,7 @@ import { ContactForm } from "@/components/site/ContactForm";
 import { ContactChannels, ContactMeta } from "@/components/site/ContactChannels";
 import { TopicCards } from "@/components/site/TopicCards";
 
-export const metadata: Metadata = { title: "Liên hệ", description: "Liên hệ ThiepOnline: làm thiệp hộ, hỏi về gói và thanh toán, hỗ trợ khi soạn thiệp." };
+export const metadata: Metadata = { title: "Liên hệ", description: "Liên hệ ThiepMungOnline: làm thiệp hộ, hỏi về gói và thanh toán, hỗ trợ khi soạn thiệp." };
 
 const FAQ: [string, string][] = [
   ["Bao lâu thì được trả lời?", "Trong giờ làm việc chúng tôi trả lời trong ngày, thường chỉ vài giờ. Nhắn Zalo là nhanh nhất."],

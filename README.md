@@ -1,4 +1,4 @@
-# ThiepOnline (thieponline.net) · Website thiệp mời online
+# ThiepMungOnline (thiepmungonline.net) · Website thiệp mời online
 
 Website tạo thiệp mời online cho **đám cưới, sinh nhật, thôi nôi, khai trương, tân gia và sự kiện**.
 Xây bằng **Next.js 15 + React 19 + TypeScript + Tailwind CSS**, dữ liệu và đăng nhập bằng **Supabase**.
@@ -35,7 +35,7 @@ Mở http://localhost:3000. Khi chưa cấu hình Supabase, web chạy ở **ch�
    ```
    NEXT_PUBLIC_SUPABASE_URL=...
    NEXT_PUBLIC_SUPABASE_ANON_KEY=...
-   NEXT_PUBLIC_SITE_URL=https://thieponline.net
+   NEXT_PUBLIC_SITE_URL=https://thiepmungonline.net
    ```
 5. Trong **Authentication → URL Configuration**, đặt Site URL là tên miền của bạn.
 6. Chạy lại `npm run dev`.
@@ -45,7 +45,7 @@ Mở http://localhost:3000. Khi chưa cấu hình Supabase, web chạy ở **ch�
 Trang quản trị: **/quan-tri** (Tổng quan, Người dùng, Đổi gói thủ công, Thanh toán, Tính năng & gói, Mã khuyến mãi, Mẫu thiệp & ảnh mẫu, Website, Poster, Telegram, Email, Tài khoản nhận tiền).
 
 **Cấp quyền quản trị**
-- Chế độ demo: đăng nhập bằng `admin@thieponline.local` (hoặc email trong biến `NEXT_PUBLIC_ADMIN_EMAILS`).
+- Chế độ demo: đăng nhập bằng `admin@thiepmungonline.local` (hoặc email trong biến `NEXT_PUBLIC_ADMIN_EMAILS`).
 - Supabase: chạy lại `supabase/schema.sql`, rồi trong SQL Editor:
   ```sql
   insert into public.admins(user_id) select id from auth.users where email = 'email-cua-ban@gmail.com';

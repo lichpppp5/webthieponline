@@ -13,7 +13,7 @@ export const DEFAULT_PLANS: PlanConfig[] = [
   {
     id: "premium", name: "Cao cấp", price: 199000, unit: "2 năm · mọi thiệp", purchasable: true, months: 24, highlight: true, cta: "Nâng cấp tài khoản",
     desc: "Một lần thanh toán, mọi thiệp trong tài khoản đều được nâng cấp.",
-    features: ["Mọi thứ của gói Miễn phí", "Áp dụng cho mọi thiệp của tài khoản", "Tối đa 30 ảnh mỗi thiệp & chuyện tình yêu", "Tải nhạc riêng của bạn", "Xuất danh sách khách ra Excel", "Ẩn dòng chữ “Tạo bởi ThiepOnline”"],
+    features: ["Mọi thứ của gói Miễn phí", "Áp dụng cho mọi thiệp của tài khoản", "Tối đa 30 ảnh mỗi thiệp & chuyện tình yêu", "Tải nhạc riêng của bạn", "Xuất danh sách khách ra Excel", `Ẩn dòng chữ “Tạo thiệp tại ${SITE.domain}” cuối thiệp`],
     limits: { photos: 30, uploadMusic: true, hideBrand: true, exportCsv: true },
   },
   {
@@ -61,7 +61,9 @@ export const DEFAULT_SETTINGS: SiteSettings = {
 export function normalizeSettings(s: Partial<SiteSettings> | null | undefined): SiteSettings {
   const plans = DEFAULT_PLANS.map((d) => {
     const saved = s?.plans?.find((p) => p.id === d.id);
-    return saved ? { ...d, ...saved, limits: { ...d.limits, ...(saved.limits || {}) } } : d;
+    // Đổi tên web: chữ cũ còn trong cấu hình đã lưu thì thay bằng tên mới.
+    const fixed = saved?.features ? { ...saved, features: saved.features.map((f) => f.replace(/“Tạo bởi ThiepOnline”/g, `“Tạo thiệp tại ${SITE.domain}”`).replace(/ThiepOnline(\.net)?/gi, SITE.name)) } : saved;
+    return fixed ? { ...d, ...fixed, limits: { ...d.limits, ...(fixed.limits || {}) } } : d;
   });
   const emails = Object.fromEntries((Object.keys(DEFAULT_EMAILS) as EmailKind[]).map((k) => [k, { ...DEFAULT_EMAILS[k], ...(s?.emails?.[k] || {}) }])) as Record<EmailKind, EmailTemplate>;
   return {
@@ -125,5 +127,6 @@ export function newOrderCode() {
 export function demoAdminEmails(): string[] {
   const env = process.env.NEXT_PUBLIC_ADMIN_EMAILS || "";
   const list = env.split(",").map((x) => x.trim().toLowerCase()).filter(Boolean);
-  return list.length ? list : ["admin@thieponline.local"];
+  // admin@thieponline.local: email cũ trước khi đổi tên web, giữ để dữ liệu demo cũ vẫn vào được.
+  return list.length ? list : ["admin@thiepmungonline.local", "admin@thieponline.local"];
 }

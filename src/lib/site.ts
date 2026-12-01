@@ -1,6 +1,8 @@
 // Thông tin chung của website. Tên web sửa tại đây; liên hệ sửa trong /quan-tri/website.
 export const SITE = {
-  name: "ThiepOnline",
+  name: "ThiepMungOnline",
+  /** Tên miền chính, hiện ở dòng thương hiệu cuối thiệp gói Miễn phí. */
+  domain: "thiepmungonline.net",
   tagline: "Thiệp mời online cho mọi dịp vui",
   url: process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000",
   contact: {

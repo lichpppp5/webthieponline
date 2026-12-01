@@ -58,7 +58,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
         <h1 className="font-display text-3xl font-bold">Không có quyền quản trị</h1>
         <p className="muted max-w-md text-sm">
           Tài khoản {user.email} chưa được cấp quyền.{" "}
-          {mode === "demo" ? "Ở chế độ demo, đăng nhập bằng email quản trị (mặc định admin@thieponline.local, hoặc đặt NEXT_PUBLIC_ADMIN_EMAILS)." : "Thêm tài khoản vào bảng admins trong Supabase (xem README)."}
+          {mode === "demo" ? "Ở chế độ demo, đăng nhập bằng email quản trị (mặc định admin@thiepmungonline.local, hoặc đặt NEXT_PUBLIC_ADMIN_EMAILS)." : "Thêm tài khoản vào bảng admins trong Supabase (xem README)."}
         </p>
         <div className="flex flex-wrap justify-center gap-2">
           {mode === "demo" && <button className="btn btn-primary" onClick={demoEnter}>Chuyển sang tài khoản quản trị demo</button>}
