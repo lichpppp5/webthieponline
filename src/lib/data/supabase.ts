@@ -39,6 +39,12 @@ export function supabaseApi(url: string, key: string): DataApi {
       const { error } = await sb.auth.signInWithPassword({ email, password });
       if (error) throw new Error(error.message === "Invalid login credentials" ? "Email hoặc mật khẩu không đúng." : error.message);
     },
+    googleEnabled: process.env.NEXT_PUBLIC_GOOGLE_AUTH === "1",
+    async signInWithGoogle(next) {
+      const back = `${window.location.origin}/dang-nhap?google=1&tiep=${encodeURIComponent(next.startsWith("/") ? next : "/bang-dieu-khien")}`;
+      const { error } = await sb.auth.signInWithOAuth({ provider: "google", options: { redirectTo: back, queryParams: { prompt: "select_account" } } });
+      if (error) throw new Error(/not enabled|Unsupported provider/i.test(error.message) ? "Đăng nhập Google chưa được bật trên máy chủ." : error.message);
+    },
     async signUp(email, password) {
       const { data, error } = await sb.auth.signUp({ email, password, options: { emailRedirectTo: window.location.origin + "/bang-dieu-khien" } });
       if (error) throw new Error(error.message);

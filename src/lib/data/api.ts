@@ -30,6 +30,10 @@ export interface DataApi {
   accessToken(): Promise<string | null>;
   onAuthChange(cb: (u: AppUser | null) => void): () => void;
   signIn(email: string, password: string): Promise<void>;
+  /** Có hiện nút "Tiếp tục với Google" không (Supabase: cần bật Google và đặt NEXT_PUBLIC_GOOGLE_AUTH=1). */
+  googleEnabled: boolean;
+  /** Đăng nhập / đăng ký bằng Google. Supabase: chuyển sang trang Google rồi quay lại `next`. Demo: giả lập bằng email nhập vào. */
+  signInWithGoogle(next: string, demoEmail?: string): Promise<void>;
   signUp(email: string, password: string): Promise<{ needsConfirm: boolean }>;
   resetPassword(email: string): Promise<void>;
   signOut(): Promise<void>;

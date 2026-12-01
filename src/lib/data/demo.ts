@@ -89,6 +89,14 @@ export function demoApi(): DataApi {
       if (isAdminUser({ id: "", email }) && password !== demoAdminPassword()) throw new Error("Email hoặc mật khẩu không đúng.");
       setUser({ id: "demo-" + email.toLowerCase(), email });
     },
+    googleEnabled: true,
+    async signInWithGoogle(_next, demoEmail) {
+      const email = (demoEmail || "").trim().toLowerCase();
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) throw new Error("Hãy nhập địa chỉ Gmail.");
+      // Không cho giả lập Google để vào tài khoản quản trị demo (tài khoản đó cần mật khẩu).
+      if (isAdminUser({ id: "", email })) throw new Error("Tài khoản này không đăng nhập bằng Google được.");
+      setUser({ id: "demo-" + email, email });
+    },
     async signUp(email) { setUser({ id: "demo-" + email.toLowerCase(), email }); return { needsConfirm: false }; },
     async resetPassword() {},
     async signOut() { setUser(null); },

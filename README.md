@@ -40,6 +40,22 @@ Mở http://localhost:3000. Khi chưa cấu hình Supabase, web chạy ở **ch�
 5. Trong **Authentication → URL Configuration**, đặt Site URL là tên miền của bạn.
 6. Chạy lại `npm run dev`.
 
+## Đăng nhập / đăng ký bằng Google (cho khách)
+
+Trang /dang-nhap có nút **Tiếp tục với Google** (tab Đăng ký: **Đăng ký bằng Google**). Lần đầu bấm là tự tạo tài khoản, không cần mật khẩu; quản trị vẫn nhận tin Telegram “tài khoản mới” như đăng ký bằng email. Ở chế độ demo, nút này giả lập bằng ô nhập Gmail.
+
+Bật khi chạy thật (khoảng 10 phút):
+1. **Google Cloud Console** (console.cloud.google.com) > APIs & Services:
+   - *OAuth consent screen*: chọn External, tên ứng dụng ThiepMungOnline, email hỗ trợ, tên miền `thiepmungonline.net`, phạm vi `email`, `profile`, `openid`; bấm Publish.
+   - *Credentials* > Create credentials > OAuth client ID > Web application:
+     - Authorized JavaScript origins: `https://thiepmungonline.net` (thêm `http://localhost:3000` để thử trên máy).
+     - Authorized redirect URIs: `https://<mã-dự-án>.supabase.co/auth/v1/callback` (copy đúng địa chỉ hiện trong Supabase ở bước 2).
+2. **Supabase** > Authentication > Providers > **Google**: bật, dán Client ID và Client Secret.
+3. **Supabase** > Authentication > URL Configuration: Site URL `https://thiepmungonline.net`; Redirect URLs thêm `https://thiepmungonline.net/**` và `http://localhost:3000/**`.
+4. Thêm biến môi trường `NEXT_PUBLIC_GOOGLE_AUTH=1` (Vercel > Settings > Environment Variables) rồi deploy lại. Chưa đặt biến này thì nút Google không hiện.
+
+Ghi chú: khách đã đăng ký bằng email trước đó mà dùng Google cùng địa chỉ thì Supabase tự gộp vào cùng tài khoản (email Google đã xác minh). Tài khoản tạo bằng Google không có mật khẩu; muốn đăng nhập bằng email thì dùng “Quên mật khẩu” để đặt. Trang quản trị /admin-ad chỉ đăng nhập bằng mật khẩu + mã 2 lớp, không dùng Google.
+
 ## Quản trị & thanh toán chuyển khoản VietQR
 
 Trang quản trị: **/admin-ad** (Tổng quan, Người dùng, Đổi gói thủ công, Thanh toán, Tính năng & gói, Mã khuyến mãi, Mẫu thiệp & ảnh mẫu, Website, Poster, Telegram, Email, Tài khoản nhận tiền).
