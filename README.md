@@ -79,7 +79,7 @@ Mỗi đơn mới: bot nhắn mã đơn, email, gói, số tiền, kèm nút **�
 
 Vào **/quan-tri/mau-thiep**, mục “Ảnh mẫu theo loại thiệp”: tải tối đa 12 ảnh cho mỗi loại (cưới, sinh nhật, thôi nôi, khai trương, tân gia, sự kiện). Ảnh hiện ở trang xem mẫu (ảnh bìa + album) và làm ảnh đại diện cho các mẫu trong thư viện; mỗi mẫu tự lấy một ảnh bìa khác nhau, hoặc chọn tay cho từng mẫu. Dùng ảnh tự chụp hoặc ảnh có giấy phép thương mại (Unsplash, Pexels).
 
-Khi chưa tải ảnh riêng, web dùng **bộ 162 ảnh có sẵn** trong `public/mau/` (giấy phép [Pexels](https://www.pexels.com/license/): dùng thương mại miễn phí, không bắt buộc ghi nguồn). Bộ ảnh đã được soát tay từng tấm: **chỉ người châu Á** (phần lớn là người Việt: áo dài, lễ gia tiên, Tết) hoặc ảnh không có người (bàn tiệc, nội thất, bánh); bỏ ảnh có tên người thật hay thương hiệu trên phông. `src/lib/samplePhotos.json` ghi tác giả, link gốc và **điểm tâm** (`x`, `y`) của từng ảnh để ảnh bìa căn đúng khuôn mặt. Ảnh dùng cho từng mẫu khai báo ở trường `photos` của mẫu trong `src/lib/catalog.ts`.
+Khi chưa tải ảnh riêng, web dùng **bộ 205 ảnh có sẵn** trong `public/mau/` (giấy phép [Pexels](https://www.pexels.com/license/): dùng thương mại miễn phí, không bắt buộc ghi nguồn). Bộ ảnh đã được soát tay từng tấm: **chỉ người châu Á** (phần lớn là người Việt: áo dài, lễ gia tiên, Tết) hoặc ảnh không có người (bàn tiệc, nội thất, bánh); bỏ ảnh có tên người thật hay thương hiệu trên phông. `src/lib/samplePhotos.json` ghi tác giả, link gốc và **điểm tâm** (`x`, `y`) của từng ảnh để ảnh bìa căn đúng khuôn mặt. Ảnh dùng cho từng mẫu khai báo ở trường `photos` của mẫu trong `src/lib/catalog.ts`.
 
 Tải thêm ảnh bằng khoá Pexels miễn phí (giữ nguyên bộ đã soát, đánh số tiếp):
 

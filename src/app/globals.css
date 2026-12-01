@@ -591,7 +591,7 @@ h1, h2, h3 { text-wrap: balance; }
 .lay-magazine > .inv-media { position: absolute; inset: 0; background: var(--t-cover); }
 .lay-magazine > .inv-media::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,.45) 0%, rgba(0,0,0,0) 30%, rgba(0,0,0,0) 52%, rgba(0,0,0,.75) 100%); }
 .lay-magazine .mg-head { padding: 22px 20px 0; }
-.lay-magazine .mg-mast { font-family: var(--t-disp); font-weight: 700; font-size: clamp(30px, 18cqi, 110px); white-space: nowrap; line-height: .82; letter-spacing: -.03em; text-transform: uppercase; color: var(--t-gold); text-shadow: 0 2px 30px rgba(0,0,0,.25); }
+.lay-magazine .mg-mast { font-family: var(--t-disp); font-weight: 700; font-size: clamp(22px, min(18cqi, calc(122cqi / var(--mlen, 7))), 110px); white-space: nowrap; line-height: .82; letter-spacing: -.03em; text-transform: uppercase; color: var(--t-gold); text-shadow: 0 2px 30px rgba(0,0,0,.25); }
 .lay-magazine .mg-issue { display: flex; justify-content: space-between; margin-top: 10px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,.6); font-size: 11px; letter-spacing: .24em; text-transform: uppercase; }
 .lay-magazine .mg-foot { display: flex; flex-direction: column; gap: 8px; padding: 0 22px 36px; }
 .lay-magazine .mg-foot .inv-names { font-size: clamp(24px, 13cqi, 62px); text-align: left; }

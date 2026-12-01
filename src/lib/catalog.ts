@@ -95,6 +95,8 @@ export interface Template {
   popular?: boolean;
   /** Mẫu thế hệ cũ: ẩn khỏi thư viện (quản trị bật lại được), thiệp đã tạo bằng mẫu này vẫn hoạt động. */
   legacy?: boolean;
+  /** Chữ lớn trên bìa tạp chí thay cho mặc định của loại thiệp (ví dụ "Thank you"). */
+  mast?: string;
   /** Dòng chữ nhỏ trên bìa thay cho dòng mặc định của loại thiệp (ví dụ "Kính mời dự lễ mừng thọ"). */
   eyebrow?: string;
   /** Ảnh minh hoạ chọn riêng cho mẫu (ảnh đầu là ảnh bìa), ưu tiên hơn ảnh chung của loại thiệp. */
@@ -180,6 +182,34 @@ export const TEMPLATES: Template[] = [
   { id: "tat-nien-do", name: "Tất Niên", cat: "sukien", style: "Tết · mùa xuân", orn: "blossom", isNew: true, tone: "Đỏ", layout: "lacquer", decor: "none", texture: "silk", effect: "blossom", opening: "curtain", album: "grid", photos: ["/mau/sukien/24.jpg", "/mau/sukien/26.jpg", "/mau/sukien/21.jpg", "/mau/sukien/22.jpg", "/mau/sukien/19.jpg"],
     disp: "'Playfair Display'", script: "'Great Vibes'", body: "'Be Vietnam Pro'",
     cover: "radial-gradient(120% 85% at 50% 0%,#c3202f,#760b17)", coverInk: "#f7dc9c", paper: "#fff8f0", ink: "#5d1219", muted: "#93685a", accent: "#b3162a", onAccent: "#fff2d8", gold: "#e7bf6c", line: "#f0d9c2", card: "#fffcf6" },
+  /* ===== Thêm mẫu sự kiện: tốt nghiệp, họp lớp, Trung thu, hội thảo, ra mắt, kỷ niệm, tri ân (12/2026) ===== */
+  { id: "tot-nghiep", name: "Lễ Tốt Nghiệp", cat: "sukien", style: "Tốt nghiệp", orn: "star", isNew: true, tone: "Xanh dương", layout: "korean", decor: "none", eyebrow: "Trân trọng kính mời dự lễ tốt nghiệp", effect: "sparkle", opening: "envelope", album: "grid", photos: ["/mau/sukien/30.jpg", "/mau/sukien/31.jpg", "/mau/sukien/34.jpg", "/mau/sukien/33.jpg", "/mau/sukien/35.jpg"],
+    disp: "'Playfair Display'", script: "'Great Vibes'", body: "'Be Vietnam Pro'",
+    cover: "#f6f8fc", coverInk: "#1b2a4a", paper: "#f6f8fc", ink: "#1b2a4a", muted: "#64748b", accent: "#1f3f7a", onAccent: "#ffffff", gold: "#d4a64a", line: "#e1e7f0", card: "#ffffff" },
+  { id: "thanh-xuan", name: "Thanh Xuân", cat: "sukien", style: "Tốt nghiệp", orn: "blossom", isNew: true, tone: "Trắng", layout: "hero", decor: "none", eyebrow: "Mừng lễ tốt nghiệp", effect: "petals", opening: "envelope", album: "polaroid", photos: ["/mau/sukien/32.jpg", "/mau/sukien/35.jpg", "/mau/sukien/33.jpg", "/mau/sukien/31.jpg", "/mau/sukien/30.jpg"],
+    disp: "'Cormorant Garamond'", script: "'Great Vibes'", body: "'Be Vietnam Pro'",
+    cover: "#2c3a4f", coverInk: "#ffffff", paper: "#fbfaf7", ink: "#2c3a4f", muted: "#7b8594", accent: "#3e6aa8", onAccent: "#ffffff", gold: "#f3d9a4", line: "#e8e6e1", card: "#ffffff" },
+  { id: "hop-lop", name: "Họp Lớp", cat: "sukien", style: "Họp lớp", orn: "star", isNew: true, tone: "Be", layout: "filmstrip", decor: "none", texture: "kraft", eyebrow: "Thư mời họp lớp", effect: "sparkle", opening: "envelope", album: "polaroid", photos: ["/mau/sukien/36.jpg", "/mau/sukien/37.jpg", "/mau/sukien/38.jpg", "/mau/sukien/39.jpg", "/mau/sukien/40.jpg"],
+    disp: "'Playfair Display'", script: "'Great Vibes'", body: "'Lora'",
+    cover: "linear-gradient(180deg,#f4ead9,#e6d3b3)", coverInk: "#4a3424", paper: "#faf5ec", ink: "#4a3424", muted: "#8b7560", accent: "#a0522d", onAccent: "#ffffff", gold: "#a0522d", line: "#eadcc6", card: "#fffaf2" },
+  { id: "dem-trang-ram", name: "Đêm Trăng Rằm", cat: "sukien", style: "Trung thu", orn: "star", isNew: true, tone: "Đỏ", layout: "hero", decor: "none", eyebrow: "Thư mời vui Tết Trung thu", effect: "sparkle", opening: "curtain", album: "grid", photos: ["/mau/sukien/44.jpg", "/mau/sukien/45.jpg", "/mau/sukien/46.jpg", "/mau/sukien/52.jpg", "/mau/sukien/53.jpg"],
+    disp: "'Playfair Display'", script: "'Great Vibes'", body: "'Lora'",
+    cover: "#3a0d12", coverInk: "#ffffff", paper: "#fff8ef", ink: "#5a1a14", muted: "#94695a", accent: "#c0392b", onAccent: "#ffffff", gold: "#f6c453", line: "#f0dcc4", card: "#fffcf6" },
+  { id: "ruoc-den", name: "Rước Đèn", cat: "sukien", style: "Trung thu", orn: "star", isNew: true, tone: "Đỏ", layout: "lacquer", decor: "none", texture: "silk", eyebrow: "Mời bé vui Tết Trung thu", effect: "sparkle", opening: "curtain", album: "grid", photos: ["/mau/sukien/47.jpg", "/mau/sukien/50.jpg", "/mau/sukien/51.jpg", "/mau/sukien/48.jpg", "/mau/sukien/54.jpg"],
+    disp: "'Playfair Display'", script: "'Great Vibes'", body: "'Lora'",
+    cover: "radial-gradient(120% 85% at 50% 0%,#c3202f,#760b17)", coverInk: "#f7dc9c", paper: "#fff8f0", ink: "#5d1219", muted: "#93685a", accent: "#b3162a", onAccent: "#fff2d8", gold: "#e7bf6c", line: "#f0d9c2", card: "#fffcf6" },
+  { id: "hoi-thao", name: "Hội Thảo", cat: "sukien", style: "Hội thảo", orn: "monogram", isNew: true, tone: "Xanh dương", layout: "korean", decor: "none", eyebrow: "Trân trọng kính mời tham dự hội thảo", effect: "none", opening: "none", album: "grid", photos: ["/mau/sukien/56.jpg", "/mau/sukien/58.jpg", "/mau/sukien/59.jpg", "/mau/sukien/57.jpg", "/mau/sukien/64.jpg"],
+    disp: "'Playfair Display'", script: "'Great Vibes'", body: "'Be Vietnam Pro'",
+    cover: "#f5f7fb", coverInk: "#10233d", paper: "#f5f7fb", ink: "#10233d", muted: "#64748b", accent: "#1d5fbf", onAccent: "#ffffff", gold: "#7aa7e8", line: "#e2e8f0", card: "#ffffff" },
+  { id: "ra-mat", name: "Ra Mắt", cat: "sukien", style: "Ra mắt sản phẩm", orn: "star", isNew: true, tone: "Tím", layout: "hero", decor: "none", eyebrow: "Thư mời sự kiện ra mắt", effect: "sparkle", opening: "curtain", album: "grid", photos: ["/mau/sukien/61.jpg", "/mau/sukien/60.jpg", "/mau/sukien/62.jpg", "/mau/sukien/63.jpg", "/mau/sukien/64.jpg"],
+    disp: "'Playfair Display'", script: "'Great Vibes'", body: "'Be Vietnam Pro'",
+    cover: "#0e0b1f", coverInk: "#ffffff", paper: "#0f0d1c", ink: "#ece8ff", muted: "#a39fc0", accent: "#8b6cff", onAccent: "#ffffff", gold: "#6ee7ff", line: "#25213d", card: "#17142b" },
+  { id: "ky-niem-vang", name: "Kỷ Niệm Vàng", cat: "sukien", style: "Kỷ niệm thành lập", orn: "deco", isNew: true, tone: "Đen vàng", layout: "lacquer", decor: "none", texture: "foil", eyebrow: "Trân trọng kính mời dự lễ kỷ niệm", effect: "sparkle", opening: "curtain", album: "grid", photos: ["/mau/sukien/65.jpg", "/mau/sukien/66.jpg", "/mau/sukien/70.jpg", "/mau/sukien/71.jpg", "/mau/sukien/72.jpg"],
+    disp: "'Cormorant Garamond'", script: "'Great Vibes'", body: "'Be Vietnam Pro'",
+    cover: "radial-gradient(120% 85% at 50% 0%,#24211c,#0b0a09)", coverInk: "#ecd39c", paper: "#11100e", ink: "#efe4cc", muted: "#a39780", accent: "#d9b56b", onAccent: "#11100e", gold: "#d9b56b", line: "#2e2a23", card: "#181614" },
+  { id: "tri-an-kh", name: "Tri Ân Khách Hàng", cat: "sukien", style: "Tri ân", orn: "deco", isNew: true, tone: "Hồng", layout: "magazine", decor: "none", mast: "Thank you", effect: "confetti", opening: "envelope", album: "grid", photos: ["/mau/sukien/67.jpg", "/mau/sukien/68.jpg", "/mau/sukien/72.jpg", "/mau/sukien/41.jpg", "/mau/sukien/42.jpg"],
+    disp: "'Cormorant Garamond'", script: "'Great Vibes'", body: "'Be Vietnam Pro'",
+    cover: "#3b1f2b", coverInk: "#ffffff", paper: "#fff8f8", ink: "#4a2a35", muted: "#9a7a85", accent: "#c2456e", onAccent: "#ffffff", gold: "#ffe2a8", line: "#f2e0e4", card: "#ffffff" },
   /* ===== Thêm mẫu sinh nhật, mừng thọ, thôi nôi, đầy tháng (12/2026) ===== */
   { id: "mung-tho", eyebrow: "Kính mời dự lễ mừng thọ", name: "Mừng Thọ", cat: "sinhnhat", style: "Mừng thọ", orn: "lotus", isNew: true, tone: "Đỏ", layout: "lacquer", decor: "none", texture: "silk", effect: "blossom", opening: "curtain", album: "grid", photos: ["/mau/sinhnhat/19.jpg", "/mau/sinhnhat/21.jpg", "/mau/sinhnhat/17.jpg", "/mau/sinhnhat/18.jpg", "/mau/sinhnhat/23.jpg"],
     disp: "'Playfair Display'", script: "'Great Vibes'", body: "'Lora'",
@@ -459,6 +489,24 @@ const SAMPLES: Record<CategoryId, Sample> = {
 
 /** Nội dung mẫu riêng cho một số mẫu (ghi đè nội dung mẫu theo loại thiệp). */
 const TEMPLATE_SAMPLES: Record<string, Sample> = {
+  "tot-nghiep": { name1: "Nguyễn Minh Anh", subtitle: "Cử nhân Kinh tế · Khoá 2023–2027", events: [ev("Lễ tốt nghiệp", "2027-06-20", "08:00", "Hội trường A (ví dụ)", "Quận Đống Đa, Hà Nội")],
+    message: "Sau bốn năm đại học, mình sắp nhận tấm bằng đầu tiên. Rất mong bạn đến chung vui và chụp cùng mình vài tấm ảnh kỷ niệm.", closing: "Cảm ơn vì đã đồng hành cùng mình." },
+  "thanh-xuan": { name1: "Trần Thảo Vy", subtitle: "Tốt nghiệp THPT · Niên khoá 2024–2027", events: [ev("Lễ trưởng thành & tốt nghiệp", "2027-05-25", "15:00", "Sân trường (ví dụ)", "TP. Huế")],
+    message: "Mười hai năm áo trắng sắp khép lại. Mời bạn đến chung vui ngày tốt nghiệp của mình." },
+  "hop-lop": { name1: "Họp lớp 12A1", subtitle: "Khoá 2014–2017 · 10 năm gặp lại", events: [ev("Họp lớp & tiệc tối", "2027-01-30", "18:00", "Nhà hàng (ví dụ)", "Quận 1, TP. Hồ Chí Minh")],
+    message: "Mười năm rồi đấy! Cả lớp mình hẹn nhau một buổi tối để ôn lại chuyện cũ, xem ai đã thay đổi thế nào. Nhớ dẫn theo gia đình nhé.", closing: "Thiếu bạn là thiếu một mảnh thanh xuân." },
+  "dem-trang-ram": { name1: "Đêm hội Trăng Rằm", subtitle: "Rước đèn · phá cỗ · múa lân", events: [ev("Vui Tết Trung thu", "2027-09-15", "18:30", "Sân khu dân cư (ví dụ)", "TP. Thủ Đức, TP. Hồ Chí Minh")],
+    message: "Mời các bé và gia đình đến rước đèn, xem múa lân, phá cỗ và nhận quà Trung thu cùng cả khu phố." },
+  "ruoc-den": { name1: "Trung thu cho bé", subtitle: "Công ty ABC (ví dụ) · Dành cho con em nhân viên", events: [ev("Tết Trung thu", "2027-09-14", "16:00", "Sảnh văn phòng (ví dụ)", "Quận 7, TP. Hồ Chí Minh")],
+    message: "Công ty trân trọng mời các bé con em cán bộ nhân viên đến vui Tết Trung thu: làm đèn lồng, xem múa lân và nhận quà." },
+  "hoi-thao": { name1: "Hội thảo Chuyển đổi số 2027", subtitle: "Ứng dụng AI cho doanh nghiệp vừa và nhỏ", events: [ev("Hội thảo & giao lưu", "2027-03-18", "08:30", "Trung tâm hội nghị (ví dụ) · Phòng B", "Quận 3, TP. Hồ Chí Minh")], dressCode: "Trang phục công sở",
+    message: "Trân trọng kính mời quý vị đến tham dự hội thảo, cùng các diễn giả chia sẻ kinh nghiệm thực tế và giao lưu kết nối." },
+  "ra-mat": { name1: "Ra mắt sản phẩm mới", subtitle: "Thương hiệu ABC (ví dụ) · Bộ sưu tập 2027", events: [ev("Sự kiện ra mắt", "2027-04-10", "19:00", "Nhà hát (ví dụ)", "Quận 1, TP. Hồ Chí Minh")],
+    message: "Trân trọng kính mời quý vị đến dự đêm ra mắt, trải nghiệm sản phẩm đầu tiên và nhận quà tặng dành riêng cho khách mời." },
+  "ky-niem-vang": { name1: "Kỷ niệm 10 năm thành lập", subtitle: "Công ty ABC (ví dụ) · 2017–2027", events: [ev("Lễ kỷ niệm & tiệc tối", "2027-05-08", "18:00", "Khách sạn (ví dụ) · Sảnh lớn", "Quận 1, TP. Hồ Chí Minh")], dressCode: "Dạ hội · Đen & vàng",
+    message: "Mười năm qua là hành trình của cả đội ngũ và những người bạn đồng hành. Trân trọng kính mời quý vị đến chung vui trong đêm kỷ niệm." },
+  "tri-an-kh": { name1: "Đêm tri ân khách hàng", subtitle: "Cảm ơn quý khách đã đồng hành năm 2027", events: [ev("Tiệc tri ân", "2027-12-18", "18:30", "Nhà hàng (ví dụ)", "Quận 7, TP. Hồ Chí Minh")],
+    message: "Thay lời cảm ơn, chúng tôi trân trọng kính mời quý khách đến dự đêm tri ân: tiệc tối, văn nghệ và bốc thăm trúng thưởng." },
   "mung-tho": { name1: "Bà Nội Nguyễn Thị Lan", subtitle: "Mừng thượng thọ 80 tuổi", events: [ev("Tiệc mừng thọ", "2027-01-24", "11:00", "Nhà hàng gia đình (ví dụ)", "TP. Thủ Đức, TP. Hồ Chí Minh")],
     message: "Con cháu trân trọng kính mời họ hàng, bà con và bạn bè về chung vui mừng thọ bà, chúc bà luôn mạnh khoẻ, sống lâu trăm tuổi.", closing: "Sự hiện diện của quý vị là niềm vui lớn của cả gia đình." },
   "phuc-tho": { name1: "Ông Trần Văn Phúc", subtitle: "Mừng thọ 70 tuổi", events: [ev("Lễ mừng thọ", "2027-02-14", "10:30", "Tư gia (ví dụ)", "Huyện Củ Chi, TP. Hồ Chí Minh")],

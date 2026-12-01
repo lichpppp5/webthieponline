@@ -83,7 +83,7 @@ export function Cover({ c, t, guest, photo, scrollHint, still }: { c: Invitation
         <>
           {media}
           <div className="mg-head">
-            <div className="mg-mast">{MAST[t.cat]}</div>
+            <div className="mg-mast" style={{ ["--mlen" as string]: (t.mast || MAST[t.cat]).length }}>{t.mast || MAST[t.cat]}</div>
             <div className="mg-issue"><span>Số đặc biệt</span><span>{e0 ? fmtDot(e0.date) : ""}</span></div>
           </div>
           <div className="mg-foot">
