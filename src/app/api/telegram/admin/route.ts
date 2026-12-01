@@ -1,4 +1,4 @@
-// Trang /quan-tri/telegram: xem trạng thái, lưu bot token + chat, kết nối webhook, gửi thử.
+// Trang /admin-ad/telegram: xem trạng thái, lưu bot token + chat, kết nối webhook, gửi thử.
 // Bot token chỉ lưu trong bảng private_settings (chỉ quản trị viên và máy chủ đọc được) và không bao giờ trả nguyên về trình duyệt.
 import { callerFrom, serviceClient, serviceConfigured } from "@/lib/server/email";
 import { newSecret, saveTgConfig, sendAdmins, tgCall, tgConfig } from "@/lib/server/telegram";

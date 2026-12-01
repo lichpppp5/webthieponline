@@ -1587,3 +1587,22 @@ html, body { overflow-x: clip; }
 .device-lite .inv-cover, .device-lite .inv-sec, .device-lite .inv-end { content-visibility: auto; contain-intrinsic-size: auto 600px; }
 /* Bản xem trước kiểu trang là hình tĩnh: không chạy ánh nhũ / ánh nút */
 .skin-prev *, .skin-prev *::before, .skin-prev *::after { animation-play-state: paused !important; }
+
+/* =========================================================
+   CỔNG ĐĂNG NHẬP QUẢN TRỊ (/admin-ad)
+   ========================================================= */
+.adm-gate { display: grid; place-items: center; min-height: 100vh; padding: 24px 16px; background: radial-gradient(60% 50% at 50% 0%, color-mix(in srgb, var(--accent) 12%, transparent), transparent), var(--bg); }
+.adm-gate-card { display: flex; flex-direction: column; gap: 14px; width: 100%; max-width: 400px; padding: 28px; border-radius: 24px; border: 1px solid var(--line); background: var(--card); box-shadow: 0 30px 60px -36px rgba(0,0,0,.45); }
+.adm-gate-ico { display: grid; place-items: center; width: 48px; height: 48px; margin-top: 8px; border-radius: 14px; color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); }
+.adm-gate-err { padding: 10px 12px; border-radius: 12px; font-size: 13.5px; color: #b42318; background: color-mix(in srgb, #f04438 12%, transparent); }
+[data-theme="dark"] .adm-gate-err { color: #ffb4ab; }
+.adm-gate-note { padding: 10px 12px; border-radius: 12px; font-size: 13.5px; background: var(--soft); }
+.adm-gate-steps { display: flex; flex-direction: column; gap: 6px; padding-left: 18px; list-style: decimal; font-size: 13.5px; }
+.adm-gate-qr { width: 180px; height: 180px; padding: 8px; border-radius: 14px; background: #fff; }
+.adm-gate-secret { display: inline-block; margin-top: 4px; padding: 4px 8px; border-radius: 8px; font-size: 12px; letter-spacing: .08em; word-break: break-all; background: var(--soft); user-select: all; }
+.adm-gate-code { text-align: center; font-size: 22px; letter-spacing: .4em; font-variant-numeric: tabular-nums; }
+button.adm-link { width: 100%; text-align: left; background: none; border: 0; cursor: pointer; }
+
+.adm-side .logo .font-display { font-size: 18px; }
+.adm-side .logo-mark { width: 30px; height: 30px; }
+.adm-out small { font-size: 11px; opacity: .6; font-weight: 400; }

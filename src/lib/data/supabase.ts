@@ -171,6 +171,31 @@ export function supabaseApi(url: string, key: string): DataApi {
       const { data, error } = await sb.rpc("is_admin");
       return !error && !!data;
     },
+    async adminGate() {
+      // admin_gate: có trong bảng admins hay không (chưa xét 2 lớp). is_admin() ở máy chủ mới đòi phiên aal2.
+      const { data: member, error } = await sb.rpc("admin_gate");
+      if (error || !member) return { member: false, mfa: "ok" as const };
+      const [{ data: f }, { data: aal }] = await Promise.all([sb.auth.mfa.listFactors(), sb.auth.mfa.getAuthenticatorAssuranceLevel()]);
+      const totp = f?.totp?.find((x) => x.status === "verified");
+      if (!totp) {
+        // Quản trị viên đã tắt yêu cầu 2 lớp bằng SQL (khôi phục khẩn cấp) thì is_admin() vẫn đúng ở aal1.
+        const { data: okNow } = await sb.rpc("is_admin");
+        return { member: true, mfa: okNow ? ("ok" as const) : ("setup" as const) };
+      }
+      return aal?.currentLevel === "aal2" ? { member: true, mfa: "ok" as const } : { member: true, mfa: "verify" as const, factorId: totp.id };
+    },
+    async mfaEnroll() {
+      // Bỏ các lần bật dở dang (chưa xác nhận) để không bị trùng.
+      const { data: f } = await sb.auth.mfa.listFactors();
+      for (const x of f?.all || []) if (x.factor_type === "totp" && x.status !== "verified") await sb.auth.mfa.unenroll({ factorId: x.id });
+      const { data, error } = await sb.auth.mfa.enroll({ factorType: "totp", friendlyName: `Quản trị ${new Date().toISOString().slice(0, 16)}` });
+      if (error || !data) throw new Error(error?.message || "Chưa bật được xác thực 2 lớp.");
+      return { factorId: data.id, qr: data.totp.qr_code, secret: data.totp.secret };
+    },
+    async mfaVerify(factorId, code) {
+      const { error } = await sb.auth.mfa.challengeAndVerify({ factorId, code: code.replace(/\s/g, "") });
+      if (error) throw new Error(/invalid|expired/i.test(error.message) ? "Mã không đúng hoặc đã hết hạn, hãy nhập mã mới." : error.message);
+    },
     async saveSettings(st) {
       must(await sb.from("settings").update({ data: st, updated_at: new Date().toISOString() }).eq("id", 1));
     },

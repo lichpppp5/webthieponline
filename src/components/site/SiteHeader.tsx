@@ -108,7 +108,7 @@ export function SiteHeader() {
           <ThemeToggle />
           {ready && user ? (
             <>
-              {admin && <Link href="/quan-tri" className="btn btn-sm btn-ghost whitespace-nowrap" title="Quản trị"><ShieldCheck size={15} /><span className="hidden xl:inline">Quản trị</span></Link>}
+              {admin && <Link href="/admin-ad" className="btn btn-sm btn-ghost whitespace-nowrap" title="Quản trị"><ShieldCheck size={15} /><span className="hidden xl:inline">Quản trị</span></Link>}
               <Link href="/bang-dieu-khien" className="btn btn-sm whitespace-nowrap"><LayoutGrid size={15} /> Thiệp của tôi</Link>
               <button className="btn btn-sm btn-ghost whitespace-nowrap" onClick={out} title={`Đăng xuất (${user.email})`} aria-label="Đăng xuất"><LogOut size={15} /></button>
             </>
@@ -155,7 +155,7 @@ export function SiteHeader() {
                 {user ? (
                   <>
                     <Link href="/bang-dieu-khien" className="btn btn-primary">Thiệp của tôi</Link>
-                    {admin && <Link href="/quan-tri" className="btn">Quản trị</Link>}
+                    {admin && <Link href="/admin-ad" className="btn">Quản trị</Link>}
                     <button className="btn btn-ghost" onClick={out}>Đăng xuất</button>
                   </>
                 ) : (

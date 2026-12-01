@@ -49,7 +49,7 @@ export default function Page() {
           </div>
           <div className="mt-6 grid gap-6 lg:grid-cols-[1.4fr_1fr]">
             <section className="card p-5">
-              <div className="flex items-center justify-between"><h2 className="font-semibold">Đơn chờ xác nhận</h2><Link href="/quan-tri/thanh-toan" className="btn btn-sm btn-ghost">Tất cả <ArrowRight size={14} /></Link></div>
+              <div className="flex items-center justify-between"><h2 className="font-semibold">Đơn chờ xác nhận</h2><Link href="/admin-ad/thanh-toan" className="btn btn-sm btn-ghost">Tất cả <ArrowRight size={14} /></Link></div>
               {s.pending.length === 0 ? <p className="muted mt-3 text-sm">Không có đơn nào đang chờ.</p> : (
                 <ul className="mt-3 divide-y" style={{ borderColor: "var(--line)" }}>
                   {s.pending.slice(0, 6).map((o) => (

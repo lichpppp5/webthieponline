@@ -732,3 +732,33 @@ exception when undefined_object then null; end $$;
 
 -- Đồng bộ một lần cho dữ liệu hiện có.
 select public.sync_account_plan(id) from public.profiles;
+
+
+-- =========================================================
+-- BẢO MẬT TRANG QUẢN TRỊ (/admin-ad): bắt buộc xác thực 2 lớp (TOTP)
+-- is_admin() chỉ đúng khi tài khoản có trong bảng admins VÀ phiên đăng nhập đã qua bước 2 lớp (aal2).
+-- Mọi quyền quản trị (RLS, RPC, API máy chủ) đều đi qua is_admin() nên được bảo vệ ở máy chủ, không chỉ ở giao diện.
+-- Khôi phục khẩn cấp (mất điện thoại): chạy trong SQL Editor của Supabase
+--   update public.private_settings set data = data || '{"admin_mfa_required": false}' where id = 1;
+-- đăng nhập, bật lại 2 lớp với điện thoại mới, rồi đặt lại true. Hoặc xoá yếu tố MFA của tài khoản trong Authentication > Users.
+-- =========================================================
+create or replace function public.admin_mfa_required() returns boolean
+language sql stable security definer set search_path = public as $$
+  select coalesce((select (data->>'admin_mfa_required')::boolean from public.private_settings where id = 1), true);
+$$;
+revoke all on function public.admin_mfa_required() from public;
+
+create or replace function public.is_admin() returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists(select 1 from public.admins where user_id = auth.uid())
+     and (coalesce(auth.jwt() ->> 'aal', 'aal1') = 'aal2' or not public.admin_mfa_required());
+$$;
+grant execute on function public.is_admin() to anon, authenticated;
+
+-- Cho màn hình đăng nhập quản trị biết tài khoản có trong danh sách quản trị không (chỉ về chính người gọi).
+create or replace function public.admin_gate() returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists(select 1 from public.admins where user_id = auth.uid());
+$$;
+revoke all on function public.admin_gate() from public;
+grant execute on function public.admin_gate() to authenticated;

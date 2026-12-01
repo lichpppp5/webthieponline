@@ -1,5 +1,5 @@
 // Telegram gọi vào đây mỗi khi có tin nhắn cho bot hoặc ai đó bấm nút trong tin báo đơn / tài khoản.
-// Địa chỉ này được đăng ký tự động khi quản trị viên bấm “Kết nối” trong /quan-tri/telegram.
+// Địa chỉ này được đăng ký tự động khi quản trị viên bấm “Kết nối” trong /admin-ad/telegram.
 import { serviceClient, serviceConfigured } from "@/lib/server/email";
 import { handleUpdate, sameSecret, tgConfig } from "@/lib/server/telegram";
 

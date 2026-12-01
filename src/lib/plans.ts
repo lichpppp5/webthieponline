@@ -1,4 +1,4 @@
-// Gói, giá, mã khuyến mãi và cấu hình mặc định. Quản trị viên sửa được trong /quan-tri.
+// Gói, giá, mã khuyến mãi và cấu hình mặc định. Quản trị viên sửa được trong /admin-ad.
 import type { EmailKind, EmailTemplate, Invitation, PlanConfig, PlanId, PlanLimits, Promo, Quote, SiteInfo, SiteSettings } from "./types";
 import { SITE } from "./site";
 import { stripVN } from "./format";
@@ -50,7 +50,7 @@ export const DEFAULT_SETTINGS: SiteSettings = {
   site: DEFAULT_SITE,
   emails: DEFAULT_EMAILS,
   plans: DEFAULT_PLANS,
-  // TODO: quản trị viên điền tài khoản nhận tiền thật trong /quan-tri/cai-dat
+  // TODO: quản trị viên điền tài khoản nhận tiền thật trong /admin-ad/cai-dat
   bank: { bin: "", account: "", holder: "" },
   templates: {},
   samplePhotos: {},
@@ -122,6 +122,9 @@ export function newOrderCode() {
   const b = crypto.getRandomValues(new Uint8Array(6));
   return "TO" + Array.from(b, (x) => a[x % a.length]).join("");
 }
+
+/** Mật khẩu quản trị ở chế độ demo (chỉ để thử trên máy; khi chạy thật, mật khẩu do Supabase quản lý). */
+export const demoAdminPassword = () => process.env.NEXT_PUBLIC_DEMO_ADMIN_PASSWORD || "Admin@2026";
 
 /** Email quản trị cho chế độ demo (Supabase dùng bảng admins). */
 export function demoAdminEmails(): string[] {

@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Clock, Mail, MapPin, Phone, X } from "lucide-react";
 import { useSettings } from "@/lib/useSettings";
 
-/** Thông tin liên hệ ở chân trang (quản trị sửa trong /quan-tri/website). */
+/** Thông tin liên hệ ở chân trang (quản trị sửa trong /admin-ad/website). */
 export function FooterContact() {
   const { site } = useSettings();
   const social: [string, string][] = ([["Facebook", site.facebook], ["Zalo", site.zalo], ["TikTok", site.tiktok]] as [string, string][]).filter(([, u]) => u);

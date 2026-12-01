@@ -1,74 +1,64 @@
 "use client";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { ArrowLeftRight, CreditCard, Crown, ExternalLink, FileHeart, Globe, Image as ImageIcon, Landmark, LayoutGrid, Mail, Menu, Send, TicketPercent, Users, X } from "lucide-react";
+import { ArrowLeftRight, CreditCard, Crown, ExternalLink, FileHeart, Globe, Image as ImageIcon, Landmark, LayoutGrid, LogOut, Mail, Menu, Send, TicketPercent, Users, X } from "lucide-react";
 import { getApi } from "@/lib/data";
-import { demoAdminEmails } from "@/lib/plans";
+import type { AdminGate } from "@/lib/data/api";
+import { AdminLogin, MfaSetup, MfaVerify, NotAdmin } from "./AdminGate";
 import { useAuth } from "@/components/site/AuthProvider";
 import { Logo } from "@/components/site/Logo";
 
+/** Tự đăng xuất sau bao lâu không thao tác. */
+const IDLE_MS = 30 * 60_000;
+
 const GROUPS: { title: string; items: { href: string; label: string; icon: typeof Users }[] }[] = [
-  { title: "", items: [{ href: "/quan-tri", label: "Tổng quan", icon: LayoutGrid }] },
-  { title: "Người dùng", items: [{ href: "/quan-tri/nguoi-dung", label: "Người dùng", icon: Users }, { href: "/quan-tri/doi-goi", label: "Đổi gói thủ công", icon: ArrowLeftRight }] },
-  { title: "Kinh doanh", items: [{ href: "/quan-tri/thanh-toan", label: "Thanh toán", icon: CreditCard }, { href: "/quan-tri/goi", label: "Tính năng & gói", icon: Crown }, { href: "/quan-tri/khuyen-mai", label: "Mã khuyến mãi", icon: TicketPercent }] },
-  { title: "Nội dung", items: [{ href: "/quan-tri/mau-thiep", label: "Mẫu thiệp", icon: FileHeart }, { href: "/quan-tri/website", label: "Website", icon: Globe }, { href: "/quan-tri/poster", label: "Poster", icon: ImageIcon }] },
-  { title: "Hệ thống", items: [{ href: "/quan-tri/telegram", label: "Telegram", icon: Send }, { href: "/quan-tri/email", label: "Email", icon: Mail }, { href: "/quan-tri/cai-dat", label: "Tài khoản nhận tiền", icon: Landmark }] },
+  { title: "", items: [{ href: "/admin-ad", label: "Tổng quan", icon: LayoutGrid }] },
+  { title: "Người dùng", items: [{ href: "/admin-ad/nguoi-dung", label: "Người dùng", icon: Users }, { href: "/admin-ad/doi-goi", label: "Đổi gói thủ công", icon: ArrowLeftRight }] },
+  { title: "Kinh doanh", items: [{ href: "/admin-ad/thanh-toan", label: "Thanh toán", icon: CreditCard }, { href: "/admin-ad/goi", label: "Tính năng & gói", icon: Crown }, { href: "/admin-ad/khuyen-mai", label: "Mã khuyến mãi", icon: TicketPercent }] },
+  { title: "Nội dung", items: [{ href: "/admin-ad/mau-thiep", label: "Mẫu thiệp", icon: FileHeart }, { href: "/admin-ad/website", label: "Website", icon: Globe }, { href: "/admin-ad/poster", label: "Poster", icon: ImageIcon }] },
+  { title: "Hệ thống", items: [{ href: "/admin-ad/telegram", label: "Telegram", icon: Send }, { href: "/admin-ad/email", label: "Email", icon: Mail }, { href: "/admin-ad/cai-dat", label: "Tài khoản nhận tiền", icon: Landmark }] },
 ];
 
 export function AdminShell({ children }: { children: React.ReactNode }) {
-  const { user, ready, mode } = useAuth();
-  const router = useRouter();
+  const { user, ready } = useAuth();
   const path = usePathname();
-  const [ok, setOk] = useState<boolean | null>(null);
+  const [gate, setGate] = useState<AdminGate | null>(null);
+  const [check, setCheck] = useState(0);
+  const [notice, setNotice] = useState("");
   const [open, setOpen] = useState(false);
+  const [loggingIn, setLoggingIn] = useState(false);
   useEffect(() => {
-    if (!ready) return;
-    if (!user) { if (mode !== "demo") router.replace(`/dang-nhap?tiep=${encodeURIComponent(path)}`); return; }
-    getApi().isAdmin().then(setOk).catch(() => setOk(false));
-  }, [ready, user, router, path, mode]);
+    if (!ready || loggingIn) return;
+    if (!user) { setGate(null); return; }
+    setGate(null);
+    getApi().adminGate().then(setGate).catch(() => setGate({ member: false, mfa: "ok" }));
+  }, [ready, user, check, loggingIn]);
   useEffect(() => setOpen(false), [path]);
+  const signOut = async (msg = "") => { await getApi().signOut(); setGate(null); setNotice(msg); };
 
-  // Chế độ demo: cho vào nhanh bằng tài khoản quản trị demo (dữ liệu chỉ nằm trong trình duyệt này).
-  const demoEnter = async () => {
-    const api = getApi();
-    await api.signOut();
-    await api.signIn(demoAdminEmails()[0], "demo");
-    setOk(null);
-    setOk(await api.isAdmin());
-  };
-  // Đăng nhập nhầm email: đăng xuất rồi về trang đăng nhập, xong quay lại đây.
-  const switchAccount = async () => {
-    await getApi().signOut();
-    router.replace(`/dang-nhap?tiep=${encodeURIComponent(path)}`);
-  };
-  if (ready && !user && mode === "demo")
-    return (
-      <div className="flex min-h-screen flex-col items-center justify-center gap-3 px-4 text-center">
-        <h1 className="font-display text-3xl font-bold">Trang quản trị</h1>
-        <p className="muted max-w-md text-sm">Website đang chạy ở chế độ demo (chưa nối Supabase).</p>
-        <button className="btn btn-primary" onClick={demoEnter}>Vào quản trị bằng tài khoản demo</button>
-        <Link href="/dang-nhap?tiep=%2Fquan-tri" className="btn btn-sm btn-ghost">Đăng nhập bằng email khác</Link>
-      </div>
-    );
-  if (!ready || !user || ok === null) return <div className="grid min-h-screen place-items-center muted">Đang kiểm tra quyền…</div>;
-  if (!ok)
-    return (
-      <div className="flex min-h-screen flex-col items-center justify-center gap-3 px-4 text-center">
-        <h1 className="font-display text-3xl font-bold">Không có quyền quản trị</h1>
-        <p className="muted max-w-md text-sm">
-          Tài khoản {user.email} chưa được cấp quyền.{" "}
-          {mode === "demo" ? "Ở chế độ demo, đăng nhập bằng email quản trị (mặc định admin@thiepmungonline.local, hoặc đặt NEXT_PUBLIC_ADMIN_EMAILS)." : "Thêm tài khoản vào bảng admins trong Supabase (xem README)."}
-        </p>
-        <div className="flex flex-wrap justify-center gap-2">
-          {mode === "demo" && <button className="btn btn-primary" onClick={demoEnter}>Chuyển sang tài khoản quản trị demo</button>}
-          <button className="btn" onClick={switchAccount}>Đăng xuất & đăng nhập email khác</button>
-          <Link href="/" className="btn">Về trang chủ</Link>
-        </div>
-      </div>
-    );
+  // Tự đăng xuất khi không thao tác 30 phút (máy dùng chung, quên tắt trình duyệt…).
+  const inside = !!user && gate?.member && gate.mfa === "ok";
+  useEffect(() => {
+    if (!inside) return;
+    let last = Date.now();
+    const bump = () => { last = Date.now(); };
+    const evs = ["pointerdown", "keydown", "scroll", "touchstart", "mousemove"] as const;
+    evs.forEach((e) => window.addEventListener(e, bump, { passive: true }));
+    const iv = setInterval(() => { if (Date.now() - last > IDLE_MS) signOut("Phiên quản trị đã kết thúc vì không thao tác 30 phút. Hãy đăng nhập lại."); }, 20_000);
+    return () => { evs.forEach((e) => window.removeEventListener(e, bump)); clearInterval(iv); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [inside]);
 
-  const isOn = (href: string) => (href === "/quan-tri" ? path === href : path.startsWith(href));
+  const login = <AdminLogin notice={notice} onBusy={setLoggingIn} onDone={() => { setNotice(""); setCheck((x) => x + 1); }} />;
+  if (ready && (loggingIn || !user)) return login;
+  if (!ready || !gate) return <div className="grid min-h-screen place-items-center muted">Đang kiểm tra quyền…</div>;
+  if (!user) return login;
+  if (!gate!.member) return <NotAdmin email={user.email} onSignOut={() => signOut()} />;
+  if (gate!.mfa === "setup") return <MfaSetup onDone={() => setCheck((x) => x + 1)} onSignOut={() => signOut()} />;
+  if (gate!.mfa === "verify") return <MfaVerify factorId={gate!.factorId!} onDone={() => setCheck((x) => x + 1)} onSignOut={() => signOut()} />;
+
+  const isOn = (href: string) => (href === "/admin-ad" ? path === href : path.startsWith(href));
   const nav = (
     <nav className="flex flex-col gap-5 px-3 py-4">
       {GROUPS.map((g) => (
@@ -80,12 +70,13 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
         </div>
       ))}
       <Link href="/" className="adm-link mt-2" target="_blank"><ExternalLink size={17} /> Xem website</Link>
+      <button type="button" className="adm-link adm-out" onClick={() => signOut("Đã đăng xuất khỏi trang quản trị.")}><LogOut size={17} /><span className="flex min-w-0 flex-col"><span>Đăng xuất</span><small className="truncate">{user.email}</small></span></button>
     </nav>
   );
   return (
     <div className="adm min-h-screen lg:grid lg:grid-cols-[248px_1fr]">
       <aside className="adm-side hidden lg:block">
-        <div className="flex items-center gap-2 px-5 pt-5"><Logo /><span className="adm-badge">Admin</span></div>
+        <div className="flex flex-col items-start gap-2 px-5 pt-5"><Logo /><span className="adm-badge">Admin</span></div>
         {nav}
       </aside>
       <div className="adm-top flex items-center gap-3 px-4 py-3 lg:hidden">

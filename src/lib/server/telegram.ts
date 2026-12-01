@@ -99,8 +99,8 @@ function orderText(o: Order, p: Profile | null, extra = "") {
 const orderKb = (o: Order): Kb => ({
   inline_keyboard: o.status === "pending" || o.status === "failed"
     ? [[{ text: "✅ Duyệt & nâng gói", callback_data: `o:ok:${o.id}` }, ...(o.status === "pending" ? [{ text: "❌ Từ chối", callback_data: `o:no:${o.id}` }] : [])],
-       [{ text: "Mở trang Thanh toán", url: `${siteBase()}/quan-tri/thanh-toan` }]]
-    : [[{ text: "Mở trang Thanh toán", url: `${siteBase()}/quan-tri/thanh-toan` }]],
+       [{ text: "Mở trang Thanh toán", url: `${siteBase()}/admin-ad/thanh-toan` }]]
+    : [[{ text: "Mở trang Thanh toán", url: `${siteBase()}/admin-ad/thanh-toan` }]],
 });
 
 /** Báo đơn mới (mỗi đơn một lần). */
@@ -144,7 +144,7 @@ function userText(p: Profile, invitations: number, extra = "") {
 }
 const userKb = (p: Profile): Kb => ({
   inline_keyboard: [[p.locked ? { text: "🔓 Mở khoá", callback_data: `u:unlock:${p.id}` } : { text: "🔒 Khoá tài khoản", callback_data: `u:lock:${p.id}` }],
-    [{ text: "Mở trang Người dùng", url: `${siteBase()}/quan-tri/nguoi-dung` }]],
+    [{ text: "Mở trang Người dùng", url: `${siteBase()}/admin-ad/nguoi-dung` }]],
 });
 
 /** Báo tài khoản mới (mỗi tài khoản một lần). */

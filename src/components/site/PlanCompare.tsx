@@ -22,7 +22,7 @@ const ROWS: Row[] = [
   ["Làm thiệp hộ", (p) => p.id === "studio"],
 ];
 
-/** Bảng so sánh các gói, đọc từ cấu hình gói (quản trị sửa trong /quan-tri/goi). */
+/** Bảng so sánh các gói, đọc từ cấu hình gói (quản trị sửa trong /admin-ad/goi). */
 export function PlanCompare() {
   const { plans } = useSettings();
   return (

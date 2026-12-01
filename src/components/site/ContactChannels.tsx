@@ -2,7 +2,7 @@
 import { Clock, Facebook, Mail, MapPin, MessageCircle, Phone } from "lucide-react";
 import { useSettings } from "@/lib/useSettings";
 
-/** Thẻ kênh liên hệ (chỉ hiện kênh quản trị đã điền trong /quan-tri/website). */
+/** Thẻ kênh liên hệ (chỉ hiện kênh quản trị đã điền trong /admin-ad/website). */
 export function ContactChannels() {
   const { site } = useSettings();
   const tel = site.phone.replace(/\s/g, "");

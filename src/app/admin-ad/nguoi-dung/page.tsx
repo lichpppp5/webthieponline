@@ -55,7 +55,7 @@ export default function Page() {
                   <td className="text-right tabular-nums">{u.invitations}</td>
                   <td className="text-right tabular-nums">{u.paid_orders}</td>
                   <td className="whitespace-nowrap text-right">
-                    <Link href={`/quan-tri/doi-goi?q=${encodeURIComponent(u.email)}`} className="btn btn-sm">Đổi gói</Link>{" "}
+                    <Link href={`/admin-ad/doi-goi?q=${encodeURIComponent(u.email)}`} className="btn btn-sm">Đổi gói</Link>{" "}
                     {confirm === u.id ? (
                       <>
                         <button className="btn btn-sm" style={{ color: u.locked ? undefined : "#c0392b" }} disabled={busy === u.id} onClick={() => toggleLock(u)}>{u.locked ? "Mở khoá" : "Khoá hẳn"}</button>{" "}

@@ -8,7 +8,7 @@ export default function robots(): MetadataRoute.Robots {
     rules: {
       userAgent: "*",
       allow: "/",
-      disallow: ["/api/", "/quan-tri", "/bang-dieu-khien", "/thiep/", "/soan-thiep/", "/tao-thiep", "/nang-cap", "/dang-nhap"],
+      disallow: ["/api/", "/bang-dieu-khien", "/thiep/", "/soan-thiep/", "/tao-thiep", "/nang-cap", "/dang-nhap"],
       // /t/<slug> (thiệp gửi khách) không chặn ở đây: trang có thẻ noindex, Google phải đọc được trang mới thấy thẻ đó.
     },
     sitemap: `${base}/sitemap.xml`,

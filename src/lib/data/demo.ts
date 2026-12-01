@@ -3,7 +3,7 @@ import type { DataApi } from "./api";
 import type { AppUser, Guest, Invitation, MyAccount, Order, PlanId, Promo, Rsvp, SiteSettings, Wish } from "../types";
 import { normalizeContent } from "../catalog";
 import { randomId } from "../format";
-import { PLAN_RANK, activePlan, addMonths, demoAdminEmails, newOrderCode, normCode, normalizeSettings, quote } from "../plans";
+import { PLAN_RANK, activePlan, addMonths, demoAdminEmails, demoAdminPassword, newOrderCode, normCode, normalizeSettings, quote } from "../plans";
 
 interface DemoUserRow { id: string; email: string; created_at: string; plan?: PlanId; plan_expires_at?: string | null; locked?: boolean }
 interface DB {
@@ -83,7 +83,12 @@ export function demoApi(): DataApi {
     async getUser() { return currentUser(); },
     async accessToken() { return null; },
     onAuthChange(cb) { listeners.add(cb); return () => listeners.delete(cb); },
-    async signIn(email) { if (!email) throw new Error("Hãy nhập email."); setUser({ id: "demo-" + email.toLowerCase(), email }); },
+    async signIn(email, password) {
+      if (!email) throw new Error("Hãy nhập email.");
+      // Tài khoản quản trị demo cần đúng mật khẩu demo (xem NEXT_PUBLIC_DEMO_ADMIN_PASSWORD); tài khoản thường thì không.
+      if (isAdminUser({ id: "", email }) && password !== demoAdminPassword()) throw new Error("Email hoặc mật khẩu không đúng.");
+      setUser({ id: "demo-" + email.toLowerCase(), email });
+    },
     async signUp(email) { setUser({ id: "demo-" + email.toLowerCase(), email }); return { needsConfirm: false }; },
     async resetPassword() {},
     async signOut() { setUser(null); },
@@ -201,6 +206,9 @@ export function demoApi(): DataApi {
     },
 
     async isAdmin() { return isAdminUser(currentUser()); },
+    async adminGate() { return { member: isAdminUser(currentUser()), mfa: "ok" as const }; },
+    async mfaEnroll(): Promise<{ factorId: string; qr: string; secret: string }> { throw new Error("Xác thực 2 lớp chỉ có khi nối Supabase."); },
+    async mfaVerify() { throw new Error("Xác thực 2 lớp chỉ có khi nối Supabase."); },
     async saveSettings(st) { needAdmin(); const db = load(); db.settings = st; save(db); },
     async adminListUsers() {
       needAdmin(); const db = load();

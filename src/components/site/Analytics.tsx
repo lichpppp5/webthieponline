@@ -12,7 +12,7 @@ type Gtag = (...args: unknown[]) => void;
  */
 export function Analytics() {
   const path = usePathname();
-  const skip = path.startsWith("/quan-tri") || path.startsWith("/soan-thiep") || path.startsWith("/tao-thiep");
+  const skip = path.startsWith("/admin-ad") || path.startsWith("/soan-thiep") || path.startsWith("/tao-thiep");
   useEffect(() => {
     if (!GA || skip) return;
     // gtag.js có thể chưa tải xong: đẩy vào dataLayer trước, thư viện sẽ gửi khi sẵn sàng.

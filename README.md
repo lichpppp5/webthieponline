@@ -42,30 +42,42 @@ Mở http://localhost:3000. Khi chưa cấu hình Supabase, web chạy ở **ch�
 
 ## Quản trị & thanh toán chuyển khoản VietQR
 
-Trang quản trị: **/quan-tri** (Tổng quan, Người dùng, Đổi gói thủ công, Thanh toán, Tính năng & gói, Mã khuyến mãi, Mẫu thiệp & ảnh mẫu, Website, Poster, Telegram, Email, Tài khoản nhận tiền).
+Trang quản trị: **/admin-ad** (Tổng quan, Người dùng, Đổi gói thủ công, Thanh toán, Tính năng & gói, Mã khuyến mãi, Mẫu thiệp & ảnh mẫu, Website, Poster, Telegram, Email, Tài khoản nhận tiền).
 
 **Cấp quyền quản trị**
-- Chế độ demo: đăng nhập bằng `admin@thiepmungonline.local` (hoặc email trong biến `NEXT_PUBLIC_ADMIN_EMAILS`).
-- Supabase: chạy lại `supabase/schema.sql`, rồi trong SQL Editor:
+- Chế độ demo: vào /admin-ad, đăng nhập `admin@thiepmungonline.local` (hoặc email trong `NEXT_PUBLIC_ADMIN_EMAILS`) với mật khẩu `NEXT_PUBLIC_DEMO_ADMIN_PASSWORD` (mặc định `Admin@2026`). Chế độ demo chỉ để thử trên máy, dữ liệu nằm trong trình duyệt nên không coi là bảo mật.
+- Supabase: tạo tài khoản bằng trang /dang-nhap (mật khẩu mạnh), chạy lại `supabase/schema.sql`, rồi trong SQL Editor:
   ```sql
   insert into public.admins(user_id) select id from auth.users where email = 'email-cua-ban@gmail.com';
   ```
 
+**Bảo mật trang quản trị (/admin-ad)**
+- Đăng nhập riêng ở /admin-ad: không có nút đăng ký, báo lỗi chung chung (không lộ email nào là quản trị), sai 5 lần thì khoá 15 phút trên trình duyệt đó (Supabase còn giới hạn số lần đăng nhập ở máy chủ). Đường cũ /quan-tri trả 404; /admin-ad không có trong robots.txt hay sitemap.
+- **Bắt buộc xác thực 2 lớp** (Google Authenticator / Microsoft Authenticator / Authy): lần đầu đăng nhập quét mã QR để bật, các lần sau nhập mã 6 số. Bật “TOTP” trong Supabase: Authentication > Multi-Factor (mặc định đã bật).
+- Kiểm tra ở máy chủ, không chỉ ở giao diện: hàm `is_admin()` chỉ đúng khi tài khoản có trong bảng `admins` **và** phiên đã qua bước 2 lớp (`aal2`). Mọi quyền quản trị (RLS, các hàm RPC, API /api/telegram/admin, /api/email/*) đều đi qua hàm này, nên lộ mật khẩu cũng không vào được nếu không có điện thoại.
+- Tự đăng xuất sau 30 phút không thao tác; nút Đăng xuất ở cuối thanh bên.
+- Header: `X-Frame-Options: DENY` + `frame-ancestors 'none'` (chống nhúng trang), `Cache-Control: no-store`, `X-Robots-Tag: noindex`; toàn site có `nosniff`, `Referrer-Policy`, `Permissions-Policy`, ẩn `X-Powered-By`.
+- **Mất điện thoại** (khôi phục khẩn cấp): trong Supabase > Authentication > Users, xoá yếu tố MFA của tài khoản rồi đăng nhập lại để bật với điện thoại mới. Hoặc tạm tắt yêu cầu 2 lớp bằng SQL rồi bật lại ngay sau khi xong:
+  ```sql
+  update public.private_settings set data = data || '{"admin_mfa_required": false}' where id = 1;  -- tắt tạm
+  update public.private_settings set data = data || '{"admin_mfa_required": true}'  where id = 1;  -- bật lại
+  ```
+
 **Gói theo tài khoản**
-Gói mua cho **tài khoản**, không phải từng thiệp: tài khoản lên Cao cấp thì mọi thiệp (cũ và mới) đều được mở tính năng. Mỗi gói có thời hạn (mặc định 24 tháng, 0 = vĩnh viễn, sửa trong /quan-tri/goi). Mua lại đúng gói đang dùng thì được cộng nối tiếp. Hết hạn thì tài khoản về Miễn phí (chạy tự động mỗi ngày, xem mục Vercel Cron). Tài khoản đã mua theo từng thiệp trước đây được giữ gói vĩnh viễn khi chạy lại `schema.sql`.
+Gói mua cho **tài khoản**, không phải từng thiệp: tài khoản lên Cao cấp thì mọi thiệp (cũ và mới) đều được mở tính năng. Mỗi gói có thời hạn (mặc định 24 tháng, 0 = vĩnh viễn, sửa trong /admin-ad/goi). Mua lại đúng gói đang dùng thì được cộng nối tiếp. Hết hạn thì tài khoản về Miễn phí (chạy tự động mỗi ngày, xem mục Vercel Cron). Tài khoản đã mua theo từng thiệp trước đây được giữ gói vĩnh viễn khi chạy lại `schema.sql`.
 
 **Luồng nâng gói**
-1. Vào /quan-tri/cai-dat nhập tài khoản ngân hàng nhận tiền.
+1. Vào /admin-ad/cai-dat nhập tài khoản ngân hàng nhận tiền.
 2. Khách vào /nang-cap (hoặc bấm “Nâng cấp” ở Thiệp của tôi) → chọn gói, nhập mã khuyến mãi (nếu có) → nhận mã VietQR có sẵn số tiền và nội dung `TOxxxxxx`.
-3. Bot Telegram báo đơn mới kèm nút **Duyệt / Từ chối** (xem mục Telegram). Hoặc vào /quan-tri/thanh-toan bấm “Đã nhận tiền”. Tài khoản của khách tự lên gói, trang của khách tự cập nhật.
+3. Bot Telegram báo đơn mới kèm nút **Duyệt / Từ chối** (xem mục Telegram). Hoặc vào /admin-ad/thanh-toan bấm “Đã nhận tiền”. Tài khoản của khách tự lên gói, trang của khách tự cập nhật.
 4. Mã giảm 100% nâng gói ngay, ghi là “Nhận gói bằng mã”, không tính doanh thu.
 
-Giá, thời hạn, quyền lợi (số ảnh, tải nhạc, ẩn thương hiệu, xuất Excel) sửa trong /quan-tri/goi. Trên Supabase, giá và việc nâng gói được kiểm tra ở máy chủ (hàm `create_account_order`), chủ thiệp không tự đổi gói được. Quản trị viên đổi gói / gia hạn tay ở /quan-tri/doi-goi và khoá tài khoản rác ở /quan-tri/nguoi-dung (thiệp của tài khoản bị khoá không hiện với khách).
+Giá, thời hạn, quyền lợi (số ảnh, tải nhạc, ẩn thương hiệu, xuất Excel) sửa trong /admin-ad/goi. Trên Supabase, giá và việc nâng gói được kiểm tra ở máy chủ (hàm `create_account_order`), chủ thiệp không tự đổi gói được. Quản trị viên đổi gói / gia hạn tay ở /admin-ad/doi-goi và khoá tài khoản rác ở /admin-ad/nguoi-dung (thiệp của tài khoản bị khoá không hiện với khách).
 
 ## Telegram: duyệt đơn & báo tài khoản mới
 
 1. Cần `SUPABASE_SERVICE_ROLE_KEY` trên máy chủ và website chạy trên tên miền https (Vercel).
-2. Nhắn **@BotFather** lệnh `/newbot`, lấy bot token, dán vào **/quan-tri/telegram**.
+2. Nhắn **@BotFather** lệnh `/newbot`, lấy bot token, dán vào **/admin-ad/telegram**.
 3. Mở bot, bấm **Start** (hoặc thêm bot vào nhóm và nhắn `/start`). Bot trả lời chat ID; chọn chat đó trong trang Telegram, bấm **Lưu**.
 4. Bấm **Kết nối** (đăng ký webhook `/api/telegram/webhook` có chuỗi bí mật), rồi **Gửi tin thử**.
 
@@ -77,7 +89,7 @@ Mỗi đơn mới: bot nhắn mã đơn, email, gói, số tiền, kèm nút **�
 
 ## Ảnh mẫu
 
-Vào **/quan-tri/mau-thiep**, mục “Ảnh mẫu theo loại thiệp”: tải tối đa 12 ảnh cho mỗi loại (cưới, sinh nhật, thôi nôi, khai trương, tân gia, sự kiện). Ảnh hiện ở trang xem mẫu (ảnh bìa + album) và làm ảnh đại diện cho các mẫu trong thư viện; mỗi mẫu tự lấy một ảnh bìa khác nhau, hoặc chọn tay cho từng mẫu. Dùng ảnh tự chụp hoặc ảnh có giấy phép thương mại (Unsplash, Pexels).
+Vào **/admin-ad/mau-thiep**, mục “Ảnh mẫu theo loại thiệp”: tải tối đa 12 ảnh cho mỗi loại (cưới, sinh nhật, thôi nôi, khai trương, tân gia, sự kiện). Ảnh hiện ở trang xem mẫu (ảnh bìa + album) và làm ảnh đại diện cho các mẫu trong thư viện; mỗi mẫu tự lấy một ảnh bìa khác nhau, hoặc chọn tay cho từng mẫu. Dùng ảnh tự chụp hoặc ảnh có giấy phép thương mại (Unsplash, Pexels).
 
 Khi chưa tải ảnh riêng, web dùng **bộ 205 ảnh có sẵn** trong `public/mau/` (giấy phép [Pexels](https://www.pexels.com/license/): dùng thương mại miễn phí, không bắt buộc ghi nguồn). Bộ ảnh đã được soát tay từng tấm: **chỉ người châu Á** (phần lớn là người Việt: áo dài, lễ gia tiên, Tết) hoặc ảnh không có người (bàn tiệc, nội thất, bánh); bỏ ảnh có tên người thật hay thương hiệu trên phông. `src/lib/samplePhotos.json` ghi tác giả, link gốc và **điểm tâm** (`x`, `y`) của từng ảnh để ảnh bìa căn đúng khuôn mặt. Ảnh dùng cho từng mẫu khai báo ở trường `photos` của mẫu trong `src/lib/catalog.ts`.
 
@@ -117,9 +129,9 @@ Chọn mẫu (9 mẫu), thêm ảnh, sửa chữ, chọn nhạc, chỉnh từng 
 1. Chạy lại `supabase/schema.sql` (thêm bảng `payment_events` và hàm `auto_confirm_payment`).
 2. Thêm biến môi trường máy chủ: `SUPABASE_SERVICE_ROLE_KEY` và `PAYMENT_WEBHOOK_KEY` (chuỗi bí mật tự đặt).
 3. Trong SePay/Casso tạo webhook tới `https://<tên-miền>/api/thanh-toan/webhook`, xác thực bằng `PAYMENT_WEBHOOK_KEY` (SePay: “API Key”; Casso: “Secure token”).
-4. Khi có tiền vào kèm nội dung `TOxxxxxx` đủ số tiền, đơn tự chuyển “Đã thanh toán” và thiệp lên gói. Lịch sử xem ở /quan-tri/thanh-toan.
+4. Khi có tiền vào kèm nội dung `TOxxxxxx` đủ số tiền, đơn tự chuyển “Đã thanh toán” và thiệp lên gói. Lịch sử xem ở /admin-ad/thanh-toan.
 
-## Website, Poster, Email (trong /quan-tri)
+## Website, Poster, Email (trong /admin-ad)
 
 - **Website:** email, điện thoại, giờ làm việc, địa chỉ, link Facebook/Zalo/TikTok (hiện ở chân trang và trang Liên hệ) và thanh thông báo trên đầu website.
 - **Poster:** tạo ảnh quảng cáo PNG (vuông 1080, story 1080×1920, ảnh bìa 1200×630) từ các mẫu thiệp, sửa nhãn, tiêu đề, mô tả.
@@ -145,7 +157,7 @@ src/
       bang-dieu-khien/      Thiệp của tôi
       thiep/[id]/           Quản lý một thiệp (khách, xác nhận, lời chúc)
     nang-cap/[id]/          Nâng gói thiệp (chuyển khoản VietQR)
-    quan-tri/               Trang quản trị
+    admin-ad/               Trang quản trị (đăng nhập riêng, xác thực 2 lớp)
     tao-thiep/              Trình soạn thiệp mới  (?mau=<mã mẫu>)
     soan-thiep/[id]/        Sửa thiệp
     xem-mau/[id]/           Xem thiệp mẫu
@@ -174,13 +186,13 @@ supabase/schema.sql         Cơ sở dữ liệu + bảo mật
 
 ## Việc còn lại trước khi kinh doanh
 
-Trang /quan-tri hiện mục **“Chuẩn bị chạy thật”** liệt kê những gì còn thiếu. Tóm tắt:
+Trang /admin-ad hiện mục **“Chuẩn bị chạy thật”** liệt kê những gì còn thiếu. Tóm tắt:
 
 - Nối Supabase và đặt `NEXT_PUBLIC_SITE_URL` đúng tên miền (dùng cho link gửi khách, email, `sitemap.xml`, `robots.txt`).
-- Nhập tài khoản ngân hàng nhận tiền trong /quan-tri/cai-dat.
-- Nhập email, số điện thoại thật trong /quan-tri/website và rà soát trang Chính sách.
-- Thêm `SUPABASE_SERVICE_ROLE_KEY`, `CRON_SECRET`, rồi nối bot Telegram ở /quan-tri/telegram.
-- Tải ảnh mẫu cho từng loại thiệp ở /quan-tri/mau-thiep.
+- Nhập tài khoản ngân hàng nhận tiền trong /admin-ad/cai-dat.
+- Nhập email, số điện thoại thật trong /admin-ad/website và rà soát trang Chính sách.
+- Thêm `SUPABASE_SERVICE_ROLE_KEY`, `CRON_SECRET`, rồi nối bot Telegram ở /admin-ad/telegram.
+- Tải ảnh mẫu cho từng loại thiệp ở /admin-ad/mau-thiep.
 - Không bắt buộc: webhook SePay/Casso, Resend, Google Analytics.
 - Cổng thanh toán thẻ/ví (VNPay / MoMo / PayOS) chưa có, cần tài khoản merchant. Hiện thanh toán bằng chuyển khoản VietQR.
 

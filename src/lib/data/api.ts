@@ -20,6 +20,8 @@ export interface NewRsvp {
   note: string;
 }
 
+export interface AdminGate { member: boolean; mfa: "ok" | "setup" | "verify"; factorId?: string }
+
 export interface DataApi {
   mode: "supabase" | "demo";
   // auth
@@ -74,6 +76,15 @@ export interface DataApi {
 
   // quản trị
   isAdmin(): Promise<boolean>;
+  /**
+   * Bước tiếp theo khi vào trang quản trị: member = có trong danh sách quản trị;
+   * mfa = "ok" (vào được), "setup" (phải bật xác thực 2 lớp), "verify" (phải nhập mã 6 số).
+   */
+  adminGate(): Promise<AdminGate>;
+  /** Bắt đầu bật xác thực 2 lớp: trả mã QR (ảnh) và khoá bí mật để nhập tay vào ứng dụng xác thực. */
+  mfaEnroll(): Promise<{ factorId: string; qr: string; secret: string }>;
+  /** Xác nhận mã 6 số (dùng cho cả lần bật đầu tiên và mỗi lần đăng nhập). */
+  mfaVerify(factorId: string, code: string): Promise<void>;
   saveSettings(s: SiteSettings): Promise<void>;
   adminListUsers(): Promise<UserRow[]>;
   adminListInvitations(): Promise<(Invitation & { owner_email: string })[]>;
