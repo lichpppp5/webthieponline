@@ -33,6 +33,36 @@ async function search(q, page = 1) {
   return (await r.json()).photos || [];
 }
 
+// Tải bổ sung (giữ ảnh cũ, đánh số tiếp): node scripts/tai-anh-pexels.mjs --them khaitruong 8 "flower shop" "spa interior"
+if (process.argv[2] === "--them") {
+  const [, , , cat, nStr, ...queries] = process.argv;
+  const manifest = JSON.parse(await readFile(MANIFEST, "utf8"));
+  const list = manifest[cat] || [];
+  const used = new Set(Object.values(manifest).flat().map((x) => x.id));
+  let next = Math.max(0, ...list.map((x) => parseInt(path.basename(x.src)))) + 1;
+  const pools = await Promise.all(queries.map((x) => search(x)));
+  const picked = [];
+  for (let i = 0; picked.length < +nStr && i < 40; i++) {
+    for (const pool of pools) {
+      const p = pool[i];
+      if (!p || picked.length >= +nStr || used.has(p.id) || BAD.test(p.alt || "") || p.height < p.width * 1.2) continue;
+      used.add(p.id); picked.push(p);
+    }
+  }
+  await mkdir(path.join(OUT, cat), { recursive: true });
+  for (const p of picked) {
+    const file = `${next++}.jpg`;
+    const r = await fetch(p.src.portrait);
+    if (!r.ok) continue;
+    await writeFile(path.join(OUT, cat, file), Buffer.from(await r.arrayBuffer()));
+    list.push({ id: p.id, src: `/mau/${cat}/${file}`, alt: p.alt || "", by: p.photographer, byUrl: p.photographer_url, url: p.url, color: p.avg_color });
+  }
+  manifest[cat] = list;
+  await writeFile(MANIFEST, JSON.stringify(manifest, null, 2) + "\n");
+  console.log(`${cat}: thêm ${picked.length} ảnh (từ số ${next - picked.length})`);
+  process.exit(0);
+}
+
 const only = process.argv[2];
 const manifest = existsSync(MANIFEST) ? JSON.parse(await readFile(MANIFEST, "utf8")) : {};
 const used = new Set(Object.entries(manifest).filter(([c]) => c !== only).flatMap(([, l]) => l.map((x) => x.id)));
