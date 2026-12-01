@@ -38,6 +38,8 @@ export interface SectionToggles {
   rsvp: boolean;
   wishes: boolean;
   gift: boolean;
+  /** Nền ảnh mờ phía sau, các mục dạng thẻ kính trong suốt. */
+  backdrop: boolean;
 }
 
 export interface MusicSetting {

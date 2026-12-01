@@ -799,3 +799,58 @@ h1, h2, h3 { text-wrap: balance; }
   .cv-glow i { opacity: .25; }
   .inv-sec.sec-wait, .inv-end.sec-wait { filter: none; }
 }
+
+/* =========================================================
+   NỀN ẢNH MỜ + THẺ KÍNH TRONG SUỐT (12/2026)
+   Lớp nền "dính" ở khung nhìn khi cuộn (sticky + margin âm), cần .inv dùng overflow: clip (không tạo khung cuộn).
+   ========================================================= */
+.inv.glass { overflow: clip; }
+.inv-backdrop { position: sticky; top: 0; z-index: 0; height: 100svh; max-height: 100vh; margin-bottom: -100svh; overflow: hidden; pointer-events: none; background: var(--t-paper); }
+@supports not (height: 100svh) { .inv-backdrop { height: 100vh; margin-bottom: -100vh; } }
+/* Khung xem trước dạng điện thoại: lớp nền cao bằng khung */
+.phone-frame .inv-backdrop { height: 600px; margin-bottom: -600px; }
+.inv.glass > .inv-cover, .inv.glass > .inv-sec, .inv.glass > .inv-end { z-index: 1; }
+
+.bd-ph { position: absolute; inset: -60px; filter: blur(26px) saturate(1.4) brightness(1.03); animation: bdDrift 36s ease-in-out infinite alternate; }
+@keyframes bdDrift { from { scale: 1.08; translate: -2% -1%; } to { scale: 1.2; translate: 2% 2%; } }
+.bd-tint { position: absolute; inset: 0; background:
+  radial-gradient(120% 60% at 50% 0%, color-mix(in srgb, var(--t-gold) 16%, transparent), transparent 70%),
+  linear-gradient(180deg, color-mix(in srgb, var(--t-paper) 16%, transparent), color-mix(in srgb, var(--t-paper) 40%, transparent)); }
+.bd-aurora { position: absolute; inset: 0; background: var(--t-paper); }
+.bd-aurora i { position: absolute; width: 90%; aspect-ratio: 1; border-radius: 50%; opacity: .55; animation: aurora 24s ease-in-out infinite alternate; }
+.bd-aurora i:nth-child(1) { left: -30%; top: -10%; background: radial-gradient(circle, color-mix(in srgb, var(--t-accent) 45%, transparent), transparent 65%); }
+.bd-aurora i:nth-child(2) { right: -35%; top: 30%; background: radial-gradient(circle, color-mix(in srgb, var(--t-gold) 55%, transparent), transparent 65%); animation-delay: -8s; }
+.bd-aurora i:nth-child(3) { left: -10%; bottom: -30%; background: radial-gradient(circle, color-mix(in srgb, var(--t-accent) 30%, var(--t-gold)), transparent 65%); opacity: .35; animation-delay: -16s; }
+@keyframes aurora { from { transform: translate(0, 0) scale(1); } to { transform: translate(12%, 8%) scale(1.25); } }
+.inv-backdrop .cv-glow i { mix-blend-mode: normal; animation-name: orbFloat, orbPulseSoft; }
+
+/* Các mục thành thẻ kính */
+.inv.glass .inv-sec {
+  margin: 14px 12px; border-radius: 26px;
+  background:
+    radial-gradient(70% 140px at 50% 0, color-mix(in srgb, var(--t-gold) 12%, transparent), transparent 100%),
+    linear-gradient(160deg, color-mix(in srgb, var(--t-paper) 74%, transparent), color-mix(in srgb, var(--t-paper) 54%, transparent));
+  border: 1px solid color-mix(in srgb, #ffffff 50%, transparent);
+  box-shadow: 0 22px 44px -26px rgba(0, 0, 0, .38), inset 0 1px 0 rgba(255, 255, 255, .55), inset 0 0 0 1px color-mix(in srgb, var(--t-gold) 12%, transparent);
+}
+.inv.glass .inv-cover + .inv-sec { margin-top: 18px; }
+.inv.glass .inv-sec + .inv-sec::before, .inv.glass .inv-sec + .inv-sec::after { display: none; }
+.inv.glass > .inv-end { margin-top: 18px; border-radius: 28px 28px 0 0; }
+/* Máy hỗ trợ tốt: thêm lớp mờ nhẹ phía sau thẻ cho giống kính hơn (máy yếu bỏ qua vẫn đẹp) */
+@media (min-width: 768px) and (prefers-reduced-transparency: no-preference) {
+  @supports (backdrop-filter: blur(4px)) { .inv.glass .inv-sec { backdrop-filter: blur(6px) saturate(1.2); } }
+}
+
+/* Thẻ con trong mục: trong suốt nhẹ, bo tròn */
+.inv.glass .inv-ev, .inv.glass .inv-cd div, .inv.glass .inv-gift, .inv.glass .inv-wish {
+  background: color-mix(in srgb, var(--t-card) 70%, transparent); border-color: color-mix(in srgb, #fff 40%, var(--t-line)); border-radius: 18px;
+}
+.inv.glass .inv-form input, .inv.glass .inv-form select, .inv.glass .inv-form textarea, .inv.glass .inv-form .opts label {
+  background: color-mix(in srgb, var(--t-card) 82%, transparent); border-radius: 12px; border-color: color-mix(in srgb, #fff 35%, var(--t-line));
+}
+.inv.glass .inv-story > div::before { box-shadow: 0 0 0 4px color-mix(in srgb, var(--t-paper) 70%, transparent); }
+.inv.glass .inv-album .a { border-radius: 14px; }
+.inv.glass .alb-polaroid .a { border-radius: 4px; }
+
+@media (prefers-reduced-motion: reduce) { .bd-ph, .bd-aurora i { animation: none !important; } }
+@media (prefers-reduced-transparency: reduce) { .inv.glass .inv-sec { background: var(--t-paper); } }

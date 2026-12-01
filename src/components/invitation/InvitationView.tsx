@@ -66,7 +66,8 @@ export function InvitationView({ content: c, templateId, mode, invitationId, gue
   const names = cat.two ? `${c.name1} & ${c.name2}` : c.name1;
 
   return (
-    <article ref={rootRef} className={`inv tx-${t.texture || "none"}${opened ? " is-open" : ""}`} style={themeStyle(t)}>
+    <article ref={rootRef} className={`inv tx-${t.texture || "none"}${opened ? " is-open" : ""}${S.backdrop !== false ? " glass" : ""}`} style={themeStyle(t)}>
+      {S.backdrop !== false && <Backdrop photo={photos[1] || photos[0]} />}
       {mode === "sample" && <div className="inv-banner">Thiệp mẫu · nội dung minh họa</div>}
 
       {withEnvelope && opener === "seal" && (
@@ -469,4 +470,18 @@ function useSectionReveal(ref: React.RefObject<HTMLElement | null>) {
     const safety = setTimeout(() => els.forEach((el) => el.classList.add("sec-in")), 60000);
     return () => { io.disconnect(); clearTimeout(safety); };
   }, [ref]);
+}
+
+/**
+ * Nền phía sau toàn thiệp: ảnh của thiệp làm mờ mạnh (đứng yên khi cuộn, trôi rất chậm) + đốm sáng.
+ * Thiệp chưa có ảnh: các quầng màu theo màu của mẫu. Chỉ làm mờ một lớp này nên nhẹ trên điện thoại.
+ */
+function Backdrop({ photo }: { photo?: string }) {
+  return (
+    <div className="inv-backdrop" aria-hidden="true">
+      {photo ? <div className="bd-ph" style={photoBg(photo)} /> : <div className="bd-aurora"><i /><i /><i /></div>}
+      <div className="bd-tint" />
+      <Glow sweep={false} />
+    </div>
+  );
 }

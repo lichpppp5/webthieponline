@@ -323,7 +323,7 @@ export function Editor({ initial, templateId }: { initial?: Invitation; template
             <div className="grid gap-2 sm:grid-cols-2">
               {([
                 ["envelope", "Phong bì mở thiệp"], ["calendar", "Lịch tháng"], ["countdown", "Đếm ngược"], ...(cat.two ? [["story", "Chuyện tình yêu"]] : []),
-                ["album", "Album ảnh"], ["rsvp", "Xác nhận tham dự"], ["wishes", "Sổ lưu bút"], ["gift", cat.gift],
+                ["album", "Album ảnh"], ["rsvp", "Xác nhận tham dự"], ["wishes", "Sổ lưu bút"], ["gift", cat.gift], ["backdrop", "Nền ảnh mờ trong suốt"],
               ] as [keyof SectionToggles, string][]).map(([k, l]) => <Toggle key={k} id={`show-${k}`} label={l} checked={c.show[k]} onChange={(v) => upShow(k, v)} />)}
             </div>
           </Panel>

@@ -551,7 +551,7 @@ export function defaultContent(templateId: string, sample = true): InvitationCon
     banks: s.banks || [],
     photos: [],
     music: { kind: "builtin", builtin: c.music, url: "" },
-    show: { envelope: true, calendar: true, countdown: true, story: true, album: true, rsvp: true, wishes: true, gift: (s.banks || []).length > 0 },
+    show: { envelope: true, calendar: true, countdown: true, story: true, album: true, rsvp: true, wishes: true, gift: (s.banks || []).length > 0, backdrop: true },
   };
 }
 
