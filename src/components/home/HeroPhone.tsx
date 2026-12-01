@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { ArrowRight, Check } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { defaultContent, samplePhotosFor, TEMPLATES, type Template } from "@/lib/catalog";
 import { useSettings } from "@/lib/useSettings";
 import { InvitationView } from "@/components/invitation/InvitationView";
@@ -42,15 +42,6 @@ export function HeroPhone() {
             <InvitationView content={{ ...defaultContent(id), photos: samplePhotosFor(id, settings) }} templateId={id} mode="preview" showBrand={false} />
           </div>
         </div>
-      </div>
-      {/* Thông báo minh hoạ, đặt ra ngoài viền điện thoại để không che nội dung thiệp */}
-      <div className="hero-chip hero-chip-l" aria-hidden="true">
-        <span className="hero-ava" style={{ background: "linear-gradient(135deg,#f4708f,#ffb36b)" }}>L</span>
-        <span><b>Chị Lan đã mở thiệp</b><small>Link riêng · vừa xong</small></span>
-      </div>
-      <div className="hero-chip hero-chip-r" aria-hidden="true">
-        <span className="hero-ava" style={{ background: "linear-gradient(135deg,#34c38f,#2a9d8f)" }}><Check size={15} /></span>
-        <span><b>Anh Tuấn sẽ tham dự</b><small>2 người · bên nhà trai</small></span>
       </div>
       <div className="hero-cap">
         <span className="hero-dots">
