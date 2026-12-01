@@ -1564,3 +1564,16 @@ html { scroll-behavior: smooth; }
 /* Chừa vùng thanh trạng thái trong khung máy lớn (giống "vùng an toàn" của điện thoại thật) */
 .device:not(.device-sm) .device-scroll .lay-hero .hero-top { padding-top: 62px; }
 .device:not(.device-sm) .device-scroll .lay-magazine .mg-head { padding-top: 54px; }
+
+/* Kiểu trang (sửa 12/2026): 10 kiểu chia đều 2 hàng × 5 trên máy tính; bản xem trước phủ kín bề ngang thẻ,
+   đáy mờ dần thay vì cắt ngang chữ. */
+.skin-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+@media (min-width: 1024px) { .skin-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+.skin-prev { height: 260px; --sk: .62; }
+@media (min-width: 640px) and (max-width: 1023px) { .skin-prev { --sk: .8; height: 300px; } }
+@media (min-width: 1024px) { .skin-prev { --sk: .6; height: 270px; } }
+@media (max-width: 420px) { .skin-prev { --sk: .45; height: 220px; } }
+.skin-prev .inv { width: calc(100% / var(--sk)); height: calc(100% / var(--sk)); scale: var(--sk); }
+.skin-prev::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 56px; z-index: 5; pointer-events: none;
+  background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--card) 92%, transparent)); }
+.skin-card-body { border-top: 1px solid var(--line); }
