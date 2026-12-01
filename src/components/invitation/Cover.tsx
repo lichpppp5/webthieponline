@@ -4,6 +4,7 @@ import type { InvitationContent } from "@/lib/types";
 import { WEEKDAYS, fmtDot, parseISODate } from "@/lib/format";
 import { Ornament } from "./Ornament";
 import { photoBg } from "@/lib/photo";
+import { Glow } from "./Glow";
 import { Decor, Particles, Scene } from "./Decor";
 
 /** Chữ cái đầu của tên gọi (từ cuối cùng), ví dụ "Minh Khôi" → "K". */
@@ -212,6 +213,7 @@ export function Cover({ c, t, guest, photo, scrollHint, still }: { c: Invitation
       {bgPhoto && <div className="cov-bg" style={photoBg(photo)} aria-hidden="true" />}
       {!bgPhoto && <Decor kind={t.decor} t={t} />}
       {layout === "frame" && <div className="frame-line" aria-hidden="true" />}
+      {!still && <Glow />}
       {!still && <Particles kind={t.effect} t={t} />}
       {body}
     </header>

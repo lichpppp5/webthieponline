@@ -682,3 +682,120 @@ h1, h2, h3 { text-wrap: balance; }
 .inv-cover > .cov-bg { position: absolute; inset: 0; z-index: -1; }
 .inv-album .a { position: relative; overflow: hidden; }
 .inv-album .a .a-ph { position: absolute; inset: 0; display: block; }
+
+/* =========================================================
+   LUNG LINH (12/2026): bìa xuất hiện có nhịp, ảnh chuyển động chậm, đốm sáng, tên ánh kim, màu nhũ
+   Mọi hiệu ứng tắt khi người dùng bật "giảm chuyển động".
+   ========================================================= */
+
+/* --- Đốm sáng bokeh + vệt sáng --- */
+.cv-glow { position: absolute !important; inset: 0; overflow: hidden; pointer-events: none; z-index: 1; }
+.cv-glow i { position: absolute; border-radius: 50%; translate: -50% -50%;
+  background: radial-gradient(circle, color-mix(in srgb, var(--t-gold) 55%, #fff) 0%, color-mix(in srgb, var(--t-gold) 30%, transparent) 38%, transparent 70%);
+  opacity: 0; animation: orbFloat 14s ease-in-out infinite, orbPulse 5s ease-in-out infinite; mix-blend-mode: screen; }
+@keyframes orbFloat { 0%, 100% { transform: translate(0, 0); } 33% { transform: translate(18px, -26px); } 66% { transform: translate(-14px, 14px); } }
+@keyframes orbPulse { 0%, 100% { opacity: .08; scale: .8; } 50% { opacity: .55; scale: 1.15; } }
+.cv-sweep { position: absolute; inset: -20% -60%; background: linear-gradient(105deg, transparent 40%, rgba(255,255,255,.22) 48%, rgba(255,255,255,.05) 52%, transparent 60%); translate: -100% 0; animation: sweep 9s ease-in-out 2.4s infinite; }
+@keyframes sweep { 0% { translate: -100% 0; } 30%, 100% { translate: 100% 0; } }
+/* Bìa nền sáng: đốm sáng nhẹ hơn, không dùng screen (sẽ không thấy) */
+.lay-korean .cv-glow i, .lay-minimal .cv-glow i, .lay-editorial .cv-glow i { mix-blend-mode: normal; animation-name: orbFloat, orbPulseSoft; }
+@keyframes orbPulseSoft { 0%, 100% { opacity: 0; scale: .8; } 50% { opacity: .35; scale: 1.1; } }
+.inv-end .cv-glow i { mix-blend-mode: normal; animation-name: orbFloat, orbPulseSoft; }
+.inv-end > .cv-glow { z-index: 0; }
+
+/* --- Ảnh bìa chuyển động chậm (Ken Burns), zoom về phía điểm tâm của ảnh --- */
+.inv-cover .ph, .inv-cover > .cov-bg { animation: kenburns 18s ease-in-out infinite alternate; }
+@keyframes kenburns { from { scale: 1; translate: 0 0; } to { scale: 1.09; translate: 0 -1.6%; } }
+.inv-mini .inv-cover .ph, .inv-mini .inv-cover > .cov-bg { animation-play-state: paused; }
+.inv-mini.playing .inv-cover .ph, .inv-mini.playing .inv-cover > .cov-bg { animation-play-state: running; }
+.inv-mini .cv-glow i, .inv-mini .cv-sweep { animation-play-state: paused; }
+.inv-mini.playing .cv-glow i, .inv-mini.playing .cv-sweep { animation-play-state: running; }
+/* Bản thu nhỏ: đốm sáng nhỏ lại */
+.inv-mini .cv-glow i { scale: .5; }
+
+/* Lớp phủ ảnh pha màu của mẫu thay vì chỉ màu đen */
+.lay-hero > .inv-media::after { background: linear-gradient(180deg, color-mix(in srgb, var(--t-accent) 22%, rgba(0,0,0,.42)) 0%, transparent 26%, transparent 44%, color-mix(in srgb, var(--t-accent) 28%, rgba(0,0,0,.78)) 100%); }
+.lay-magazine > .inv-media::after { background: linear-gradient(180deg, color-mix(in srgb, var(--t-accent) 20%, rgba(0,0,0,.5)) 0%, transparent 30%, transparent 50%, color-mix(in srgb, var(--t-accent) 26%, rgba(0,0,0,.8)) 100%); }
+.inv-cover.has-photo::before { background: linear-gradient(180deg, color-mix(in srgb, var(--t-accent) 18%, rgba(0,0,0,.2)), color-mix(in srgb, var(--t-accent) 26%, rgba(0,0,0,.66))); }
+
+/* --- Bìa xuất hiện có nhịp khi mở thiệp --- */
+@keyframes cvDown { from { opacity: 0; transform: translateY(-14px); letter-spacing: .5em; } }
+@keyframes cvName { from { opacity: 0; filter: blur(10px); transform: scale(.94) translateY(10px); } 60% { filter: blur(0); } }
+@keyframes cvUp { from { opacity: 0; transform: translateY(16px); } }
+@keyframes cvPhoto { from { opacity: 0; transform: scale(.92); } }
+@keyframes cvLine { from { clip-path: inset(0 50% 0 50%); opacity: .2; } to { clip-path: inset(0 0 0 0); } }
+.inv.is-open .inv-cover .inv-eyebrow, .inv.is-open .inv-cover .ko-label, .inv.is-open .inv-cover .mg-head, .inv.is-open .inv-cover .ed-top { animation: cvDown 1s cubic-bezier(.2,.7,.2,1) .15s both; }
+.inv.is-open .inv-cover .inv-names, .inv.is-open .inv-cover .ko-names, .inv.is-open .inv-cover .ed-names { animation: cvName 1.5s cubic-bezier(.2,.7,.2,1) .45s both; }
+.inv.is-open .inv-cover .inv-sub { animation: cvUp 1s cubic-bezier(.2,.7,.2,1) .95s both; }
+.inv.is-open .inv-cover .inv-date, .inv.is-open .inv-cover .cv-when, .inv.is-open .inv-cover .ko-date, .inv.is-open .inv-cover .min-date { animation: cvLine 1.1s cubic-bezier(.6,0,.2,1) 1.15s both; }
+.inv.is-open .inv-cover .inv-greet { animation: cvUp 1s cubic-bezier(.2,.7,.2,1) 1.4s both; }
+.inv.is-open .inv-cover .inv-scroll { animation: cvUp .8s ease 1.9s both, invbob 2s ease-in-out 2.7s infinite; }
+.inv.is-open .inv-cover .ko-photo, .inv.is-open .inv-cover .lq-photo, .inv.is-open .lay-arch > .inv-media, .inv.is-open .lay-round > .inv-media,
+.inv.is-open .inv-cover .pola, .inv.is-open .inv-cover .fs-strip, .inv.is-open .inv-cover .stamp-wrap, .inv.is-open .inv-cover > .inv-orn, .inv.is-open .lay-lacquer .inv-orn { animation: cvPhoto 1.3s cubic-bezier(.2,.7,.2,1) both; }
+.inv.is-open .inv-cover .fs-strip { animation-name: cvFilm; }
+@keyframes cvFilm { from { opacity: 0; transform: rotate(-8deg) translateY(30px); } to { transform: rotate(-2deg); } }
+
+/* --- Tên ánh kim: vệt sáng chạy qua chữ + sao lấp lánh hai bên --- */
+.inv-cover { --nm: var(--t-cover-ink); }
+.inv-cover.has-photo, .lay-hero, .lay-magazine { --nm: #ffffff; }
+.lay-lacquer { --nm: var(--t-gold); }
+.inv.is-open .inv-cover .inv-names {
+  color: transparent; -webkit-background-clip: text; background-clip: text;
+  background-image: linear-gradient(100deg, var(--nm) 0 40%, color-mix(in srgb, var(--t-gold) 45%, #fff) 48%, #fff 50%, color-mix(in srgb, var(--t-gold) 45%, #fff) 52%, var(--nm) 60% 100%);
+  background-size: 260% 100%; background-position: 100% 0;
+  /* chữ viết tay có nét vươn ra ngoài khung: chừa đệm để không bị cắt */
+  padding: .12em .3em .18em; margin: -.12em -.3em -.18em;
+  animation: cvName 1.5s cubic-bezier(.2,.7,.2,1) .45s both, nameShine 7s ease-in-out 2.2s infinite;
+}
+@keyframes nameShine { 0% { background-position: 100% 0; } 35%, 100% { background-position: -60% 0; } }
+.inv.is-open .inv-cover .inv-names .amp { -webkit-text-fill-color: currentColor; }
+.inv-cover .inv-names { position: relative; }
+.inv.is-open .inv-cover .inv-names::before, .inv.is-open .inv-cover .inv-names::after {
+  content: "✦"; position: absolute; font-family: system-ui, sans-serif; font-size: .26em; line-height: 1; color: color-mix(in srgb, var(--t-gold) 70%, #fff);
+  -webkit-text-fill-color: currentColor; text-shadow: 0 0 8px color-mix(in srgb, var(--t-gold) 80%, #fff); animation: twinkle 3.2s ease-in-out infinite; pointer-events: none;
+}
+.inv.is-open .inv-cover .inv-names::before { left: -.1em; top: .2em; }
+.inv.is-open .inv-cover .inv-names::after { right: -.05em; bottom: .35em; animation-delay: -1.6s; font-size: .2em; }
+@keyframes twinkle { 0%, 100% { opacity: 0; transform: scale(.4) rotate(0deg); } 50% { opacity: 1; transform: scale(1) rotate(45deg); } }
+/* Vàng kim cho tiêu đề bìa sơn mài & tạp chí */
+.lay-magazine .mg-mast { background: linear-gradient(100deg, var(--t-gold) 0 40%, #fff 50%, var(--t-gold) 60% 100%); background-size: 260% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: nameShine 8s ease-in-out 1.5s infinite; }
+
+/* --- Màu nhũ cho tiêu đề các mục, quầng sáng & đường phân cách mềm --- */
+.inv:not(.tx-foil) .inv-sec .inv-h {
+  background: linear-gradient(100deg, var(--t-accent) 0 30%, color-mix(in srgb, var(--t-gold) 70%, var(--t-accent)) 50%, var(--t-accent) 70% 100%);
+  background-size: 250% 100%; -webkit-background-clip: text; background-clip: text; color: transparent;
+  padding: .1em .3em .16em; margin: -.1em -.3em -.16em; animation: hShine 9s ease-in-out infinite;
+}
+@keyframes hShine { 0%, 100% { background-position: 100% 0; } 50% { background-position: 0 0; } }
+.inv-sec { position: relative; background: radial-gradient(70% 140px at 50% 0, color-mix(in srgb, var(--t-gold) 11%, transparent), transparent 100%); }
+.inv-sec + .inv-sec { border-top: none; }
+.inv-sec + .inv-sec::before { content: ""; position: absolute; top: 0; left: 15%; right: 15%; height: 1px; background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--t-gold) 70%, var(--t-line)), transparent); }
+.inv-sec + .inv-sec::after { content: "❖"; position: absolute; top: 0; left: 50%; translate: -50% -50%; font-size: 10px; line-height: 1; padding: 0 8px; color: var(--t-gold); background: var(--t-paper); }
+
+/* Mục hiện ra: mờ → nét */
+.inv-sec, .inv-end { transition: opacity .9s ease, transform .9s cubic-bezier(.2,.7,.2,1), filter .9s ease; }
+.inv-sec.sec-wait, .inv-end.sec-wait { filter: blur(6px); }
+.inv-sec.sec-wait.sec-in, .inv-end.sec-wait.sec-in { filter: none; }
+
+/* Nút: màu chuyển + vệt bóng */
+.inv-btn { transition: transform .2s ease, box-shadow .2s ease, background-color .2s ease; }
+.inv-btn:hover { transform: translateY(-1px); box-shadow: 0 8px 18px -12px var(--t-accent); }
+.inv-btn.fill { position: relative; overflow: hidden; border-color: transparent;
+  background: linear-gradient(135deg, var(--t-accent), color-mix(in srgb, var(--t-accent) 65%, var(--t-gold)));
+  box-shadow: 0 10px 22px -12px var(--t-accent), inset 0 1px 0 rgba(255,255,255,.25); }
+.inv-btn.fill::after { content: ""; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 35%, rgba(255,255,255,.35) 50%, transparent 65%); translate: -120% 0; animation: btnSheen 5s ease-in-out 1s infinite; }
+@keyframes btnSheen { 0% { translate: -120% 0; } 25%, 100% { translate: 120% 0; } }
+
+/* Hiệu ứng rơi/lấp lánh có quầng sáng */
+.fx-sparkle span { filter: drop-shadow(0 0 3px currentColor) drop-shadow(0 0 6px color-mix(in srgb, currentColor 50%, #fff)); }
+.fx-petals span, .fx-blossom span { filter: drop-shadow(0 2px 3px rgba(0,0,0,.12)); }
+
+/* Phần cuối thiệp: tên ánh kim nhẹ */
+.inv-end .inv-names { text-shadow: 0 0 18px color-mix(in srgb, var(--t-gold) 45%, transparent); }
+
+@media (prefers-reduced-motion: reduce) {
+  .cv-glow i, .cv-sweep, .inv-cover .ph, .inv-cover > .cov-bg, .inv .inv-cover *, .inv-sec .inv-h, .inv-btn.fill::after, .lay-magazine .mg-mast,
+  .inv.is-open .inv-cover .inv-names::before, .inv.is-open .inv-cover .inv-names::after { animation: none !important; }
+  .cv-glow i { opacity: .25; }
+  .inv-sec.sec-wait, .inv-end.sec-wait { filter: none; }
+}

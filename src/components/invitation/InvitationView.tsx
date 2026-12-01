@@ -13,6 +13,7 @@ import { Decor, Particles } from "./Decor";
 import { themeStyle } from "./theme";
 import { photoBg, photoSrc } from "@/lib/photo";
 import { BtnIcon, INVITE_ICON, SecIcon } from "./SecIcon";
+import { Glow } from "./Glow";
 
 export type ViewMode = "preview" | "sample" | "live";
 
@@ -65,7 +66,7 @@ export function InvitationView({ content: c, templateId, mode, invitationId, gue
   const names = cat.two ? `${c.name1} & ${c.name2}` : c.name1;
 
   return (
-    <article ref={rootRef} className={`inv tx-${t.texture || "none"}`} style={themeStyle(t)}>
+    <article ref={rootRef} className={`inv tx-${t.texture || "none"}${opened ? " is-open" : ""}`} style={themeStyle(t)}>
       {mode === "sample" && <div className="inv-banner">Thiệp mẫu · nội dung minh họa</div>}
 
       {withEnvelope && opener === "seal" && (
@@ -240,6 +241,7 @@ export function InvitationView({ content: c, templateId, mode, invitationId, gue
 
       <footer className="inv-end">
         <Decor kind={t.decor} t={t} />
+        <Glow sweep={false} />
         <Particles kind={t.effect} t={t} count={10} />
         <Ornament kind={t.orn} />
         <p>{c.closing}</p>
