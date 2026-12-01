@@ -4,10 +4,9 @@ import { Reveal } from "@/components/site/Reveal";
 import { Petals } from "@/components/home/Petals";
 import { HeroPhone } from "@/components/home/HeroPhone";
 import { FeatureGrid } from "@/components/home/Features";
-import { TemplateCard } from "@/components/site/TemplateCard";
 import { PricingCards } from "@/components/site/PricingCards";
-import { TplCount } from "@/components/site/TplCount";
-import { CATEGORIES, TEMPLATES } from "@/lib/catalog";
+import { CategoryShowcase } from "@/components/home/CategoryShowcase";
+import { TemplateTabs } from "@/components/home/TemplateTabs";
 import { Faq } from "@/components/home/Faq";
 
 export default function Home() {
@@ -32,7 +31,7 @@ export default function Home() {
             </p>
             <div className="fu flex flex-wrap gap-3" style={{ ["--d" as string]: "360ms" }}>
               <Link href="/mau-thiep" className="btn btn-primary btn-lg">Chọn mẫu & bắt đầu <ArrowRight size={18} /></Link>
-              <Link href="/xem-mau/hong-diep" className="btn btn-lg">Xem thiệp mẫu</Link>
+              <Link href="/xem-mau/nang-mai" className="btn btn-lg">Xem thiệp mẫu</Link>
             </div>
             <ul className="fu muted flex flex-wrap gap-x-5 gap-y-2 text-sm" style={{ ["--d" as string]: "480ms" }}>
               {["Miễn phí để bắt đầu", "Không cần cài app", "Sửa thiệp bất cứ lúc nào"].map((x) => (
@@ -44,33 +43,11 @@ export default function Home() {
         </div>
       </section>
 
-      {/* CATEGORIES */}
-      <section className="container-x">
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
-          {CATEGORIES.map((c, i) => (
-            <Reveal key={c.id} delay={i * 70} variant="zoom">
-              <Link href={`/mau-thiep?loai=${c.id}`} className="card card-hover flex h-full flex-col gap-1 p-4">
-                <span className="font-semibold">{c.short}</span>
-                <span className="muted text-xs"><TplCount cat={c.id} /> mẫu</span>
-              </Link>
-            </Reveal>
-          ))}
-        </div>
-      </section>
+      {/* LOẠI THIỆP: thẻ ảnh lớn theo từng dịp */}
+      <CategoryShowcase />
 
-      {/* TEMPLATES */}
-      <section className="container-x mt-24">
-        <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
-          <Reveal>
-            <p className="eyebrow">Mẫu thiệp</p>
-            <h2 className="font-display mt-2 text-3xl font-bold sm:text-4xl">Chọn phong cách của bạn</h2>
-          </Reveal>
-          <Link href="/mau-thiep" className="btn">Xem tất cả <TplCount /> mẫu <ArrowRight size={16} /></Link>
-        </div>
-        <div className="grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-4">
-          {TEMPLATES.filter((t) => t.cat === "cuoi").slice(0, 4).map((t, i) => <TemplateCard key={t.id} t={t} i={i} />)}
-        </div>
-      </section>
+      {/* MẪU NỔI BẬT THEO DỊP */}
+      <TemplateTabs />
 
       {/* STEPS */}
       <section className="container-x mt-24">

@@ -1,11 +1,17 @@
 import type { Template } from "@/lib/catalog";
 import { CATMAP } from "@/lib/catalog";
 import type { InvitationContent } from "@/lib/types";
-import { fmtDot } from "@/lib/format";
+import { WEEKDAYS, fmtDot, parseISODate } from "@/lib/format";
 import { Ornament } from "./Ornament";
 import { Decor, Particles, Scene } from "./Decor";
 
 /** Chữ cái đầu của tên gọi (từ cuối cùng), ví dụ "Minh Khôi" → "K". */
+/** Chữ lớn trên bìa tạp chí theo loại thiệp. */
+const MAST: Record<string, string> = { cuoi: "Wedding", sinhnhat: "Birthday", thoinoi: "Baby", khaitruong: "Opening", tangia: "Home", sukien: "Gala" };
+/** "2027 · 01 · 10" */
+const dotYmd = (iso: string) => { const d = parseISODate(iso); return d ? `${d.getFullYear()} · ${String(d.getMonth() + 1).padStart(2, "0")} · ${String(d.getDate()).padStart(2, "0")}` : ""; };
+const weekday = (iso: string) => { const d = parseISODate(iso); return d ? WEEKDAYS[d.getDay()] : ""; };
+
 const initial = (s: string) => (s.trim().split(/\s+/).pop() || "").charAt(0).toUpperCase();
 
 export function Cover({ c, t, guest, photo, scrollHint, still }: { c: InvitationContent; t: Template; guest?: string; photo?: string; scrollHint?: boolean; still?: boolean }) {
@@ -38,8 +44,75 @@ export function Cover({ c, t, guest, photo, scrollHint, still }: { c: Invitation
   const greet = guest && <div className="inv-greet">Trân trọng kính mời<b>{guest}</b></div>;
   const hint = scrollHint && <div className="inv-scroll">Kéo xuống ↓</div>;
 
+  const when = e0 && (
+    <div className="cv-when">
+      <span>{weekday(e0.date)}</span><b>{fmtDot(e0.date)}</b><span>{e0.time || ""}</span>
+    </div>
+  );
+
   let body;
   switch (layout) {
+    case "hero":
+      body = (
+        <>
+          {media}
+          <div className="hero-top"><span className="inv-eyebrow">{cat.eyebrow}</span></div>
+          <div className="hero-bottom">{names}{sub}{when}{greet}{hint}</div>
+        </>
+      );
+      break;
+    case "korean":
+      body = (
+        <>
+          <div className="ko-photo">{media}</div>
+          <div className="ko-label">{cat.eyebrow}</div>
+          <h1 className="ko-names">
+            {cat.two ? (<><span>{c.name1 || " "}</span><i>&amp;</i><span>{c.name2 || " "}</span></>) : <span>{c.name1 || " "}</span>}
+          </h1>
+          {sub}
+          {e0 && <div className="ko-date">{dotYmd(e0.date)}<small>{weekday(e0.date)}{e0.time ? ` · ${e0.time}` : ""}</small></div>}
+          {greet}{hint}
+        </>
+      );
+      break;
+    case "magazine":
+      body = (
+        <>
+          {media}
+          <div className="mg-head">
+            <div className="mg-mast">{MAST[t.cat]}</div>
+            <div className="mg-issue"><span>Số đặc biệt</span><span>{e0 ? fmtDot(e0.date) : ""}</span></div>
+          </div>
+          <div className="mg-foot">
+            <div className="inv-eyebrow">{cat.eyebrow}</div>
+            {names}{sub}{greet}{hint}
+          </div>
+        </>
+      );
+      break;
+    case "lacquer":
+      body = (
+        <>
+          <div className="lq-border" aria-hidden="true"><i /><i /><i /><i /></div>
+          <Ornament kind={t.orn} />
+          <div className="lq-photo">{media}</div>
+          <div className="inv-eyebrow">{cat.eyebrow}</div>
+          {names}{sub}{date}{greet}{hint}
+        </>
+      );
+      break;
+    case "filmstrip":
+      body = (
+        <>
+          <div className="inv-eyebrow">{cat.eyebrow}</div>
+          <div className="fs-strip">
+            <div className="fs-frame">{media}</div>
+            <div className="fs-cap"><span>{e0 ? fmtDot(e0.date) : "Save the date"}</span><span>{cat.two ? "01 ♥" : "01 ★"}</span></div>
+          </div>
+          {names}{sub}{greet}{hint}
+        </>
+      );
+      break;
     case "arch":
     case "round":
       body = (<>{media}<div className="inv-eyebrow">{cat.eyebrow}</div>{names}{sub}{date}{greet}{hint}</>);

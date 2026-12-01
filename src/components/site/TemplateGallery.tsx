@@ -1,7 +1,7 @@
 "use client";
 import { useMemo, useRef, useState, type ReactNode } from "react";
 import { ChevronDown, Search, X } from "lucide-react";
-import { CATEGORIES, TEMPLATES, TONES, type Effect, type Template } from "@/lib/catalog";
+import { CATEGORIES, TEMPLATES, TONES, isTemplateHidden, type Effect, type Template } from "@/lib/catalog";
 import { TemplateCard } from "./TemplateCard";
 import { stripVN } from "@/lib/format";
 import { useSettings } from "@/lib/useSettings";
@@ -42,7 +42,7 @@ export function TemplateGallery({ initialCat }: { initialCat: string }) {
   const usage = useTemplateUsage();
   const ALL = useMemo(() => {
     const auto = autoPopular(usage);
-    return TEMPLATES.filter((t) => !ov[t.id]?.hidden).map((t) => ({ ...t, isNew: ov[t.id]?.isNew ?? t.isNew, popular: isPopular(t.id, ov[t.id], auto), uses: usage[t.id] || 0 }));
+    return TEMPLATES.filter((t) => !isTemplateHidden(t, ov[t.id])).map((t) => ({ ...t, isNew: ov[t.id]?.isNew ?? t.isNew, popular: isPopular(t.id, ov[t.id], auto), uses: usage[t.id] || 0 }));
   }, [ov, usage]);
   const inCat = useMemo(() => ALL.filter((t) => cat === "all" || t.cat === cat), [ALL, cat]);
   const styles = useMemo(() => Array.from(new Set(inCat.map((t) => t.style))), [inCat]);

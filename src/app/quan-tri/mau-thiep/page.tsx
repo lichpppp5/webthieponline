@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { Eye, Loader2, Save } from "lucide-react";
-import { BUILTIN_PHOTOS, CATEGORIES, CATMAP, TEMPLATES, thumbPhotoFor } from "@/lib/catalog";
+import { BUILTIN_PHOTOS, CATEGORIES, CATMAP, TEMPLATES, isTemplateHidden, thumbPhotoFor } from "@/lib/catalog";
 import { SamplePhotos } from "@/components/admin/SamplePhotos";
 import type { TemplateOverride } from "@/lib/types";
 import { TemplateThumb } from "@/components/invitation/TemplateThumb";
@@ -31,7 +31,7 @@ export default function Page() {
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
           {list.map((t) => {
             const o = s.templates[t.id] || {};
-            const isNew = o.isNew ?? !!t.isNew, hidden = !!o.hidden;
+            const isNew = o.isNew ?? !!t.isNew, hidden = isTemplateHidden(t, o);
             const pool = (s.samplePhotos[t.cat] || []).length ? s.samplePhotos[t.cat]! : BUILTIN_PHOTOS[t.cat] || [];
             const popMode = o.popular === true ? "on" : o.popular === false ? "off" : "auto";
             return (
@@ -39,7 +39,7 @@ export default function Page() {
                 <div className="relative aspect-[3/4]"><TemplateThumb t={t} live={false} photo={thumbPhotoFor(t.id, s)} /></div>
                 <div className="flex flex-col gap-2 p-3 text-sm">
                   <div className="flex items-center justify-between gap-2"><b className="truncate">{t.name}</b><Link href={`/xem-mau/${t.id}`} target="_blank" className="muted" aria-label={`Xem mẫu ${t.name}`}><Eye size={15} /></Link></div>
-                  <span className="muted -mt-1.5 text-xs">{CATMAP[t.cat].short} · {t.style}</span>
+                  <span className="muted -mt-1.5 text-xs">{CATMAP[t.cat].short} · {t.style}{t.legacy ? " · mẫu cũ" : ""}</span>
                   <label className="flex items-center gap-2"><input type="checkbox" checked={!hidden} onChange={(e) => set(t.id, { hidden: !e.target.checked })} />Hiện trong thư viện</label>
                   <label className="flex items-center gap-2"><input type="checkbox" checked={isNew} onChange={(e) => set(t.id, { isNew: e.target.checked })} />Nhãn “Mới”</label>
                   <span className="muted text-xs">{usage[t.id] || 0} thiệp đã phát hành{isPopular(t.id, o, auto) ? " · đang hiện “Phổ biến”" : ""}</span>

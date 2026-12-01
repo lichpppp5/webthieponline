@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
-import { CATMAP, TEMPLATES, TPLMAP } from "@/lib/catalog";
+import { CATMAP, TEMPLATES, TPLMAP, isTemplateHidden } from "@/lib/catalog";
 import { SamplePreview } from "@/components/invitation/SamplePreview";
 
 export function generateStaticParams() {
@@ -18,7 +18,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
   const { id } = await params;
   const t = TPLMAP[id];
   if (!t) notFound();
-  const same = TEMPLATES.filter((x) => x.cat === t.cat && x.id !== t.id);
+  const same = TEMPLATES.filter((x) => x.cat === t.cat && x.id !== t.id && !isTemplateHidden(x));
   return (
     <div style={{ background: t.paper, minHeight: "100vh" }}>
       <div className="sticky top-0 z-20 border-b bg-white/85 backdrop-blur" style={{ borderColor: "rgba(0,0,0,.08)" }}>

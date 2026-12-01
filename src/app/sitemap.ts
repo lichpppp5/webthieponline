@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 import { SITE } from "@/lib/site";
-import { TEMPLATES } from "@/lib/catalog";
+import { TEMPLATES, isTemplateHidden } from "@/lib/catalog";
 
 /** /sitemap.xml: các trang công khai và trang xem từng mẫu thiệp. */
 export default function sitemap(): MetadataRoute.Sitemap {
@@ -18,6 +18,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
   ];
   return [
     ...pages.map(([path, priority]) => ({ url: `${base}${path}`, lastModified: now, changeFrequency: "weekly" as const, priority })),
-    ...TEMPLATES.map((t) => ({ url: `${base}/xem-mau/${t.id}`, lastModified: now, changeFrequency: "monthly" as const, priority: 0.6 })),
+    ...TEMPLATES.filter((t) => !isTemplateHidden(t)).map((t) => ({ url: `${base}/xem-mau/${t.id}`, lastModified: now, changeFrequency: "monthly" as const, priority: 0.6 })),
   ];
 }

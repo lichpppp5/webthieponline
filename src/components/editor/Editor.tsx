@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { ArrowDown, ArrowLeft, ArrowUp, Check, ImagePlus, Loader2, Music2, Play, Plus, Square, Trash2, X } from "lucide-react";
-import { BANKS, CATMAP, MUSIC_LIST, TEMPLATES, defaultContent, getTemplate } from "@/lib/catalog";
+import { BANKS, CATMAP, MUSIC_LIST, TEMPLATES, defaultContent, getTemplate, isTemplateHidden } from "@/lib/catalog";
 import type { EventItem, Invitation, InvitationContent, InvitationStatus, SectionToggles } from "@/lib/types";
 import { lunarText } from "@/lib/lunar";
 import { randomId, slugify } from "@/lib/format";
@@ -143,7 +143,8 @@ export function Editor({ initial, templateId }: { initial?: Invitation; template
     }
   };
 
-  const sameCat = TEMPLATES.filter((x) => x.cat === t.cat);
+  // Mẫu cũ đã ẩn chỉ hiện nếu thiệp đang dùng đúng mẫu đó.
+  const sameCat = TEMPLATES.filter((x) => x.cat === t.cat && (x.id === t.id || !isTemplateHidden(x, settings.templates[x.id])));
 
   return (
     <div className="min-h-screen">
