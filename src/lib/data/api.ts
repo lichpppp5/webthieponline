@@ -1,0 +1,84 @@
+import type { AppUser, Attending, CategoryId, ContactMessage, Guest, Invitation, InvitationContent, InvitationStatus, Order, OrderStatus, PaymentEvent, PlanId, Promo, Quote, Rsvp, SiteSettings, UserRow, Wish } from "../types";
+
+export interface NewInvitation {
+  template: string;
+  category: CategoryId;
+  slug: string;
+  content: InvitationContent;
+  status?: InvitationStatus;
+}
+export type InvitationPatch = Partial<Pick<Invitation, "template" | "category" | "slug" | "status" | "content">>;
+
+export interface NewRsvp {
+  invitation_id: string;
+  guest_id: string | null;
+  name: string;
+  attending: Attending;
+  party_size: number;
+  side: string;
+  phone: string;
+  note: string;
+}
+
+export interface DataApi {
+  mode: "supabase" | "demo";
+  // auth
+  getUser(): Promise<AppUser | null>;
+  onAuthChange(cb: (u: AppUser | null) => void): () => void;
+  signIn(email: string, password: string): Promise<void>;
+  signUp(email: string, password: string): Promise<{ needsConfirm: boolean }>;
+  resetPassword(email: string): Promise<void>;
+  signOut(): Promise<void>;
+  // invitations
+  listMyInvitations(): Promise<Invitation[]>;
+  getInvitation(id: string): Promise<Invitation | null>;
+  getPublicInvitation(slug: string): Promise<Invitation | null>;
+  isSlugAvailable(slug: string, exceptId?: string): Promise<boolean>;
+  createInvitation(input: NewInvitation): Promise<Invitation>;
+  updateInvitation(id: string, patch: InvitationPatch): Promise<Invitation>;
+  deleteInvitation(id: string): Promise<void>;
+  recordView(slug: string): Promise<void>;
+  uploadFile(file: Blob, kind: "photo" | "music", ext: string): Promise<string>;
+  // guests
+  listGuests(invitationId: string): Promise<Guest[]>;
+  addGuest(invitationId: string, name: string, group: string): Promise<Guest>;
+  deleteGuest(id: string): Promise<void>;
+  getGuestName(invitationId: string, code: string): Promise<{ id: string; name: string } | null>;
+  // rsvps
+  listRsvps(invitationId: string): Promise<Rsvp[]>;
+  submitRsvp(r: NewRsvp): Promise<void>;
+  deleteRsvp(id: string): Promise<void>;
+  // wishes
+  listPublicWishes(invitationId: string): Promise<Wish[]>;
+  listAllWishes(invitationId: string): Promise<Wish[]>;
+  submitWish(invitationId: string, name: string, message: string): Promise<void>;
+  setWishHidden(id: string, hidden: boolean): Promise<void>;
+  deleteWish(id: string): Promise<void>;
+  // contact
+  submitContact(m: ContactMessage): Promise<void>;
+
+  // cấu hình chung (ai cũng đọc được; chỉ quản trị viên lưu)
+  getSettings(): Promise<SiteSettings>;
+  // nâng gói bằng chuyển khoản VietQR
+  quoteOrder(plan: PlanId, promo: string): Promise<Quote>;
+  /** Tạo đơn chờ chuyển khoản. Nếu mã giảm 100% thì đơn được duyệt ngay và thiệp lên gói. */
+  createOrder(invitationId: string, plan: PlanId, promo: string): Promise<Order>;
+  listMyOrders(invitationId?: string): Promise<Order[]>;
+  cancelOrder(id: string): Promise<void>;
+
+  // quản trị
+  isAdmin(): Promise<boolean>;
+  saveSettings(s: SiteSettings): Promise<void>;
+  adminListUsers(): Promise<UserRow[]>;
+  adminListInvitations(): Promise<(Invitation & { owner_email: string })[]>;
+  adminListOrders(): Promise<Order[]>;
+  /** Duyệt (paid) hoặc từ chối (failed) đơn. Duyệt thì thiệp lên gói của đơn. */
+  adminSetOrderStatus(id: string, status: OrderStatus, note?: string): Promise<void>;
+  /** Đổi gói thủ công cho một thiệp (ghi lại thành đơn "manual", không tính doanh thu). */
+  adminSetPlan(invitationId: string, plan: PlanId, note: string): Promise<void>;
+  adminListPromos(): Promise<Promo[]>;
+  adminSavePromo(p: Omit<Promo, "used" | "created_at">): Promise<void>;
+  adminDeletePromo(code: string): Promise<void>;
+  /** Giao dịch ngân hàng nhận qua webhook (chỉ có khi dùng Supabase). */
+  adminListPaymentEvents(): Promise<PaymentEvent[]>;
+}

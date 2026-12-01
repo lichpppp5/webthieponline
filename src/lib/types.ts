@@ -1,0 +1,211 @@
+export type CategoryId = "cuoi" | "sinhnhat" | "thoinoi" | "khaitruong" | "tangia" | "sukien";
+
+export interface EventItem {
+  title: string;
+  date: string; // yyyy-mm-dd
+  time: string; // HH:mm
+  venue: string;
+  address: string;
+  mapUrl: string;
+}
+
+export interface Family {
+  label: string;
+  father: string;
+  mother: string;
+  address: string;
+}
+
+export interface BankAccount {
+  label: string;
+  bin: string;
+  account: string;
+  holder: string;
+}
+
+export interface StoryItem {
+  date: string;
+  title: string;
+  text: string;
+}
+
+export interface SectionToggles {
+  envelope: boolean;
+  calendar: boolean;
+  countdown: boolean;
+  story: boolean;
+  album: boolean;
+  rsvp: boolean;
+  wishes: boolean;
+  gift: boolean;
+}
+
+export interface MusicSetting {
+  kind: "builtin" | "upload" | "none";
+  builtin: string;
+  url: string;
+}
+
+export interface InvitationContent {
+  name1: string;
+  name2: string;
+  subtitle: string;
+  message: string;
+  closing: string;
+  dressCode: string;
+  families: { a: Family; b: Family };
+  events: EventItem[];
+  story: StoryItem[];
+  banks: BankAccount[];
+  photos: string[];
+  music: MusicSetting;
+  show: SectionToggles;
+}
+
+export type InvitationStatus = "draft" | "published";
+
+export interface Invitation {
+  id: string;
+  owner: string;
+  slug: string;
+  template: string;
+  category: CategoryId;
+  status: InvitationStatus;
+  content: InvitationContent;
+  views: number;
+  /** Gói của thiệp; thiệp cũ chưa có trường này được coi là "free". */
+  plan?: PlanId;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface Guest {
+  id: string;
+  invitation_id: string;
+  name: string;
+  group_name: string;
+  code: string;
+  created_at: string;
+}
+
+export type Attending = "yes" | "no" | "maybe";
+
+export interface Rsvp {
+  id: string;
+  invitation_id: string;
+  guest_id: string | null;
+  name: string;
+  attending: Attending;
+  party_size: number;
+  side: string;
+  phone: string;
+  note: string;
+  created_at: string;
+}
+
+export interface Wish {
+  id: string;
+  invitation_id: string;
+  name: string;
+  message: string;
+  hidden: boolean;
+  created_at: string;
+}
+
+export interface AppUser {
+  id: string;
+  email: string;
+}
+
+export interface ContactMessage {
+  name: string;
+  email: string;
+  phone: string;
+  message: string;
+}
+
+/* ================= Gói, thanh toán, quản trị ================= */
+export type PlanId = "free" | "premium" | "studio";
+
+export interface PlanLimits {
+  photos: number;
+  uploadMusic: boolean;
+  hideBrand: boolean;
+  exportCsv: boolean;
+}
+
+export interface PlanConfig {
+  id: PlanId;
+  name: string;
+  /** Giá (đồng). 0 = miễn phí. */
+  price: number;
+  unit: string;
+  desc: string;
+  features: string[];
+  highlight?: boolean;
+  cta: string;
+  /** Có cho khách tự mua qua chuyển khoản không (false = liên hệ tư vấn). */
+  purchasable: boolean;
+  limits: PlanLimits;
+}
+
+export interface TemplateOverride { hidden?: boolean; isNew?: boolean; popular?: boolean }
+
+export interface SiteSettings {
+  plans: PlanConfig[];
+  /** Tài khoản nhận tiền nâng gói. */
+  bank: { bin: string; account: string; holder: string };
+  templates: Record<string, TemplateOverride>;
+}
+
+export type OrderStatus = "pending" | "paid" | "failed" | "cancelled";
+/** transfer = chuyển khoản VietQR (tính doanh thu); code = nhận gói bằng mã 100%; manual = quản trị đổi gói thủ công. */
+export type OrderMethod = "transfer" | "code" | "manual";
+
+export interface Order {
+  id: string;
+  /** Mã đơn, cũng là nội dung chuyển khoản, ví dụ TOK3P2QX. */
+  code: string;
+  owner: string;
+  email: string;
+  invitation_id: string;
+  invitation_slug: string;
+  plan: PlanId;
+  list_price: number;
+  discount: number;
+  amount: number;
+  promo: string;
+  method: OrderMethod;
+  status: OrderStatus;
+  note: string;
+  created_at: string;
+  paid_at: string | null;
+}
+
+export interface Promo {
+  code: string;
+  kind: "percent" | "fixed";
+  value: number;
+  /** Chỉ áp dụng cho các gói này; rỗng = mọi gói. */
+  plans: PlanId[];
+  max_uses: number | null;
+  used: number;
+  expires_at: string | null;
+  active: boolean;
+  note: string;
+  created_at: string;
+}
+
+export interface Quote { plan: PlanId; list_price: number; discount: number; amount: number; promo: string; error?: string }
+
+export interface UserRow { id: string; email: string; created_at: string; invitations: number; paid_orders: number }
+
+export interface PaymentEvent {
+  id: string;
+  provider: string;
+  amount: number;
+  content: string;
+  order_code: string;
+  result: "matched" | "no_code" | "no_order" | "amount_low" | "already_paid";
+  created_at: string;
+}

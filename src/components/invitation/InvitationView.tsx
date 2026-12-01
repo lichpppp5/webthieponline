@@ -1,0 +1,459 @@
+"use client";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { BANKMAP, CATMAP, getTemplate, type Template } from "@/lib/catalog";
+import type { Attending, InvitationContent, Wish } from "@/lib/types";
+import { WEEKDAYS, googleCalendarUrl, mapsUrl, parseISODate } from "@/lib/format";
+import { lunarText } from "@/lib/lunar";
+import { qrSvg, vietQrPayload } from "@/lib/vietqr";
+import { musicBox } from "@/lib/music";
+import { getApi } from "@/lib/data";
+import { Cover } from "./Cover";
+import { Ornament } from "./Ornament";
+import { Decor, Particles } from "./Decor";
+import { themeStyle } from "./theme";
+
+export type ViewMode = "preview" | "sample" | "live";
+
+interface Props {
+  content: InvitationContent;
+  templateId: string;
+  mode: ViewMode;
+  invitationId?: string;
+  guest?: { id: string; name: string } | null;
+  showBrand?: boolean;
+}
+
+export function InvitationView({ content: c, templateId, mode, invitationId, guest, showBrand = true }: Props) {
+  const t = getTemplate(templateId);
+  const cat = CATMAP[t.cat];
+  const S = c.show;
+  const events = c.events.filter((e) => e.title || e.date || e.venue);
+  const e0 = events.find((e) => parseISODate(e.date));
+  const photos = c.photos.filter(Boolean);
+  const cover = photos[0];
+  const album = photos.length > 1 ? photos.slice(1) : photos;
+  const opener = t.opening || "seal";
+  const withEnvelope = mode !== "preview" && S.envelope && opener !== "none";
+  const [opened, setOpened] = useState(!withEnvelope);
+  const [opening, setOpening] = useState(false);
+  const rootRef = useRef<HTMLElement>(null);
+  useSectionReveal(rootRef);
+  const [playing, setPlaying] = useState(false);
+  const [lightbox, setLightbox] = useState<string | null>(null);
+  const hasMusic = c.music.kind === "builtin" ? !!c.music.builtin : c.music.kind === "upload" && !!c.music.url;
+
+  useEffect(() => () => musicBox().stop(), []);
+  const startMusic = () => {
+    if (!hasMusic) return;
+    const ok = c.music.kind === "upload" ? musicBox().playUrl(c.music.url) : musicBox().playBuiltin(c.music.builtin);
+    setPlaying(ok);
+  };
+  const toggleMusic = () => {
+    if (playing) { musicBox().stop(); setPlaying(false); } else startMusic();
+  };
+  const open = () => {
+    startMusic();
+    if (opener === "seal") { setOpened(true); return; }
+    setOpening(true);
+    const reduce = typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    setTimeout(() => setOpened(true), reduce ? 0 : opener === "curtain" ? 1300 : 1500);
+  };
+
+  const names = cat.two ? `${c.name1} & ${c.name2}` : c.name1;
+
+  return (
+    <article ref={rootRef} className={`inv tx-${t.texture || "none"}`} style={themeStyle(t)}>
+      {mode === "sample" && <div className="inv-banner">Thiệp mẫu · nội dung minh họa</div>}
+
+      {withEnvelope && opener === "seal" && (
+        <div className={`inv-env${opened ? " gone" : ""}`} aria-hidden={opened}>
+          <Ornament kind={t.orn} />
+          <div className="inv-eyebrow">{cat.eyebrow}</div>
+          <div className="inv-names" style={{ fontSize: 46 }}>{names}</div>
+          {guest && <div className="inv-greet">Gửi <b>{guest.name}</b></div>}
+          <button className="seal" onClick={open} aria-label="Mở thiệp">Mở</button>
+          <div className="inv-k" style={{ color: "inherit" }}>Chạm để mở thiệp</div>
+        </div>
+      )}
+
+      {withEnvelope && opener === "envelope" && (
+        <div className={`inv-env op-envelope${opening ? " opening" : ""}${opened ? " gone" : ""}`} aria-hidden={opened}>
+          <Particles kind={t.effect} t={t} count={12} />
+          <div className="inv-eyebrow">{cat.eyebrow}</div>
+          <div className="envl">
+            <div className="envl-back" />
+            <div className="envl-letter">
+              <Ornament kind={t.orn} />
+              <div className="inv-names">{names}</div>
+            </div>
+            <div className="envl-front" />
+            <div className="envl-flap" />
+            <button className="envl-seal" onClick={open} aria-label="Mở thiệp" disabled={opening}>
+              <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path fill="currentColor" d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.1 0 3.6 1.2 5.3 3 1.7-1.8 3.2-3 5.3-3 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21z" /></svg>
+            </button>
+          </div>
+          {guest && <div className="inv-greet">Gửi <b>{guest.name}</b></div>}
+          <div className="inv-k" style={{ color: "inherit" }}>Chạm vào con dấu để mở thiệp</div>
+        </div>
+      )}
+
+      {withEnvelope && opener === "curtain" && (
+        <div className={`inv-env op-curtain${opening ? " opening" : ""}${opened ? " gone" : ""}`} aria-hidden={opened}>
+          <div className="cur cur-l" /><div className="cur cur-r" />
+          <div className="cur-valance" />
+          <div className="cur-center">
+            <Ornament kind={t.orn} />
+            <div className="inv-eyebrow">{cat.eyebrow}</div>
+            <div className="inv-names" style={{ fontSize: 46 }}>{names}</div>
+            {guest && <div className="inv-greet">Gửi <b>{guest.name}</b></div>}
+            <button className="seal" onClick={open} aria-label="Mở thiệp" disabled={opening}>Mở</button>
+            <div className="inv-k" style={{ color: "inherit" }}>Chạm để kéo rèm</div>
+          </div>
+        </div>
+      )}
+
+      <Cover c={c} t={t} guest={guest?.name} photo={cover} scrollHint={mode !== "preview"} />
+
+      <section className="inv-sec">
+        <div className="inv-k">Lời mời</div>
+        {cat.two ? (
+          <>
+            {(c.families.a.father || c.families.a.mother || c.families.b.father || c.families.b.mother) && (
+              <div className="inv-fam">
+                {(["a", "b"] as const).map((k) => {
+                  const f = c.families[k];
+                  return (
+                    <div key={k}>
+                      <b>{f.label}</b>
+                      {f.father && <span>{f.father}</span>}
+                      {f.mother && <span>{f.mother}</span>}
+                      {f.address && <span className="addr">{f.address}</span>}
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+            <p>{c.message}</p>
+            <div className="inv-couple">
+              <div><small>{cat.n1}</small><strong>{c.name1}</strong></div>
+              <span className="script" style={{ fontSize: 34, color: "var(--t-accent)" }}>&amp;</span>
+              <div><small>{cat.n2}</small><strong>{c.name2}</strong></div>
+            </div>
+          </>
+        ) : (
+          <>
+            <h2 className="inv-h">{c.name1}</h2>
+            {c.subtitle && <div className="inv-sub disp">{c.subtitle}</div>}
+            <p>{c.message}</p>
+          </>
+        )}
+      </section>
+
+      {events.length > 0 && (
+        <section className="inv-sec">
+          <h2 className="inv-h">Thời gian &amp; địa điểm</h2>
+          {events.map((e, i) => {
+            const d = parseISODate(e.date);
+            const cal = googleCalendarUrl(`${e.title} · ${names}`, e.date, e.time, [e.venue, e.address].filter(Boolean).join(", "), cat.eyebrow);
+            return (
+              <div className="inv-ev" key={i}>
+                <h4>{e.title}</h4>
+                {d && (
+                  <>
+                    <div className="when">
+                      <span className="side">{e.time}</span>
+                      <span className="d">{String(d.getDate()).padStart(2, "0")}</span>
+                      <span className="side">{WEEKDAYS[d.getDay()]}</span>
+                    </div>
+                    <div>Tháng {d.getMonth() + 1} năm {d.getFullYear()}</div>
+                    <div className="lunar">({lunarText(e.date)} âm lịch)</div>
+                  </>
+                )}
+                {e.venue && <div className="venue">{e.venue}</div>}
+                {e.address && <div className="addr">{e.address}</div>}
+                <div className="acts">
+                  {(e.venue || e.address) && <a className="inv-btn" href={mapsUrl(e)} target="_blank" rel="noopener noreferrer">Chỉ đường</a>}
+                  {cal && <a className="inv-btn" href={cal} target="_blank" rel="noopener noreferrer">Thêm vào lịch</a>}
+                </div>
+              </div>
+            );
+          })}
+          {c.dressCode && <div className="inv-note">Trang phục gợi ý: <b>{c.dressCode}</b></div>}
+        </section>
+      )}
+
+      {e0 && (S.calendar || S.countdown) && (
+        <section className="inv-sec">
+          <div className="inv-k">Lưu ngày</div>
+          {S.calendar && <MonthCalendar iso={e0.date} />}
+          {S.countdown && <Countdown iso={e0.date} time={e0.time} />}
+        </section>
+      )}
+
+      {cat.two && S.story && c.story.length > 0 && (
+        <section className="inv-sec">
+          <h2 className="inv-h">Chuyện của chúng mình</h2>
+          <div className="inv-story">
+            {c.story.map((s, i) => (
+              <div key={i}><small>{s.date}</small><b>{s.title}</b><p>{s.text}</p></div>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {S.album && (album.length > 0 || mode !== "live") && (
+        <section className="inv-sec">
+          <h2 className="inv-h">Album</h2>
+          <div className={`inv-album alb-${t.album || "grid"}`}>
+            {album.length > 0
+              ? album.map((p, i) => <button key={i} className="a" style={{ backgroundImage: `url("${p}")` }} onClick={() => setLightbox(p)} aria-label={`Xem ảnh ${i + 1}`} />)
+              : [0, 1, 2, 3, 4].map((i) => (
+                  <div key={i} className="a fake" style={{ background: `linear-gradient(${120 + i * 40}deg, ${t.accent}, ${t.gold} ${50 + i * 8}%, ${t.paper})` }}>Ảnh của bạn</div>
+                ))}
+          </div>
+        </section>
+      )}
+
+      {S.rsvp && <RsvpSection t={t} c={c} mode={mode} invitationId={invitationId} guest={guest} />}
+      {S.wishes && <WishesSection mode={mode} invitationId={invitationId} guestName={guest?.name} to={cat.wishTo} />}
+
+      {S.gift && c.banks.some((b) => b.bin && b.account) && (
+        <section className="inv-sec">
+          <h2 className="inv-h">{cat.gift}</h2>
+          <p>Quét mã bằng ứng dụng ngân hàng bất kỳ.</p>
+          <div className="inv-gifts">
+            {c.banks.filter((b) => b.bin && b.account).map((b, i) => (
+              <GiftCard key={i} label={b.label} bin={b.bin} account={b.account} holder={b.holder} note={cat.two ? "Mung cuoi" : "Chuc mung"} />
+            ))}
+          </div>
+        </section>
+      )}
+
+      <footer className="inv-end">
+        <Decor kind={t.decor} t={t} />
+        <Particles kind={t.effect} t={t} count={10} />
+        <Ornament kind={t.orn} />
+        <p>{c.closing}</p>
+        <div className="inv-names">{names}</div>
+        {showBrand && <a className="inv-brand" href="/">Tạo thiệp online miễn phí tại ThiepOnline.net</a>}
+      </footer>
+
+      {mode === "live" && hasMusic && opened && (
+        <button className={`inv-music${playing ? " on" : ""}`} onClick={toggleMusic} aria-label={playing ? "Tắt nhạc" : "Bật nhạc"}>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9 18a3 3 0 1 1-2-2.83V5l12-2v11a3 3 0 1 1-2-2.83V6.2L9 7.7z" /></svg>
+        </button>
+      )}
+      {lightbox && (
+        <div className="inv-lightbox" onClick={() => setLightbox(null)} role="dialog" aria-label="Ảnh">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={lightbox} alt="" />
+        </div>
+      )}
+    </article>
+  );
+}
+
+function MonthCalendar({ iso }: { iso: string }) {
+  const d = parseISODate(iso)!;
+  const y = d.getFullYear(), m = d.getMonth();
+  const first = (new Date(y, m, 1).getDay() + 6) % 7;
+  const days = new Date(y, m + 1, 0).getDate();
+  return (
+    <div className="inv-cal">
+      <div className="mh">Tháng {m + 1} · {y}</div>
+      <div className="g">
+        {["T2", "T3", "T4", "T5", "T6", "T7", "CN"].map((w) => <span key={w} className="wd">{w}</span>)}
+        {Array.from({ length: first }, (_, i) => <span key={"e" + i} />)}
+        {Array.from({ length: days }, (_, i) => <span key={i} className={i + 1 === d.getDate() ? "hit" : ""}>{i + 1}</span>)}
+      </div>
+    </div>
+  );
+}
+
+function Countdown({ iso, time }: { iso: string; time: string }) {
+  const target = useMemo(() => {
+    const d = parseISODate(iso)!;
+    const [hh, mm] = (time || "00:00").split(":").map(Number);
+    return new Date(d.getFullYear(), d.getMonth(), d.getDate(), hh || 0, mm || 0);
+  }, [iso, time]);
+  const [now, setNow] = useState<number | null>(null);
+  useEffect(() => {
+    setNow(Date.now());
+    const iv = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(iv);
+  }, []);
+  const ms = Math.max(0, +target - (now ?? +target));
+  const v = [
+    [Math.floor(ms / 864e5), "ngày"],
+    [Math.floor(ms / 36e5) % 24, "giờ"],
+    [Math.floor(ms / 6e4) % 60, "phút"],
+    [Math.floor(ms / 1e3) % 60, "giây"],
+  ] as const;
+  return (
+    <div className="inv-cd" aria-label="Đếm ngược">
+      {v.map(([n, l]) => <div key={l}><b>{n}</b><small>{l}</small></div>)}
+    </div>
+  );
+}
+
+function GiftCard({ label, bin, account, holder, note }: { label: string; bin: string; account: string; holder: string; note: string }) {
+  const svg = useMemo(() => qrSvg(vietQrPayload(bin, account, note)), [bin, account, note]);
+  const [copied, setCopied] = useState(false);
+  const copy = async () => {
+    try { await navigator.clipboard.writeText(account); setCopied(true); setTimeout(() => setCopied(false), 1800); } catch {}
+  };
+  return (
+    <div className="inv-gift">
+      <small>{label || "Tài khoản"}</small>
+      <div className="qr" dangerouslySetInnerHTML={{ __html: svg }} />
+      <div>{BANKMAP[bin] || ""}</div>
+      <code>{account}</code>
+      <div style={{ fontSize: 13 }}>{holder}</div>
+      <button className="inv-btn" type="button" onClick={copy}>{copied ? "Đã sao chép" : "Sao chép số tài khoản"}</button>
+    </div>
+  );
+}
+
+function RsvpSection({ t, c, mode, invitationId, guest }: { t: Template; c: InvitationContent; mode: ViewMode; invitationId?: string; guest?: { id: string; name: string } | null }) {
+  const cat = CATMAP[t.cat];
+  const [name, setName] = useState(guest?.name || "");
+  const [att, setAtt] = useState<Attending>("yes");
+  const [size, setSize] = useState(1);
+  const [side, setSide] = useState("");
+  const [phone, setPhone] = useState("");
+  const [note, setNote] = useState("");
+  const [msg, setMsg] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [done, setDone] = useState(false);
+  const key = `loimoi-rsvp-${invitationId}`;
+  useEffect(() => { if (guest?.name) setName(guest.name); }, [guest?.name]);
+  useEffect(() => { try { if (invitationId && localStorage.getItem(key)) setDone(true); } catch {} }, [key, invitationId]);
+
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (mode !== "live" || !invitationId) {
+      setMsg(mode === "sample" ? "Đây là thiệp mẫu. Tạo thiệp của bạn để nhận xác nhận thật." : "Bản xem trước: khách sẽ gửi xác nhận tại đây.");
+      return;
+    }
+    setBusy(true); setMsg("");
+    try {
+      await getApi().submitRsvp({ invitation_id: invitationId, guest_id: guest?.id || null, name: name.trim(), attending: att, party_size: att === "no" ? 0 : size, side, phone: phone.trim(), note: note.trim() });
+      try { localStorage.setItem(key, "1"); } catch {}
+      setDone(true);
+      setMsg(att === "no" ? "Cảm ơn bạn đã báo. Tiếc là bạn không đến được." : "Cảm ơn bạn! Hẹn gặp bạn nhé.");
+    } catch (err) {
+      setMsg("Chưa gửi được: " + (err as Error).message);
+    }
+    setBusy(false);
+  };
+  const opts: [Attending, string][] = [["yes", "Sẽ đến"], ["maybe", "Chưa chắc"], ["no", "Không thể đến"]];
+  return (
+    <section className="inv-sec">
+      <h2 className="inv-h">Xác nhận tham dự</h2>
+      <p>{cat.rsvp}</p>
+      {done && !msg && <div className="inv-note">Bạn đã gửi xác nhận. Gửi lại nếu muốn đổi câu trả lời.</div>}
+      <form className="inv-form" onSubmit={submit}>
+        <input required maxLength={100} placeholder="Tên của bạn" value={name} onChange={(e) => setName(e.target.value)} aria-label="Tên của bạn" />
+        <div className="opts" role="radiogroup" aria-label="Bạn có tham dự không">
+          {opts.map(([v, l]) => (
+            <label key={v} className={att === v ? "on" : ""}>
+              <input type="radio" name="att" value={v} checked={att === v} onChange={() => setAtt(v)} /> {l}
+            </label>
+          ))}
+        </div>
+        {att !== "no" && (
+          <select value={size} onChange={(e) => setSize(+e.target.value)} aria-label="Số người">
+            {[1, 2, 3, 4, 5, 6, 8, 10].map((n) => <option key={n} value={n}>{n} người</option>)}
+          </select>
+        )}
+        {cat.two && (
+          <select value={side} onChange={(e) => setSide(e.target.value)} aria-label="Bạn là khách của">
+            <option value="">Bạn là khách của…</option>
+            <option value="a">{c.families.a.label || "Nhà trai"}</option>
+            <option value="b">{c.families.b.label || "Nhà gái"}</option>
+          </select>
+        )}
+        <input maxLength={20} inputMode="tel" placeholder="Số điện thoại (không bắt buộc)" value={phone} onChange={(e) => setPhone(e.target.value)} aria-label="Số điện thoại" />
+        <textarea maxLength={500} placeholder="Ghi chú cho gia chủ (không bắt buộc)" value={note} onChange={(e) => setNote(e.target.value)} aria-label="Ghi chú" />
+        <button className="inv-btn fill" type="submit" disabled={busy}>{busy ? "Đang gửi…" : "Gửi xác nhận"}</button>
+        {msg && <div className="inv-note" role="status">{msg}</div>}
+      </form>
+    </section>
+  );
+}
+
+const SAMPLE_WISHES: Wish[] = [
+  { id: "s1", invitation_id: "", name: "Lan Anh", message: "Chúc hai bạn trăm năm hạnh phúc, sớm có tin vui nhé!", hidden: false, created_at: "" },
+  { id: "s2", invitation_id: "", name: "Đức & Mai", message: "Mừng ngày vui của hai bạn. Hẹn gặp ở tiệc!", hidden: false, created_at: "" },
+];
+
+function WishesSection({ mode, invitationId, guestName, to }: { mode: ViewMode; invitationId?: string; guestName?: string; to: string }) {
+  const [list, setList] = useState<Wish[]>(mode === "live" ? [] : SAMPLE_WISHES);
+  const [name, setName] = useState(guestName || "");
+  const [text, setText] = useState("");
+  const [msg, setMsg] = useState("");
+  const [busy, setBusy] = useState(false);
+  const alive = useRef(true);
+  useEffect(() => { if (guestName) setName(guestName); }, [guestName]);
+  useEffect(() => {
+    alive.current = true;
+    if (mode !== "live" || !invitationId) return;
+    const load = () => getApi().listPublicWishes(invitationId).then((w) => alive.current && setList(w)).catch(() => {});
+    load();
+    const iv = setInterval(load, 20000);
+    return () => { alive.current = false; clearInterval(iv); };
+  }, [mode, invitationId]);
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (mode !== "live" || !invitationId) { setMsg("Đây là bản xem trước, lời chúc chưa được gửi."); return; }
+    setBusy(true); setMsg("");
+    try {
+      await getApi().submitWish(invitationId, name.trim(), text.trim());
+      setText("");
+      setMsg("Đã gửi lời chúc. Cảm ơn bạn!");
+      setList(await getApi().listPublicWishes(invitationId));
+    } catch (err) { setMsg("Chưa gửi được: " + (err as Error).message); }
+    setBusy(false);
+  };
+  return (
+    <section className="inv-sec">
+      <h2 className="inv-h">Sổ lưu bút</h2>
+      <p>Gửi vài lời chúc tới {to}.</p>
+      <form className="inv-form" onSubmit={submit}>
+        <input required maxLength={100} placeholder="Tên của bạn" value={name} onChange={(e) => setName(e.target.value)} aria-label="Tên của bạn" />
+        <textarea required maxLength={1000} placeholder="Lời chúc của bạn" value={text} onChange={(e) => setText(e.target.value)} aria-label="Lời chúc" />
+        <button className="inv-btn fill" type="submit" disabled={busy}>{busy ? "Đang gửi…" : "Gửi lời chúc"}</button>
+        {msg && <div className="inv-note" role="status">{msg}</div>}
+      </form>
+      <div className="inv-wishes">
+        {list.length === 0 && <div className="inv-note">Chưa có lời chúc nào. Hãy là người đầu tiên!</div>}
+        {list.map((w) => (
+          <div className="inv-wish" key={w.id}><b>{w.name}</b><p>{w.message}</p></div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+/** Các phần của thiệp hiện dần khi cuộn tới. Phần đang thấy sẵn không bị ẩn. */
+function useSectionReveal(ref: React.RefObject<HTMLElement | null>) {
+  useEffect(() => {
+    const root = ref.current;
+    if (!root || typeof IntersectionObserver === "undefined") return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const els = Array.from(root.querySelectorAll<HTMLElement>(".inv-sec, .inv-end"));
+    const io = new IntersectionObserver((es) => {
+      es.forEach((e) => {
+        if (e.isIntersecting) { e.target.classList.add("sec-in"); io.unobserve(e.target); }
+      });
+    }, { rootMargin: "0px 0px -6% 0px" });
+    els.forEach((el) => {
+      const r = el.getBoundingClientRect();
+      if (r.top < window.innerHeight && r.bottom > 0) return;
+      el.classList.add("sec-wait");
+      io.observe(el);
+    });
+    const safety = setTimeout(() => els.forEach((el) => el.classList.add("sec-in")), 60000);
+    return () => { io.disconnect(); clearTimeout(safety); };
+  }, [ref]);
+}

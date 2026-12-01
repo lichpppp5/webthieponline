@@ -1,0 +1,47 @@
+"use client";
+import Link from "next/link";
+import { useState } from "react";
+import { Eye, Loader2, Save } from "lucide-react";
+import { CATEGORIES, CATMAP, TEMPLATES } from "@/lib/catalog";
+import type { TemplateOverride } from "@/lib/types";
+import { TemplateThumb } from "@/components/invitation/TemplateThumb";
+import { AdminTitle } from "@/components/admin/AdminShell";
+import { useSettingsEditor } from "@/components/admin/useAdmin";
+
+export default function Page() {
+  const { s, update, save, dirty, saving } = useSettingsEditor();
+  const [cat, setCat] = useState("all");
+  const set = (id: string, patch: TemplateOverride) => update((x) => ({ ...x, templates: { ...x.templates, [id]: { ...x.templates[id], ...patch } } }));
+  const list = TEMPLATES.filter((t) => cat === "all" || t.cat === cat);
+  return (
+    <>
+      <AdminTitle group="Nội dung" title="Mẫu thiệp" desc="Ẩn mẫu khỏi thư viện hoặc gắn nhãn “Mới”, “Phổ biến”. Thiệp khách đã tạo bằng mẫu bị ẩn vẫn hoạt động bình thường.">
+        <button className="btn btn-primary" onClick={save} disabled={!dirty || saving}>{saving ? <Loader2 size={16} className="animate-spin" /> : <Save size={16} />} Lưu thay đổi</button>
+      </AdminTitle>
+      <div className="seg mb-6 flex-wrap">
+        <button className={cat === "all" ? "on" : ""} onClick={() => setCat("all")}>Tất cả ({TEMPLATES.length})</button>
+        {CATEGORIES.map((c) => <button key={c.id} className={cat === c.id ? "on" : ""} onClick={() => setCat(c.id)}>{c.short}</button>)}
+      </div>
+      {!s ? <p className="muted">Đang tải…</p> : (
+        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+          {list.map((t) => {
+            const o = s.templates[t.id] || {};
+            const isNew = o.isNew ?? !!t.isNew, popular = o.popular ?? !!t.popular, hidden = !!o.hidden;
+            return (
+              <div key={t.id} className="card overflow-hidden" style={hidden ? { opacity: 0.55 } : undefined}>
+                <div className="relative aspect-[3/4]"><TemplateThumb t={t} live={false} /></div>
+                <div className="flex flex-col gap-2 p-3 text-sm">
+                  <div className="flex items-center justify-between gap-2"><b className="truncate">{t.name}</b><Link href={`/xem-mau/${t.id}`} target="_blank" className="muted" aria-label={`Xem mẫu ${t.name}`}><Eye size={15} /></Link></div>
+                  <span className="muted -mt-1.5 text-xs">{CATMAP[t.cat].short} · {t.style}</span>
+                  <label className="flex items-center gap-2"><input type="checkbox" checked={!hidden} onChange={(e) => set(t.id, { hidden: !e.target.checked })} />Hiện trong thư viện</label>
+                  <label className="flex items-center gap-2"><input type="checkbox" checked={isNew} onChange={(e) => set(t.id, { isNew: e.target.checked })} />Nhãn “Mới”</label>
+                  <label className="flex items-center gap-2"><input type="checkbox" checked={popular} onChange={(e) => set(t.id, { popular: e.target.checked })} />Nhãn “Phổ biến”</label>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+    </>
+  );
+}

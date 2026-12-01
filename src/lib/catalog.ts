@@ -1,0 +1,334 @@
+import type { CategoryId, EventItem, InvitationContent } from "./types";
+
+export interface Category {
+  id: CategoryId;
+  label: string;
+  short: string;
+  two: boolean;
+  n1: string;
+  n2?: string;
+  sub?: string;
+  eyebrow: string;
+  gift: string;
+  rsvp: string;
+  music: string;
+  msg: string;
+  close: string;
+  wishTo: string;
+}
+
+export const CATEGORIES: Category[] = [
+  { id: "cuoi", label: "Thiệp cưới", short: "Cưới", two: true, n1: "Chú rể", n2: "Cô dâu", eyebrow: "Trân trọng báo tin lễ thành hôn", gift: "Hộp mừng cưới", rsvp: "Bạn sẽ đến chung vui chứ?", music: "nhe-nhang", wishTo: "cô dâu chú rể",
+    msg: "Trân trọng kính mời quý khách đến dự buổi tiệc chung vui cùng gia đình chúng tôi.", close: "Sự hiện diện của quý khách là niềm vinh hạnh cho gia đình chúng tôi." },
+  { id: "sinhnhat", label: "Thiệp sinh nhật", short: "Sinh nhật", two: false, n1: "Người được chúc mừng", sub: "Tuổi / dòng phụ", eyebrow: "Mời bạn dự tiệc sinh nhật", gift: "Gửi quà mừng", rsvp: "Bạn có đến dự tiệc không?", music: "vui-tuoi", wishTo: "nhân vật chính",
+    msg: "Một tuổi mới, thêm một lý do để tụ họp. Rất mong có bạn cùng thổi nến!", close: "Cảm ơn bạn đã là một phần của năm vừa qua." },
+  { id: "thoinoi", label: "Thôi nôi · đầy tháng", short: "Thôi nôi", two: false, n1: "Tên bé", sub: "Dòng phụ", eyebrow: "Mừng bé tròn một tuổi", gift: "Mừng bé", rsvp: "Gia đình bạn sẽ đến chứ?", music: "vui-tuoi", wishTo: "bé và gia đình",
+    msg: "Bé đã tròn một tuổi! Ba mẹ trân trọng mời cô chú, anh chị đến chung vui và chứng kiến bé bốc thôi nôi.", close: "Cảm ơn mọi người đã thương yêu bé." },
+  { id: "khaitruong", label: "Thiệp khai trương", short: "Khai trương", two: false, n1: "Tên cửa hàng / doanh nghiệp", sub: "Khẩu hiệu", eyebrow: "Trân trọng kính mời dự lễ khai trương", gift: "Gửi lời chúc mừng", rsvp: "Quý khách có thể tham dự chứ?", music: "trang-trong", wishTo: "chủ cửa hàng",
+    msg: "Nhân dịp khai trương, chúng tôi trân trọng kính mời quý khách đến tham dự và chung vui.", close: "Rất hân hạnh được đón tiếp quý khách." },
+  { id: "tangia", label: "Thiệp tân gia", short: "Tân gia", two: false, n1: "Gia chủ", sub: "Dòng phụ", eyebrow: "Mời bạn đến mừng nhà mới", gift: "Mừng tân gia", rsvp: "Bạn sẽ ghé chơi chứ?", music: "nhe-nhang", wishTo: "gia chủ",
+    msg: "Gia đình chúng tôi vừa về nhà mới. Mời bạn ghé chơi, dùng bữa cơm thân mật và xem nhà.", close: "Nhà mới sẽ ấm hơn khi có bạn." },
+  { id: "sukien", label: "Sự kiện · tiệc mừng", short: "Sự kiện", two: false, n1: "Tên sự kiện", sub: "Dòng phụ", eyebrow: "Thư mời", gift: "Ủng hộ chương trình", rsvp: "Bạn có tham dự không?", music: "trang-trong", wishTo: "ban tổ chức",
+    msg: "Trân trọng kính mời quý vị đến tham dự chương trình cùng chúng tôi.", close: "Hẹn gặp quý vị tại sự kiện." },
+];
+export const CATMAP = Object.fromEntries(CATEGORIES.map((c) => [c.id, c])) as Record<CategoryId, Category>;
+
+export type Ornament = "hy" | "ring" | "leaf" | "star" | "blossom" | "balloon" | "cake" | "cloud" | "ribbon" | "house" | "lotus" | "wave" | "deco" | "monogram";
+/** Bố cục trang bìa */
+export type CoverLayout = "classic" | "frame" | "arch" | "round" | "split" | "editorial" | "minimal" | "folded" | "envelope" | "polaroid" | "stamp";
+/** Hình trang trí ở góc / viền */
+export type Decor = "none" | "floral" | "leaves" | "gold" | "border";
+/** Chất liệu giấy */
+export type Texture = "none" | "kraft" | "watercolor" | "silk" | "foil" | "linen";
+/** Hiệu ứng bay trên bìa */
+export type Effect = "none" | "petals" | "blossom" | "hearts" | "confetti" | "snow" | "sparkle";
+/** Cách mở thiệp */
+export type Opening = "seal" | "envelope" | "curtain" | "none";
+export type AlbumStyle = "grid" | "slider" | "polaroid";
+/** Tranh minh họa khi chưa có ảnh */
+export type Scene = "bloom" | "garden" | "sea" | "night" | "lotus" | "party" | "spring" | "couple" | "arch" | "hy" | "doves" | "rings" | "sunset" | "film" | "cake" | "baby" | "shop" | "home" | "gala" | "plain";
+
+export interface Template {
+  id: string;
+  name: string;
+  cat: CategoryId;
+  style: string;
+  orn: Ornament;
+  isNew?: boolean;
+  disp: string;
+  script: string;
+  body: string;
+  cover: string;
+  coverInk: string;
+  paper: string;
+  ink: string;
+  muted: string;
+  accent: string;
+  onAccent: string;
+  gold: string;
+  line: string;
+  card: string;
+  /* Các tùy chọn bên dưới đều không bắt buộc; mẫu cũ dùng giá trị mặc định. */
+  layout?: CoverLayout;
+  decor?: Decor;
+  texture?: Texture;
+  effect?: Effect;
+  opening?: Opening;
+  album?: AlbumStyle;
+  scene?: Scene;
+  /** Tông màu để lọc trong thư viện mẫu */
+  tone?: string;
+  popular?: boolean;
+}
+
+export const TONES = ["Đỏ", "Hồng", "Trắng", "Be", "Xanh lá", "Xanh dương", "Đen vàng", "Đen trắng", "Vàng cam", "Tím"] as const;
+
+export const TEMPLATES: Template[] = [
+  { id: "hong-diep", name: "Hồng Điệp", cat: "cuoi", style: "Truyền thống", orn: "hy", tone: "Đỏ", popular: true, effect: "petals", decor: "gold", disp: "'Playfair Display'", script: "'Great Vibes'", body: "'Lora'",
+    cover: "radial-gradient(circle at 50% 30%,#a3202a,#6d0f16)", coverInk: "#f6dfa6", paper: "#fffaf2", ink: "#5a1216", muted: "#8f6a5c", accent: "#b3122b", onAccent: "#fff4dc", gold: "#e2bd6b", line: "#ecd9c2", card: "#fffdf8" },
+  { id: "lua-trang", name: "Lụa Trắng", cat: "cuoi", style: "Tối giản", orn: "ring", tone: "Trắng", texture: "silk", disp: "'Cormorant Garamond'", script: "'Great Vibes'", body: "'Cormorant Garamond'",
+    cover: "#efebe4", coverInk: "#2c2824", paper: "#fbfaf7", ink: "#2a2622", muted: "#857c72", accent: "#8c7148", onAccent: "#fbfaf7", gold: "#a88a5a", line: "#e5dfd5", card: "#ffffff" },
+  { id: "vuon-xanh", name: "Vườn Xanh", cat: "cuoi", style: "Sân vườn", orn: "leaf", tone: "Xanh lá", decor: "leaves", scene: "garden", disp: "'Lora'", script: "'Dancing Script'", body: "'Lora'",
+    cover: "linear-gradient(180deg,#e3ead9,#cfdcc4)", coverInk: "#2f4a34", paper: "#f6f8f2", ink: "#2f4a34", muted: "#6c7d6c", accent: "#4f7b4c", onAccent: "#f6f8f2", gold: "#5f8a5c", line: "#dbe3d2", card: "#fbfcf8" },
+  { id: "dem-sao", name: "Đêm Sao", cat: "cuoi", style: "Sang trọng", orn: "star", tone: "Xanh dương", effect: "sparkle", scene: "night", disp: "'Playfair Display'", script: "'Great Vibes'", body: "'Lora'",
+    cover: "radial-gradient(circle at 50% 20%,#1d2a4a,#0a1020)", coverInk: "#ecd9a6", paper: "#10172a", ink: "#efe6cf", muted: "#a8a28c", accent: "#d8b86a", onAccent: "#10172a", gold: "#d8b86a", line: "#2a3450", card: "#141d33" },
+  { id: "hoa-dao", name: "Hoa Đào", cat: "cuoi", style: "Pastel Hàn Quốc", orn: "blossom", tone: "Hồng", popular: true, effect: "blossom", decor: "floral", scene: "bloom", disp: "'Cormorant Garamond'", script: "'Dancing Script'", body: "'Be Vietnam Pro'",
+    cover: "linear-gradient(180deg,#fde8ec,#f8d3db)", coverInk: "#7a3b4d", paper: "#fff7f8", ink: "#6b3a4a", muted: "#a07b86", accent: "#d7708a", onAccent: "#ffffff", gold: "#e39aac", line: "#f3dbe1", card: "#ffffff" },
+  { id: "bong-bay", name: "Bóng Bay", cat: "sinhnhat", style: "Vui nhộn", orn: "balloon", tone: "Vàng cam", popular: true, effect: "confetti", scene: "party", disp: "'Baloo 2'", script: "'Baloo 2'", body: "'Be Vietnam Pro'",
+    cover: "linear-gradient(160deg,#ffd75e,#ff9f6e)", coverInk: "#2b2a5e", paper: "#fffdf5", ink: "#2b2a5e", muted: "#6d6b95", accent: "#ef4b5a", onAccent: "#ffffff", gold: "#2b2a5e", line: "#f1e6c8", card: "#ffffff" },
+  { id: "kem-dau", name: "Kem Dâu", cat: "sinhnhat", style: "Pastel", orn: "cake", tone: "Hồng", effect: "hearts", disp: "'Baloo 2'", script: "'Dancing Script'", body: "'Be Vietnam Pro'",
+    cover: "linear-gradient(180deg,#ffe3ee,#d8f3ea)", coverInk: "#5a3a56", paper: "#fff8fb", ink: "#5a3a56", muted: "#8d7390", accent: "#e2668f", onAccent: "#ffffff", gold: "#5cb39d", line: "#f2dde6", card: "#ffffff" },
+  { id: "may-nho", name: "Mây Nhỏ", cat: "thoinoi", style: "Em bé", orn: "cloud", tone: "Xanh dương", effect: "snow", disp: "'Baloo 2'", script: "'Dancing Script'", body: "'Be Vietnam Pro'",
+    cover: "linear-gradient(180deg,#d6e8fb,#f3f8ff)", coverInk: "#2c4a6e", paper: "#f6f9ff", ink: "#2c4a6e", muted: "#6c84a3", accent: "#4f8fd6", onAccent: "#ffffff", gold: "#f2b84b", line: "#dce7f5", card: "#ffffff" },
+  { id: "hong-phat", name: "Hồng Phát", cat: "khaitruong", style: "Đỏ vàng", orn: "ribbon", tone: "Đỏ", effect: "confetti", disp: "'Playfair Display'", script: "'Playfair Display'", body: "'Be Vietnam Pro'",
+    cover: "linear-gradient(160deg,#c8161f,#8c0c12)", coverInk: "#ffe08a", paper: "#fffaf0", ink: "#6f1010", muted: "#94675a", accent: "#c8161f", onAccent: "#fff6d8", gold: "#f0c24b", line: "#f0dfc0", card: "#ffffff" },
+  { id: "nha-moi", name: "Nhà Mới", cat: "tangia", style: "Ấm cúng", orn: "house", tone: "Be", texture: "kraft", disp: "'Lora'", script: "'Dancing Script'", body: "'Be Vietnam Pro'",
+    cover: "linear-gradient(180deg,#f1e4d2,#e4d0b6)", coverInk: "#4a3426", paper: "#faf6f0", ink: "#4a3426", muted: "#8a7462", accent: "#a85a34", onAccent: "#ffffff", gold: "#7d8b4a", line: "#eadfce", card: "#fffdf9" },
+  { id: "gala-dem", name: "Gala Đêm", cat: "sukien", style: "Sang trọng", orn: "star", tone: "Đen vàng", effect: "sparkle", decor: "gold", disp: "'Cormorant Garamond'", script: "'Cormorant Garamond'", body: "'Be Vietnam Pro'",
+    cover: "radial-gradient(circle at 50% 0%,#2a2620,#0b0b0b)", coverInk: "#e8d4ae", paper: "#121110", ink: "#efe6d6", muted: "#a49b8b", accent: "#d6b98c", onAccent: "#121110", gold: "#d6b98c", line: "#2c2925", card: "#191816" },
+  { id: "xuan-hy", name: "Xuân Hỷ", cat: "cuoi", style: "Truyền thống", orn: "blossom", tone: "Vàng cam", effect: "blossom", disp: "'Playfair Display'", script: "'Dancing Script'", body: "'Lora'",
+    cover: "linear-gradient(180deg,#fbe9d0,#f4cfa1)", coverInk: "#7a2a12", paper: "#fffaf3", ink: "#5e2412", muted: "#9a7058", accent: "#c0392b", onAccent: "#fff8ee", gold: "#d98c3a", line: "#f1dcc4", card: "#ffffff" },
+  /* ===== Bộ mẫu mới: bố cục, trang trí, hiệu ứng và cách mở thiệp khác nhau ===== */
+  { id: "sen-hong", name: "Sen Hồng", cat: "cuoi", style: "Truyền thống", orn: "lotus", isNew: true, tone: "Đỏ", layout: "frame", decor: "gold", texture: "silk", effect: "petals", opening: "curtain", album: "polaroid", scene: "lotus",
+    disp: "'Playfair Display'", script: "'Great Vibes'", body: "'Lora'",
+    cover: "radial-gradient(120% 80% at 50% 0%,#c2283f,#7d0f22)", coverInk: "#fbe3b0", paper: "#fff8f3", ink: "#5c1420", muted: "#94695e", accent: "#b81d3a", onAccent: "#fff3dc", gold: "#e6be6e", line: "#efd8c8", card: "#fffdf9" },
+  { id: "tinh-khoi", name: "Tinh Khôi", cat: "cuoi", style: "Tối giản", orn: "monogram", isNew: true, tone: "Trắng", layout: "minimal", texture: "linen", opening: "envelope", album: "slider",
+    disp: "'Cormorant Garamond'", script: "'Cormorant Garamond'", body: "'Be Vietnam Pro'",
+    cover: "#fbfaf8", coverInk: "#25221f", paper: "#fbfaf8", ink: "#25221f", muted: "#8b847b", accent: "#25221f", onAccent: "#fbfaf8", gold: "#b59a6d", line: "#e7e2da", card: "#ffffff" },
+  { id: "anh-dao", name: "Anh Đào", cat: "cuoi", style: "Pastel Hàn Quốc", orn: "blossom", isNew: true, popular: true, tone: "Hồng", layout: "arch", decor: "floral", texture: "watercolor", effect: "blossom", opening: "envelope", album: "slider", scene: "bloom",
+    disp: "'Cormorant Garamond'", script: "'Great Vibes'", body: "'Be Vietnam Pro'",
+    cover: "linear-gradient(180deg,#fff4f6,#fde3ea)", coverInk: "#7c3d52", paper: "#fffafb", ink: "#6a3a4b", muted: "#a5808c", accent: "#e07a96", onAccent: "#ffffff", gold: "#f0a8ba", line: "#f6e0e6", card: "#ffffff" },
+  { id: "mau-nuoc", name: "Màu Nước", cat: "cuoi", style: "Hoa màu nước", orn: "blossom", isNew: true, tone: "Tím", layout: "round", decor: "floral", texture: "watercolor", effect: "petals", opening: "envelope", album: "polaroid", scene: "bloom",
+    disp: "'Cormorant Garamond'", script: "'Dancing Script'", body: "'Lora'",
+    cover: "linear-gradient(180deg,#f7f3fb,#ece4f6)", coverInk: "#4b3a63", paper: "#fbf9fd", ink: "#45385a", muted: "#8a7f9c", accent: "#8a6bb8", onAccent: "#ffffff", gold: "#c7a6e0", line: "#e9e1f2", card: "#ffffff" },
+  { id: "co-dien", name: "Cổ Điển", cat: "cuoi", style: "Vintage", orn: "ring", isNew: true, tone: "Be", layout: "frame", decor: "border", texture: "kraft", effect: "none", opening: "seal", album: "polaroid",
+    disp: "'Playfair Display'", script: "'Great Vibes'", body: "'Lora'",
+    cover: "linear-gradient(180deg,#f3e7d3,#e8d6b8)", coverInk: "#4a3322", paper: "#f7efe2", ink: "#4a3322", muted: "#8b735d", accent: "#8a5a3b", onAccent: "#f7efe2", gold: "#a5814f", line: "#e3d3b9", card: "#fbf6ec" },
+  { id: "moc-mac", name: "Mộc Mạc", cat: "cuoi", style: "Boho giấy kraft", orn: "leaf", isNew: true, tone: "Be", layout: "arch", decor: "leaves", texture: "kraft", effect: "petals", opening: "envelope", album: "grid", scene: "garden",
+    disp: "'Lora'", script: "'Dancing Script'", body: "'Be Vietnam Pro'",
+    cover: "linear-gradient(180deg,#e9dcc6,#d9c4a3)", coverInk: "#4b3626", paper: "#f4ece0", ink: "#4b3626", muted: "#86705a", accent: "#b0643c", onAccent: "#fff8ef", gold: "#7f8a55", line: "#e2d4be", card: "#faf5ec" },
+  { id: "hoang-kim", name: "Hoàng Kim", cat: "cuoi", style: "Sang trọng", orn: "deco", isNew: true, popular: true, tone: "Đen vàng", layout: "frame", decor: "gold", texture: "foil", effect: "sparkle", opening: "curtain", album: "grid", scene: "night",
+    disp: "'Cormorant Garamond'", script: "'Great Vibes'", body: "'Be Vietnam Pro'",
+    cover: "radial-gradient(120% 80% at 50% 0%,#24211c,#0b0a09)", coverInk: "#ecd39c", paper: "#11100e", ink: "#efe4cc", muted: "#a39780", accent: "#d9b56b", onAccent: "#11100e", gold: "#d9b56b", line: "#2e2a23", card: "#181614" },
+  { id: "bien-xanh", name: "Biển Xanh", cat: "cuoi", style: "Biển", orn: "wave", isNew: true, tone: "Xanh dương", layout: "split", effect: "sparkle", opening: "envelope", album: "slider", scene: "sea",
+    disp: "'Playfair Display'", script: "'Dancing Script'", body: "'Be Vietnam Pro'",
+    cover: "linear-gradient(180deg,#f2f9fb,#e3f1f5)", coverInk: "#1f4a5c", paper: "#f7fbfc", ink: "#1f4a5c", muted: "#6c8b97", accent: "#2a8aa8", onAccent: "#ffffff", gold: "#f0b77a", line: "#d9ebf0", card: "#ffffff" },
+  { id: "tap-chi", name: "Tạp Chí", cat: "cuoi", style: "Hiện đại", orn: "monogram", isNew: true, tone: "Trắng", layout: "editorial", texture: "none", effect: "none", opening: "envelope", album: "grid", scene: "plain",
+    disp: "'Playfair Display'", script: "'Playfair Display'", body: "'Be Vietnam Pro'",
+    cover: "#f6f3ee", coverInk: "#141414", paper: "#ffffff", ink: "#141414", muted: "#6e6e6e", accent: "#c8402f", onAccent: "#ffffff", gold: "#c8402f", line: "#e6e2dc", card: "#faf8f5" },
+  { id: "phao-giay", name: "Pháo Giấy", cat: "sinhnhat", style: "Vui nhộn", orn: "balloon", isNew: true, tone: "Tím", layout: "round", effect: "confetti", opening: "envelope", album: "polaroid", scene: "party",
+    disp: "'Baloo 2'", script: "'Baloo 2'", body: "'Be Vietnam Pro'",
+    cover: "linear-gradient(160deg,#7b5cff,#ff6fb5)", coverInk: "#ffffff", paper: "#fbf9ff", ink: "#2d2459", muted: "#7a72a3", accent: "#7b5cff", onAccent: "#ffffff", gold: "#ffd24d", line: "#e9e4fb", card: "#ffffff" },
+  { id: "gau-bong", name: "Gấu Bông", cat: "thoinoi", style: "Em bé", orn: "cloud", isNew: true, tone: "Hồng", layout: "arch", decor: "border", effect: "hearts", opening: "envelope", album: "polaroid", scene: "party",
+    disp: "'Baloo 2'", script: "'Dancing Script'", body: "'Be Vietnam Pro'",
+    cover: "linear-gradient(180deg,#fff1f3,#ffe3e8)", coverInk: "#7a4452", paper: "#fff9fa", ink: "#6d4350", muted: "#a5838d", accent: "#f08aa0", onAccent: "#ffffff", gold: "#f6c36b", line: "#f7e2e7", card: "#ffffff" },
+  { id: "dai-cat", name: "Đại Cát", cat: "khaitruong", style: "Đỏ vàng", orn: "ribbon", isNew: true, tone: "Đỏ", layout: "frame", decor: "gold", texture: "silk", effect: "confetti", opening: "curtain", album: "grid", scene: "party",
+    disp: "'Playfair Display'", script: "'Playfair Display'", body: "'Be Vietnam Pro'",
+    cover: "radial-gradient(120% 80% at 50% 0%,#d42a1f,#8f0d0d)", coverInk: "#ffe39a", paper: "#fff9ee", ink: "#6e1212", muted: "#946b5a", accent: "#c81e1e", onAccent: "#fff4d6", gold: "#f2c14e", line: "#f1dfbf", card: "#ffffff" },
+  { id: "la-xanh", name: "Lá Xanh", cat: "cuoi", style: "Sân vườn", orn: "leaf", isNew: true, tone: "Xanh lá", layout: "folded", decor: "leaves", texture: "linen", effect: "petals", opening: "envelope", album: "slider", scene: "garden",
+    disp: "'Cormorant Garamond'", script: "'Great Vibes'", body: "'Be Vietnam Pro'",
+    cover: "linear-gradient(160deg,#5d7d5a,#3e5a40)", coverInk: "#f4f1e6", paper: "#f7f8f2", ink: "#2f4430", muted: "#6f806c", accent: "#5b8456", onAccent: "#ffffff", gold: "#9bb37e", line: "#dfe6d6", card: "#fdfdf9" },
+  { id: "thu-tay", name: "Thư Tay", cat: "cuoi", style: "Vintage", orn: "ring", isNew: true, tone: "Hồng", layout: "envelope", decor: "none", texture: "kraft", effect: "hearts", opening: "none", album: "polaroid", scene: "bloom",
+    disp: "'Playfair Display'", script: "'Dancing Script'", body: "'Lora'",
+    cover: "linear-gradient(180deg,#f6e6e0,#ecd2c8)", coverInk: "#5e2f33", paper: "#fbf5f1", ink: "#57302f", muted: "#977670", accent: "#b85c66", onAccent: "#ffffff", gold: "#c98d6b", line: "#ecdcd4", card: "#fffaf7" },
+  { id: "xuan-an-khang", name: "Xuân An Khang", cat: "sukien", style: "Tết · mùa xuân", orn: "blossom", isNew: true, popular: true, tone: "Đỏ", layout: "envelope", decor: "gold", texture: "silk", effect: "blossom", opening: "curtain", album: "grid", scene: "spring",
+    disp: "'Playfair Display'", script: "'Dancing Script'", body: "'Be Vietnam Pro'",
+    cover: "radial-gradient(120% 80% at 50% 0%,#d3261e,#8e0f10)", coverInk: "#ffe3a0", paper: "#fff8ec", ink: "#6c1712", muted: "#946a56", accent: "#c8201c", onAccent: "#fff3d2", gold: "#f3bf3f", line: "#f1ddb9", card: "#ffffff" },
+  /* ===== Bộ mẫu cưới 12/2026: tranh minh họa cô dâu chú rể, cổng hoa, polaroid, con tem, phim ===== */
+  { id: "hy-su", name: "Hỷ Sự", cat: "cuoi", style: "Truyền thống", orn: "hy", isNew: true, tone: "Đỏ", layout: "round", decor: "gold", texture: "silk", effect: "petals", opening: "curtain", album: "grid", scene: "hy",
+    disp: "'Playfair Display'", script: "'Great Vibes'", body: "'Lora'",
+    cover: "radial-gradient(120% 80% at 50% 0%,#c41f2e,#7a0b16)", coverInk: "#fbe0a6", paper: "#fff8f0", ink: "#5f1218", muted: "#93685a", accent: "#b5162a", onAccent: "#fff1d6", gold: "#e8bf6a", line: "#f0d9c2", card: "#fffcf6" },
+  { id: "tem-thu", name: "Tem Thư", cat: "cuoi", style: "Vintage", orn: "ring", isNew: true, tone: "Be", layout: "stamp", texture: "kraft", effect: "none", opening: "envelope", album: "polaroid", scene: "couple",
+    disp: "'Playfair Display'", script: "'Great Vibes'", body: "'Lora'",
+    cover: "linear-gradient(180deg,#efe3cf,#e2d0b2)", coverInk: "#4a3526", paper: "#f6eee1", ink: "#4a3526", muted: "#8a735c", accent: "#9a4a3a", onAccent: "#fbf3e6", gold: "#b38a55", line: "#e4d5bd", card: "#fbf6ec" },
+  { id: "ky-niem", name: "Kỷ Niệm", cat: "cuoi", style: "Polaroid", orn: "blossom", isNew: true, tone: "Hồng", layout: "polaroid", texture: "linen", effect: "petals", opening: "envelope", album: "polaroid", scene: "couple",
+    disp: "'Cormorant Garamond'", script: "'Great Vibes'", body: "'Be Vietnam Pro'",
+    cover: "linear-gradient(180deg,#f7ece8,#efdcd6)", coverInk: "#5b3a3a", paper: "#fcf7f4", ink: "#553838", muted: "#9a7d78", accent: "#c07a80", onAccent: "#ffffff", gold: "#d7a98a", line: "#f0e2dd", card: "#ffffff" },
+  { id: "xo-thom", name: "Xô Thơm", cat: "cuoi", style: "Sân vườn", orn: "leaf", isNew: true, tone: "Xanh lá", layout: "arch", decor: "leaves", texture: "watercolor", effect: "petals", opening: "envelope", album: "slider", scene: "arch",
+    disp: "'Cormorant Garamond'", script: "'Great Vibes'", body: "'Be Vietnam Pro'",
+    cover: "linear-gradient(180deg,#eef1e8,#dfe6d6)", coverInk: "#38493a", paper: "#f7f8f3", ink: "#34463a", muted: "#75856f", accent: "#7d9a72", onAccent: "#ffffff", gold: "#a9b98f", line: "#e1e8da", card: "#fcfdf9" },
+  { id: "may-biec", name: "Mây Biếc", cat: "cuoi", style: "Thanh lịch", orn: "ring", isNew: true, tone: "Xanh dương", layout: "arch", decor: "floral", effect: "sparkle", opening: "envelope", album: "slider", scene: "doves",
+    disp: "'Cormorant Garamond'", script: "'Great Vibes'", body: "'Be Vietnam Pro'",
+    cover: "linear-gradient(180deg,#e9f0f6,#d3e0ec)", coverInk: "#2f4a63", paper: "#f6f9fc", ink: "#2d465d", muted: "#6f8397", accent: "#6f93b4", onAccent: "#ffffff", gold: "#b9cde0", line: "#dde7f0", card: "#ffffff" },
+  { id: "dat-nung", name: "Đất Nung", cat: "cuoi", style: "Boho giấy kraft", orn: "leaf", isNew: true, tone: "Vàng cam", layout: "split", texture: "kraft", effect: "petals", opening: "envelope", album: "grid", scene: "sunset",
+    disp: "'Playfair Display'", script: "'Dancing Script'", body: "'Be Vietnam Pro'",
+    cover: "linear-gradient(180deg,#f6e7d8,#ecd2bb)", coverInk: "#5a2f1d", paper: "#fbf3ea", ink: "#55301f", muted: "#97735f", accent: "#c0643c", onAccent: "#fff7ef", gold: "#e4a55c", line: "#efdcc9", card: "#fffaf4" },
+  { id: "thuoc-phim", name: "Thước Phim", cat: "cuoi", style: "Hiện đại", orn: "monogram", isNew: true, tone: "Đen trắng", layout: "editorial", effect: "none", opening: "envelope", album: "slider", scene: "film",
+    disp: "'Playfair Display'", script: "'Playfair Display'", body: "'Be Vietnam Pro'",
+    cover: "#f3f1ed", coverInk: "#111111", paper: "#ffffff", ink: "#151515", muted: "#6b6b6b", accent: "#111111", onAccent: "#ffffff", gold: "#f39a2e", line: "#e5e2dc", card: "#f8f7f4" },
+  { id: "sam-panh", name: "Sâm Panh", cat: "cuoi", style: "Sang trọng", orn: "deco", isNew: true, tone: "Be", layout: "frame", decor: "gold", texture: "foil", effect: "sparkle", opening: "curtain", album: "grid", scene: "rings",
+    disp: "'Cormorant Garamond'", script: "'Great Vibes'", body: "'Be Vietnam Pro'",
+    cover: "radial-gradient(120% 90% at 50% 0%,#fbf4e6,#efe0c4)", coverInk: "#5b4524", paper: "#fdf9f1", ink: "#4d3b22", muted: "#8e7b5e", accent: "#a88446", onAccent: "#ffffff", gold: "#c9a35c", line: "#eee2cb", card: "#fffdf8" },
+  { id: "vang-do", name: "Vang Đỏ", cat: "cuoi", style: "Mùa thu", orn: "blossom", isNew: true, tone: "Đỏ", layout: "round", decor: "floral", effect: "petals", opening: "envelope", album: "polaroid", scene: "couple",
+    disp: "'Playfair Display'", script: "'Great Vibes'", body: "'Lora'",
+    cover: "linear-gradient(180deg,#f8ece9,#efd6d2)", coverInk: "#5c1a26", paper: "#fdf6f4", ink: "#4f1a24", muted: "#93676c", accent: "#7d1f33", onAccent: "#fff3f0", gold: "#c98a6b", line: "#f0dcd8", card: "#ffffff" },
+  { id: "oai-huong", name: "Oải Hương", cat: "cuoi", style: "Hoa màu nước", orn: "blossom", isNew: true, tone: "Tím", layout: "folded", decor: "floral", texture: "watercolor", effect: "blossom", opening: "envelope", album: "slider", scene: "bloom",
+    disp: "'Cormorant Garamond'", script: "'Great Vibes'", body: "'Be Vietnam Pro'",
+    cover: "linear-gradient(160deg,#8e7cb8,#6c5a99)", coverInk: "#f6f1ff", paper: "#faf8fd", ink: "#3f3558", muted: "#857c9b", accent: "#8a74bf", onAccent: "#ffffff", gold: "#c6b6e6", line: "#e9e3f3", card: "#fdfcff" },
+  /* ===== Bộ mẫu 12/2026 cho sinh nhật, thôi nôi, khai trương, tân gia, sự kiện ===== */
+  { id: "banh-kem", name: "Bánh Kem", cat: "sinhnhat", style: "Vui nhộn", orn: "cake", isNew: true, tone: "Hồng", layout: "arch", effect: "confetti", opening: "envelope", album: "polaroid", scene: "cake",
+    disp: "'Baloo 2'", script: "'Baloo 2'", body: "'Be Vietnam Pro'",
+    cover: "linear-gradient(180deg,#fff0f4,#ffe0ea)", coverInk: "#6a2b45", paper: "#fff8fa", ink: "#5f2a42", muted: "#9b7186", accent: "#ef5d8c", onAccent: "#ffffff", gold: "#ffc95e", line: "#f8dfe8", card: "#ffffff" },
+  { id: "dem-neon", name: "Đêm Neon", cat: "sinhnhat", style: "Tiệc đêm", orn: "star", isNew: true, tone: "Tím", layout: "round", effect: "sparkle", opening: "curtain", album: "slider", scene: "gala",
+    disp: "'Baloo 2'", script: "'Dancing Script'", body: "'Be Vietnam Pro'",
+    cover: "radial-gradient(120% 80% at 50% 0%,#2b1748,#0e0a1a)", coverInk: "#f6e9ff", paper: "#120e1d", ink: "#f1e8ff", muted: "#a99cc0", accent: "#ff4fb3", onAccent: "#ffffff", gold: "#5ee7ff", line: "#2c2342", card: "#1a1528" },
+  { id: "tuoi-moi", name: "Tuổi Mới", cat: "sinhnhat", style: "Tối giản", orn: "monogram", isNew: true, tone: "Trắng", layout: "minimal", texture: "linen", effect: "confetti", opening: "envelope", album: "grid", scene: "plain",
+    disp: "'Playfair Display'", script: "'Playfair Display'", body: "'Be Vietnam Pro'",
+    cover: "#fbfaf7", coverInk: "#1f1d1a", paper: "#fbfaf7", ink: "#1f1d1a", muted: "#7f786f", accent: "#e0573b", onAccent: "#ffffff", gold: "#e0b04a", line: "#e9e4dc", card: "#ffffff" },
+  { id: "gau-nau", name: "Gấu Nâu", cat: "thoinoi", style: "Em bé", orn: "cloud", isNew: true, tone: "Be", layout: "round", decor: "border", effect: "hearts", opening: "envelope", album: "polaroid", scene: "baby",
+    disp: "'Baloo 2'", script: "'Dancing Script'", body: "'Be Vietnam Pro'",
+    cover: "linear-gradient(180deg,#fbf1e4,#f2e0c8)", coverInk: "#5a3d27", paper: "#fdf8f1", ink: "#56402c", muted: "#977c64", accent: "#d98c5f", onAccent: "#ffffff", gold: "#e8b86a", line: "#f0e2cf", card: "#ffffff" },
+  { id: "be-trai", name: "Bé Trai", cat: "thoinoi", style: "Em bé", orn: "star", isNew: true, tone: "Xanh dương", layout: "arch", effect: "snow", opening: "envelope", album: "slider", scene: "baby",
+    disp: "'Baloo 2'", script: "'Dancing Script'", body: "'Be Vietnam Pro'",
+    cover: "linear-gradient(180deg,#e8f3fd,#d2e6f8)", coverInk: "#24476b", paper: "#f6faff", ink: "#26476a", muted: "#6c88a6", accent: "#4e8ed1", onAccent: "#ffffff", gold: "#f5c451", line: "#dbe8f5", card: "#ffffff" },
+  { id: "be-gai", name: "Bé Gái", cat: "thoinoi", style: "Em bé", orn: "blossom", isNew: true, tone: "Hồng", layout: "polaroid", effect: "blossom", opening: "envelope", album: "polaroid", scene: "baby",
+    disp: "'Baloo 2'", script: "'Dancing Script'", body: "'Be Vietnam Pro'",
+    cover: "linear-gradient(180deg,#fff2f5,#fde0e8)", coverInk: "#7a3b52", paper: "#fff9fb", ink: "#6c3a4f", muted: "#a5808e", accent: "#ec7f9f", onAccent: "#ffffff", gold: "#f7c26b", line: "#f8e1e8", card: "#ffffff" },
+  { id: "khai-ma", name: "Khai Mã", cat: "khaitruong", style: "Hiện đại", orn: "ribbon", isNew: true, tone: "Xanh lá", layout: "split", effect: "confetti", opening: "curtain", album: "grid", scene: "shop",
+    disp: "'Playfair Display'", script: "'Playfair Display'", body: "'Be Vietnam Pro'",
+    cover: "linear-gradient(180deg,#f2f7f1,#e1ede0)", coverInk: "#1f3b2b", paper: "#f7faf6", ink: "#1f3b2b", muted: "#6a7f70", accent: "#2f7d55", onAccent: "#ffffff", gold: "#e3b23c", line: "#dfe9e0", card: "#ffffff" },
+  { id: "tan-thinh", name: "Tấn Thịnh", cat: "khaitruong", style: "Đỏ vàng", orn: "ribbon", isNew: true, tone: "Đỏ", layout: "arch", decor: "gold", effect: "confetti", opening: "curtain", album: "grid", scene: "shop",
+    disp: "'Playfair Display'", script: "'Playfair Display'", body: "'Be Vietnam Pro'",
+    cover: "radial-gradient(120% 80% at 50% 0%,#cf2a22,#8a0f0f)", coverInk: "#ffe3a0", paper: "#fff9ef", ink: "#6c1414", muted: "#946b5b", accent: "#c41e1e", onAccent: "#fff5da", gold: "#f3c04f", line: "#f1dfc0", card: "#ffffff" },
+  { id: "khai-hoan", name: "Khai Hoàn", cat: "khaitruong", style: "Sang trọng", orn: "deco", isNew: true, tone: "Đen vàng", layout: "frame", decor: "gold", texture: "foil", effect: "sparkle", opening: "curtain", album: "grid", scene: "gala",
+    disp: "'Cormorant Garamond'", script: "'Cormorant Garamond'", body: "'Be Vietnam Pro'",
+    cover: "radial-gradient(120% 80% at 50% 0%,#23201b,#0b0a08)", coverInk: "#ecd39c", paper: "#11100e", ink: "#efe4cc", muted: "#a39780", accent: "#d9b56b", onAccent: "#11100e", gold: "#d9b56b", line: "#2e2a23", card: "#181614" },
+  { id: "to-am", name: "Tổ Ấm", cat: "tangia", style: "Ấm cúng", orn: "house", isNew: true, tone: "Vàng cam", layout: "arch", texture: "kraft", effect: "petals", opening: "envelope", album: "polaroid", scene: "home",
+    disp: "'Lora'", script: "'Dancing Script'", body: "'Be Vietnam Pro'",
+    cover: "linear-gradient(180deg,#fdf1e2,#f5dcc0)", coverInk: "#5b3520", paper: "#fdf8f1", ink: "#56351f", muted: "#977661", accent: "#cf6b3a", onAccent: "#ffffff", gold: "#e8a948", line: "#f0e0cd", card: "#fffbf6" },
+  { id: "can-ho", name: "Căn Hộ", cat: "tangia", style: "Tối giản", orn: "house", isNew: true, tone: "Xanh dương", layout: "split", effect: "none", opening: "envelope", album: "slider", scene: "home",
+    disp: "'Playfair Display'", script: "'Playfair Display'", body: "'Be Vietnam Pro'",
+    cover: "linear-gradient(180deg,#f2f6fa,#e2ebf3)", coverInk: "#22344a", paper: "#f8fafc", ink: "#22344a", muted: "#6b7d90", accent: "#3f6c99", onAccent: "#ffffff", gold: "#e0a64f", line: "#e1e8ef", card: "#ffffff" },
+  { id: "vuon-nha", name: "Vườn Nhà", cat: "tangia", style: "Sân vườn", orn: "leaf", isNew: true, tone: "Xanh lá", layout: "round", decor: "leaves", effect: "petals", opening: "envelope", album: "grid", scene: "home",
+    disp: "'Lora'", script: "'Dancing Script'", body: "'Be Vietnam Pro'",
+    cover: "linear-gradient(180deg,#eef3e8,#dde8d4)", coverInk: "#2f4a34", paper: "#f6f8f2", ink: "#2f4a34", muted: "#6c7d6c", accent: "#5f8a5c", onAccent: "#ffffff", gold: "#d9a74a", line: "#dbe3d2", card: "#fbfcf8" },
+  { id: "da-tiec", name: "Dạ Tiệc", cat: "sukien", style: "Sang trọng", orn: "star", isNew: true, tone: "Đen vàng", layout: "round", decor: "gold", effect: "sparkle", opening: "curtain", album: "slider", scene: "gala",
+    disp: "'Cormorant Garamond'", script: "'Great Vibes'", body: "'Be Vietnam Pro'",
+    cover: "radial-gradient(120% 80% at 50% 0%,#1b1626,#09070d)", coverInk: "#ecd39c", paper: "#110e16", ink: "#efe6d6", muted: "#a49b8b", accent: "#d6b06a", onAccent: "#110e16", gold: "#d6b06a", line: "#2b2533", card: "#18141f" },
+  { id: "hoi-nghi", name: "Hội Nghị", cat: "sukien", style: "Doanh nghiệp", orn: "monogram", isNew: true, tone: "Xanh dương", layout: "editorial", effect: "none", opening: "none", album: "grid", scene: "plain",
+    disp: "'Playfair Display'", script: "'Playfair Display'", body: "'Be Vietnam Pro'",
+    cover: "#f4f7fb", coverInk: "#10233d", paper: "#ffffff", ink: "#10233d", muted: "#64748b", accent: "#1d5fbf", onAccent: "#ffffff", gold: "#1d5fbf", line: "#e2e8f0", card: "#f8fafc" },
+  { id: "tat-nien", name: "Tất Niên", cat: "sukien", style: "Tiệc đêm", orn: "star", isNew: true, tone: "Tím", layout: "stamp", effect: "confetti", opening: "envelope", album: "polaroid", scene: "gala",
+    disp: "'Baloo 2'", script: "'Dancing Script'", body: "'Be Vietnam Pro'",
+    cover: "linear-gradient(160deg,#3a2a6e,#1c1440)", coverInk: "#fff3d6", paper: "#faf8ff", ink: "#2d2459", muted: "#7a72a3", accent: "#7b5cff", onAccent: "#ffffff", gold: "#ffd24d", line: "#e9e4fb", card: "#ffffff" },
+];
+export const TPLMAP = Object.fromEntries(TEMPLATES.map((t) => [t.id, t])) as Record<string, Template>;
+export const getTemplate = (id: string) => TPLMAP[id] || TEMPLATES[0];
+
+export const BANKS: [string, string][] = [
+  ["970436", "Vietcombank"], ["970407", "Techcombank"], ["970422", "MB Bank"], ["970418", "BIDV"], ["970415", "VietinBank"],
+  ["970405", "Agribank"], ["970416", "ACB"], ["970432", "VPBank"], ["970423", "TPBank"], ["970403", "Sacombank"],
+  ["970437", "HDBank"], ["970441", "VIB"], ["970443", "SHB"], ["970448", "OCB"], ["970454", "Viet Capital Bank"],
+  ["970426", "MSB"], ["970431", "Eximbank"], ["970440", "SeABank"], ["970449", "LPBank"], ["970409", "Bac A Bank"],
+];
+export const BANKMAP = Object.fromEntries(BANKS) as Record<string, string>;
+
+export const MUSIC_LIST: [string, string][] = [
+  ["nhe-nhang", "Hộp nhạc nhẹ nhàng"],
+  ["vui-tuoi", "Vui tươi"],
+  ["trang-trong", "Trang trọng"],
+];
+
+const ev = (title: string, date: string, time: string, venue: string, address: string): EventItem => ({ title, date, time, venue, address, mapUrl: "" });
+const emptyFam = (label: string) => ({ label, father: "", mother: "", address: "" });
+
+type Sample = Partial<InvitationContent>;
+const SAMPLES: Record<CategoryId, Sample> = {
+  cuoi: {
+    name1: "Minh Khôi", name2: "Thu An",
+    families: {
+      a: { label: "Nhà trai", father: "Ông Trần Văn Hải", mother: "Bà Lê Thị Hoa", address: "Q. Bình Thạnh, TP. Hồ Chí Minh" },
+      b: { label: "Nhà gái", father: "Ông Nguyễn Quốc Bảo", mother: "Bà Phạm Thị Lan", address: "TP. Biên Hòa, Đồng Nai" },
+    },
+    events: [
+      ev("Lễ Thành Hôn", "2027-01-10", "09:00", "Tư gia nhà trai", "Q. Bình Thạnh, TP. Hồ Chí Minh"),
+      ev("Tiệc Cưới", "2027-01-10", "18:00", "Nhà hàng tiệc cưới (ví dụ) · Sảnh Ngọc Lan", "Quận 3, TP. Hồ Chí Minh"),
+    ],
+    story: [
+      { date: "2021", title: "Lần đầu gặp nhau", text: "Một buổi chiều mưa ở thư viện trường, hai người cùng chọn một cuốn sách." },
+      { date: "2023", title: "Chuyến đi Đà Lạt", text: "Lần đầu đi xa cùng nhau, và lời hứa sẽ còn nhiều chuyến đi nữa." },
+      { date: "2026", title: "Lời cầu hôn", text: "Bên bờ biển Phú Quốc, cô ấy đã gật đầu." },
+    ],
+    banks: [
+      { label: "Mừng cưới chú rể", bin: "970436", account: "0123456789", holder: "TRAN MINH KHOI" },
+      { label: "Mừng cưới cô dâu", bin: "970407", account: "1903123456789", holder: "NGUYEN THU AN" },
+    ],
+    dressCode: "Tông màu pastel hoặc trắng kem",
+  },
+  sinhnhat: { name1: "Bảo Ngọc", subtitle: "tròn 25 tuổi", events: [ev("Tiệc sinh nhật", "2026-12-19", "19:00", "Quán nướng sân thượng (ví dụ)", "Quận 1, TP. Hồ Chí Minh")], banks: [{ label: "Gửi quà", bin: "970422", account: "0987654321", holder: "LE BAO NGOC" }], dressCode: "Mặc gì cũng được, miễn là vui!" },
+  thoinoi: { name1: "Bé Su Su", subtitle: "Nguyễn Gia Hân · tròn 1 tuổi", events: [ev("Tiệc thôi nôi", "2027-01-16", "10:30", "Nhà hàng gia đình (ví dụ)", "TP. Thủ Đức, TP. Hồ Chí Minh")], banks: [{ label: "Mừng bé", bin: "970418", account: "3141592653", holder: "NGUYEN VAN NAM" }] },
+  khaitruong: { name1: "Tiệm Bánh Mộc Lan", subtitle: "Bánh mì & cà phê buổi sáng", events: [ev("Lễ khai trương", "2026-12-28", "08:00", "Tiệm Bánh Mộc Lan (ví dụ)", "Quận 10, TP. Hồ Chí Minh")] },
+  tangia: { name1: "Gia đình anh Phúc & chị Vy", events: [ev("Tiệc tân gia", "2026-12-27", "17:30", "Nhà mới", "Căn hộ ví dụ, TP. Thủ Đức")] },
+  sukien: { name1: "Year End Party 2026", subtitle: "Đêm tri ân đội ngũ", events: [ev("Gala tất niên", "2027-01-22", "18:30", "Khách sạn (ví dụ) · Sảnh lớn", "Quận 1, TP. Hồ Chí Minh")], dressCode: "Dạ hội · Đen & vàng" },
+};
+
+/** Nội dung mẫu riêng cho một số mẫu (ghi đè nội dung mẫu theo loại thiệp). */
+const TEMPLATE_SAMPLES: Record<string, Sample> = {
+  "hoi-nghi": {
+    name1: "Hội nghị Khách hàng 2027", subtitle: "Đồng hành · Bứt phá · Phát triển",
+    events: [ev("Hội nghị & tiệc tri ân", "2027-03-12", "08:30", "Trung tâm hội nghị (ví dụ) · Hội trường A", "Quận 7, TP. Hồ Chí Minh")],
+    dressCode: "Trang phục công sở",
+  },
+  "xuan-an-khang": {
+    name1: "Tất Niên & Mừng Xuân 2027", subtitle: "Gia đình họ Nguyễn sum vầy đón Tết",
+    events: [ev("Tiệc tất niên", "2027-02-04", "17:30", "Nhà thờ họ (ví dụ)", "Huyện Củ Chi, TP. Hồ Chí Minh")],
+    dressCode: "Áo dài hoặc trang phục tông đỏ, vàng",
+  },
+};
+
+export function defaultContent(templateId: string, sample = true): InvitationContent {
+  const t = getTemplate(templateId);
+  const c = CATMAP[t.cat];
+  const s: Sample = sample ? JSON.parse(JSON.stringify({ ...SAMPLES[t.cat], ...(TEMPLATE_SAMPLES[t.id] || {}) })) : {};
+  return {
+    name1: s.name1 || "",
+    name2: s.name2 || "",
+    subtitle: s.subtitle || "",
+    message: c.msg,
+    closing: c.close,
+    dressCode: s.dressCode || "",
+    families: s.families || { a: emptyFam("Nhà trai"), b: emptyFam("Nhà gái") },
+    events: s.events || [ev("", "", "", "", "")],
+    story: s.story || [],
+    banks: s.banks || [],
+    photos: [],
+    music: { kind: "builtin", builtin: c.music, url: "" },
+    show: { envelope: true, calendar: true, countdown: true, story: true, album: true, rsvp: true, wishes: true, gift: (s.banks || []).length > 0 },
+  };
+}
+
+/** Fill in fields missing from content saved by an older version. */
+export function normalizeContent(c: Partial<InvitationContent>, templateId: string): InvitationContent {
+  const d = defaultContent(templateId, false);
+  return {
+    ...d,
+    ...c,
+    families: { a: { ...d.families.a, ...(c.families?.a || {}) }, b: { ...d.families.b, ...(c.families?.b || {}) } },
+    music: { ...d.music, ...(c.music || {}) },
+    show: { ...d.show, ...(c.show || {}) },
+    events: c.events?.length ? c.events : d.events,
+    story: c.story || [],
+    banks: c.banks || [],
+    photos: c.photos || [],
+  };
+}

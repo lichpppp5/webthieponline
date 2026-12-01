@@ -1,0 +1,94 @@
+// Nhạc nền tạo bằng Web Audio (giai điệu hộp nhạc tự soạn, không cần file nhạc).
+type Seq = { bpm: number; base: number; notes: number[] };
+const SEQ: Record<string, Seq> = {
+  "nhe-nhang": { bpm: 84, base: 523.25, notes: [0, 4, 7, 12, 7, 4, -3, 0, 4, 9, 4, 0, -7, -3, 0, 5, 0, -3, -5, -1, 2, 7, 11, 7] },
+  "vui-tuoi": { bpm: 132, base: 587.33, notes: [0, 4, 7, 4, 9, 7, 4, 2, 0, 2, 4, 7, 9, 12, 9, 7, 5, 9, 12, 9, 7, 4, 2, 4, 0, 4, 7, 12, 7, 4, 0, -1] },
+  "trang-trong": { bpm: 66, base: 392, notes: [0, 7, 12, 16, 12, 7, 5, 9, 12, 17, 12, 9, 7, 11, 14, 19, 14, 11, 0, 7, 12, 16, 19, 24] },
+};
+
+class MusicBox {
+  private ctx: AudioContext | null = null;
+  private timer: ReturnType<typeof setInterval> | null = null;
+  private step = 0;
+  private next = 0;
+  private seq: Seq | null = null;
+  private audio: HTMLAudioElement | null = null;
+  private out: GainNode | null = null;
+  private rec: MediaStreamAudioDestinationNode | null = null;
+  playing = false;
+
+  private ensure() {
+    if (!this.ctx) {
+      const AC = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+      this.ctx = new AC();
+    }
+    if (!this.out) { this.out = this.ctx.createGain(); this.out.connect(this.ctx.destination); }
+    this.ctx.resume();
+    return this.ctx;
+  }
+  /** Luồng âm thanh của mọi thứ đang phát qua hộp nhạc, để ghi cùng video. */
+  recordStream(): MediaStream | null {
+    try {
+      const ctx = this.ensure();
+      if (!this.rec) { this.rec = ctx.createMediaStreamDestination(); this.out!.connect(this.rec); }
+      return this.rec.stream;
+    } catch { return null; }
+  }
+  setVolume(v: number) { try { this.ensure(); this.out!.gain.value = v; } catch {} }
+
+  private tone(t: number, f: number, dur: number) {
+    const ctx = this.ctx!;
+    const o = ctx.createOscillator(), o2 = ctx.createOscillator(), g = ctx.createGain(), g2 = ctx.createGain();
+    o.type = "sine"; o2.type = "triangle";
+    o.frequency.value = f; o2.frequency.value = f * 2; g2.gain.value = 0.15;
+    o2.connect(g2).connect(g); o.connect(g); g.connect(this.out || ctx.destination);
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(0.12, t + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0008, t + dur * 2.4);
+    o.start(t); o2.start(t); o.stop(t + dur * 2.6); o2.stop(t + dur * 2.6);
+  }
+  private tick = () => {
+    if (!this.ctx || !this.seq) return;
+    const len = 60 / this.seq.bpm / 2;
+    while (this.next < this.ctx.currentTime + 0.25) {
+      const n = this.seq.notes[this.step % this.seq.notes.length];
+      this.tone(this.next, this.seq.base * Math.pow(2, n / 12), len);
+      this.next += len;
+      this.step++;
+    }
+  };
+  playBuiltin(id: string) {
+    this.stop();
+    const s = SEQ[id];
+    if (!s) return false;
+    try { this.ensure(); } catch { return false; }
+    this.seq = s; this.step = 0; this.next = this.ctx!.currentTime + 0.05;
+    this.timer = setInterval(this.tick, 80);
+    this.playing = true;
+    return true;
+  }
+  /** routed = đi qua Web Audio (để ghi vào video). File phải cùng nguồn hoặc cho phép CORS. */
+  playUrl(url: string, routed = false) {
+    this.stop();
+    if (!url) return false;
+    this.audio = new Audio();
+    if (routed) this.audio.crossOrigin = "anonymous";
+    this.audio.src = url;
+    this.audio.loop = true;
+    if (routed) {
+      try { const ctx = this.ensure(); ctx.createMediaElementSource(this.audio).connect(this.out!); } catch {}
+    }
+    this.audio.play().catch(() => (this.playing = false));
+    this.playing = true;
+    return true;
+  }
+  stop() {
+    if (this.timer) clearInterval(this.timer);
+    this.timer = null;
+    if (this.audio) { this.audio.pause(); this.audio = null; }
+    this.playing = false;
+  }
+}
+
+let box: MusicBox | null = null;
+export const musicBox = () => (box ||= new MusicBox());
