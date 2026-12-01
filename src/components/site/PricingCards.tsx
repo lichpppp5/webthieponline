@@ -13,7 +13,7 @@ export function PricingCards({ teaser = false }: { teaser?: boolean }) {
   const { plans } = useSettings();
   if (teaser)
     return (
-      <div className="grid gap-4 md:grid-cols-3">
+      <div className="price-teaser">
         {plans.map((p, i) => (
           <Reveal key={p.id} delay={i * 110} variant="zoom" className={`card card-hover flex flex-col gap-3 p-6 ${p.highlight ? "ring-2" : ""}`} style={p.highlight ? { ["--tw-ring-color" as string]: "var(--accent)" } : undefined}>
             <div className="flex items-center justify-between">

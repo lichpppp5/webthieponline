@@ -3,10 +3,11 @@ import { ArrowRight, Check, Sparkles } from "lucide-react";
 import { Reveal } from "@/components/site/Reveal";
 import { Petals } from "@/components/home/Petals";
 import { HeroPhone } from "@/components/home/HeroPhone";
-import { FeatureGrid } from "@/components/home/Features";
 import { PricingCards } from "@/components/site/PricingCards";
 import { CategoryShowcase } from "@/components/home/CategoryShowcase";
 import { TemplateTabs } from "@/components/home/TemplateTabs";
+import { SkinShowcase } from "@/components/home/SkinShowcase";
+import { GuestShowcase } from "@/components/home/GuestShowcase";
 import { Faq } from "@/components/home/Faq";
 
 export default function Home() {
@@ -21,7 +22,7 @@ export default function Home() {
         <div className="container-x relative grid items-center gap-12 py-14 md:grid-cols-[1.1fr_1fr] md:py-20">
           <div className="flex flex-col gap-6">
             <span className="fu eyebrow inline-flex w-fit items-center gap-2 rounded-full px-3 py-1.5 shadow-soft" style={{ background: "color-mix(in srgb, var(--card) 85%, transparent)", ["--d" as string]: "0ms" }}>
-              <Sparkles size={14} /> Thiệp cưới · sinh nhật · thôi nôi · khai trương
+              <Sparkles size={14} /> 66 mẫu thiệp cho mọi dịp vui
             </span>
             <h1 className="fu font-display text-[40px] font-bold leading-[1.08] tracking-tight sm:text-[56px]" style={{ ["--d" as string]: "120ms" }}>
               Một tấm thiệp, <span className="text-shine font-script text-[1.15em] font-normal">trăm lời mời</span> riêng.
@@ -49,41 +50,44 @@ export default function Home() {
       {/* MẪU NỔI BẬT THEO DỊP */}
       <TemplateTabs />
 
-      {/* STEPS */}
-      <section className="container-x mt-24">
-        <Reveal>
+      {/* 8 KIỂU TRANG */}
+      <SkinShowcase />
+
+      {/* KHÁCH MỜI NHẬN ĐƯỢC GÌ */}
+      <GuestShowcase />
+
+      {/* BA BƯỚC */}
+      <section className="container-x mt-24" aria-labelledby="steps-title">
+        <Reveal className="text-center">
           <p className="eyebrow">Cách làm</p>
-          <h2 className="font-display mt-2 text-3xl font-bold sm:text-4xl">Ba bước là xong</h2>
+          <h2 id="steps-title" className="font-display mt-2 text-3xl font-bold sm:text-4xl">Ba bước, mười phút là xong</h2>
         </Reveal>
-        <ol className="mt-8 grid gap-4 md:grid-cols-3">
+        <ol className="steps mt-10">
           {[
-            ["Chọn mẫu", "Mẫu cho cưới, sinh nhật, thôi nôi, khai trương, tân gia và sự kiện. Đổi mẫu lúc nào cũng được, nội dung giữ nguyên."],
-            ["Điền thông tin", "Tên, gia đình, giờ, địa điểm, ảnh, nhạc, tài khoản mừng. Xem trước ngay trên khung điện thoại."],
+            ["Chọn mẫu", "66 mẫu cho cưới, sinh nhật, thôi nôi, khai trương, tân gia, sự kiện. Đổi mẫu lúc nào cũng được."],
+            ["Điền thông tin", "Tên, giờ, địa điểm, ảnh, nhạc, tài khoản mừng. Xem trước ngay trên khung điện thoại."],
             ["Gửi & theo dõi", "Tạo link riêng cho từng khách, gửi qua Zalo. Xem ai sẽ đến và đọc lời chúc."],
           ].map(([h, p], i) => (
-            <Reveal as="li" key={h} delay={i * 120} className="card card-hover relative p-6">
-              <span className="step-num font-display text-5xl font-bold">{i + 1}</span>
-              <h3 className="mt-2 text-lg font-semibold">{h}</h3>
+            <Reveal as="li" key={h} delay={i * 120} className="step">
+              <span className="step-dot font-display">{i + 1}</span>
+              <h3 className="mt-3 text-lg font-semibold">{h}</h3>
               <p className="muted mt-1 text-sm leading-relaxed">{p}</p>
             </Reveal>
           ))}
         </ol>
-      </section>
-
-      {/* FEATURES */}
-      <section className="container-x mt-24">
-        <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
-          <Reveal>
-            <p className="eyebrow">Tính năng</p>
-            <h2 className="font-display mt-2 text-3xl font-bold sm:text-4xl">Mọi thứ một tấm thiệp cần</h2>
-          </Reveal>
-          <Link href="/tinh-nang" className="btn">Tất cả tính năng <ArrowRight size={16} /></Link>
-        </div>
-        <FeatureGrid limit={6} />
+        <div className="mt-10 text-center"><Link href="/mau-thiep" className="btn btn-primary btn-lg">Bắt đầu với mẫu đầu tiên <ArrowRight size={18} /></Link></div>
       </section>
 
       {/* PRICING TEASER */}
-      <section className="container-x mt-24">
+      <section className="container-x mt-24" aria-labelledby="price-title">
+        <Reveal className="mb-8 flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <p className="eyebrow">Bảng giá</p>
+            <h2 id="price-title" className="font-display mt-2 text-3xl font-bold sm:text-4xl">Miễn phí để bắt đầu</h2>
+            <p className="muted mt-2">Nâng cấp một lần cho cả tài khoản khi cần thêm ảnh, nhạc riêng và ẩn thương hiệu.</p>
+          </div>
+          <Link href="/bang-gia" className="btn">So sánh các gói <ArrowRight size={16} /></Link>
+        </Reveal>
         <PricingCards teaser />
       </section>
 

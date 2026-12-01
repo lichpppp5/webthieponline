@@ -8,15 +8,14 @@ import { useSettings } from "@/lib/useSettings";
 export function FooterContact() {
   const { site } = useSettings();
   const social: [string, string][] = ([["Facebook", site.facebook], ["Zalo", site.zalo], ["TikTok", site.tiktok]] as [string, string][]).filter(([, u]) => u);
-  if (!site.email && !site.phone && !site.hours && social.length === 0)
-    return <p className="muted text-sm"><Link href="/lien-he" className="hover:underline">Gửi tin nhắn cho chúng tôi</Link></p>;
+  if (!site.email && !site.phone && !site.hours && social.length === 0) return null;
   return (
     <ul className="muted flex flex-col gap-2 text-sm">
-      {site.email && <li>{site.email}</li>}
-      {site.phone && <li>{site.phone}</li>}
-      {site.hours && <li>{site.hours}</li>}
+      {site.phone && <li className="flex items-center gap-2"><Phone size={14} /> <a href={`tel:${site.phone.replace(/\s/g, "")}`} className="hover:underline">{site.phone}</a></li>}
+      {site.email && <li className="flex items-center gap-2"><Mail size={14} /> <a href={`mailto:${site.email}`} className="hover:underline">{site.email}</a></li>}
+      {site.hours && <li className="flex items-center gap-2"><Clock size={14} /> {site.hours}</li>}
       {social.length > 0 && (
-        <li className="flex gap-3">{social.map(([n, u]) => <a key={n} href={u} target="_blank" rel="noopener noreferrer" className="hover:underline">{n}</a>)}</li>
+        <li className="mt-1 flex gap-2">{social.map(([n, u]) => <a key={n} href={u} target="_blank" rel="noopener noreferrer" className="pill" style={{ background: "var(--soft)", color: "var(--fg)" }}>{n}</a>)}</li>
       )}
     </ul>
   );

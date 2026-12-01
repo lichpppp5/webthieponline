@@ -1,6 +1,6 @@
 "use client";
 import { useMemo, useRef, useState, type ReactNode } from "react";
-import { ChevronDown, Search, X } from "lucide-react";
+import { ChevronDown, Search, SlidersHorizontal, X } from "lucide-react";
 import { CATEGORIES, SKINS, TEMPLATES, TONES, isTemplateHidden, type Effect, type Template } from "@/lib/catalog";
 import { TemplateCard } from "./TemplateCard";
 import { stripVN } from "@/lib/format";
@@ -24,10 +24,17 @@ function FilterPill({ label, value, onChange, children, active }: { label: strin
   );
 }
 
-export function TemplateGallery({ initialCat }: { initialCat: string }) {
+export function TemplateGallery({ initialCat, initialSkin = "all" }: { initialCat: string; initialSkin?: string }) {
   const [cat, setCat] = useState(CATEGORIES.some((c) => c.id === initialCat) ? initialCat : "all");
   const [style, setStyle] = useState("all");
-  const [skin, setSkin] = useState("all");
+  const [skin, setSkinState] = useState(SKINS.some(([k]) => k === initialSkin) ? initialSkin : "all");
+  const [more, setMore] = useState(false);
+  const setSkin = (k: string) => {
+    setSkinState(k);
+    const u = new URL(window.location.href);
+    k === "all" ? u.searchParams.delete("kieu") : u.searchParams.set("kieu", k);
+    window.history.replaceState(null, "", u);
+  };
   const [tone, setTone] = useState("all");
   const [mark, setMark] = useState("all");
   const [effect, setEffect] = useState("all");
@@ -78,7 +85,15 @@ export function TemplateGallery({ initialCat }: { initialCat: string }) {
   return (
     <>
       <div className="gallery-bar z-20 -mx-4 py-3 sm:-mx-6 md:sticky md:top-16 md:px-6">
-        <div className="gallery-row flex items-center gap-2 overflow-x-auto px-4 md:flex-wrap md:justify-center md:overflow-visible md:px-0">
+        {/* Hàng 1: chọn dịp */}
+        <div className="cat-tabs justify-start px-4 md:justify-center md:px-0" role="tablist" aria-label="Loại thiệp">
+          <button role="tab" aria-selected={cat === "all"} className={cat === "all" ? "on" : ""} onClick={() => setCatUrl("all")}>Tất cả <span className="cnt">{ALL.length}</span></button>
+          {CATEGORIES.map((c) => (
+            <button key={c.id} role="tab" aria-selected={cat === c.id} className={cat === c.id ? "on" : ""} onClick={() => setCatUrl(c.id)}>{c.short} <span className="cnt">{ALL.filter((t) => t.cat === c.id).length}</span></button>
+          ))}
+        </div>
+        {/* Hàng 2: tìm, sắp xếp, kiểu trang, bộ lọc khác */}
+        <div className="gallery-row mt-3 flex items-center gap-2 overflow-x-auto px-4 md:flex-wrap md:justify-center md:overflow-visible md:px-0">
           <div className={`fsearch${searchOpen || q ? " open" : ""}`}>
             <button className="fsearch-btn" onClick={() => { setSearchOpen(true); setTimeout(() => searchRef.current?.focus(), 0); }} aria-label="Tìm mẫu">
               <Search size={15} />
@@ -91,37 +106,40 @@ export function TemplateGallery({ initialCat }: { initialCat: string }) {
             <option value="new">Mới nhất</option>
             <option value="name">Tên A–Z</option>
           </FilterPill>
-          <FilterPill label="Loại thiệp" value={cat} onChange={setCatUrl} active={cat !== "all"}>
-            <option value="all">Tất cả</option>
-            {CATEGORIES.map((c) => <option key={c.id} value={c.id}>{c.short} ({ALL.filter((t) => t.cat === c.id).length})</option>)}
-          </FilterPill>
           <FilterPill label="Kiểu trang" value={skin} onChange={setSkin} active={skin !== "all"}>
             <option value="all">Tất cả</option>
             {SKINS.filter(([k]) => inCat.some((t) => (t.skin || "soft") === k)).map(([k, v]) => <option key={k} value={k}>{v} ({inCat.filter((t) => (t.skin || "soft") === k).length})</option>)}
           </FilterPill>
-          <FilterPill label="Phong cách" value={style} onChange={setStyle} active={style !== "all"}>
-            <option value="all">Tất cả</option>
-            {styles.map((s) => <option key={s} value={s}>{s}</option>)}
-          </FilterPill>
-          <FilterPill label="Tông nền" value={tone} onChange={setTone} active={tone !== "all"}>
-            <option value="all">Tất cả</option>
-            {tones.map((s) => <option key={s} value={s}>{s}</option>)}
-          </FilterPill>
-          <FilterPill label="Nổi bật" value={mark} onChange={setMark} active={mark !== "all"}>
-            <option value="all">Tất cả</option>
-            <option value="new">Mẫu mới</option>
-            <option value="popular">Phổ biến</option>
-          </FilterPill>
-          <FilterPill label="Hiệu ứng" value={effect} onChange={setEffect} active={effect !== "all"}>
-            <option value="all">Tất cả</option>
-            {EFFECTS.map(([k, v]) => <option key={k} value={k}>{v}</option>)}
-          </FilterPill>
-          <FilterPill label="Kiểu mở" value={opening} onChange={setOpening} active={opening !== "all"}>
-            <option value="all">Tất cả</option>
-            {OPENINGS.map(([k, v]) => <option key={k} value={k}>{v}</option>)}
-          </FilterPill>
+          <button className={`fpill${more || (style !== "all" || tone !== "all" || mark !== "all" || effect !== "all" || opening !== "all") ? " on" : ""}`} onClick={() => setMore((v) => !v)} aria-expanded={more}>
+            <SlidersHorizontal size={14} /> Bộ lọc khác{(style !== "all" || tone !== "all" || mark !== "all" || effect !== "all" || opening !== "all") ? " •" : ""}
+          </button>
           {filtered && <button className="fpill fpill-reset" onClick={reset}><X size={13} /> Xóa lọc</button>}
         </div>
+        {more && (
+          <div className="gallery-row mt-2 flex items-center gap-2 overflow-x-auto px-4 md:flex-wrap md:justify-center md:overflow-visible md:px-0">
+            <FilterPill label="Phong cách" value={style} onChange={setStyle} active={style !== "all"}>
+              <option value="all">Tất cả</option>
+              {styles.map((s) => <option key={s} value={s}>{s}</option>)}
+            </FilterPill>
+            <FilterPill label="Tông màu" value={tone} onChange={setTone} active={tone !== "all"}>
+              <option value="all">Tất cả</option>
+              {tones.map((s) => <option key={s} value={s}>{s}</option>)}
+            </FilterPill>
+            <FilterPill label="Nổi bật" value={mark} onChange={setMark} active={mark !== "all"}>
+              <option value="all">Tất cả</option>
+              <option value="new">Mẫu mới</option>
+              <option value="popular">Phổ biến</option>
+            </FilterPill>
+            <FilterPill label="Hiệu ứng" value={effect} onChange={setEffect} active={effect !== "all"}>
+              <option value="all">Tất cả</option>
+              {EFFECTS.map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+            </FilterPill>
+            <FilterPill label="Kiểu mở" value={opening} onChange={setOpening} active={opening !== "all"}>
+              <option value="all">Tất cả</option>
+              {OPENINGS.map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+            </FilterPill>
+          </div>
+        )}
         <p className="muted mt-2 text-center text-xs" aria-live="polite">{list.length} mẫu</p>
       </div>
       {list.length ? (
