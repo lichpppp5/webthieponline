@@ -13,7 +13,7 @@ import { Ornament } from "./Ornament";
 import { Decor, Particles } from "./Decor";
 import { themeStyle } from "./theme";
 import { photoBg, photoSrc } from "@/lib/photo";
-import { BtnIcon, INVITE_ICON, SecHead } from "./SecIcon";
+import { BtnIcon, INVITE_ICON, SecHead, SecIcon } from "./SecIcon";
 import { Glow } from "./Glow";
 
 export type ViewMode = "preview" | "sample" | "live";
@@ -231,7 +231,7 @@ export function InvitationView({ content: c, templateId, mode, invitationId, gue
       {S.gift && c.banks.some((b) => b.bin && b.account) && (
         <section className="inv-sec">
           <SecHead icon="gift" n={no("gift")} en={cat.two ? "Wedding Gift" : "Gift"}>{cat.gift}</SecHead>
-          <p>Quét mã bằng ứng dụng ngân hàng bất kỳ.</p>
+          <p>Bấm để xem mã QR, quét bằng ứng dụng ngân hàng bất kỳ.</p>
           <div className="inv-gifts">
             {c.banks.filter((b) => b.bin && b.account).map((b, i) => (
               <GiftCard key={i} label={b.label} bin={b.bin} account={b.account} holder={b.holder} note={cat.two ? "Mung cuoi" : "Chuc mung"} />
@@ -311,17 +311,28 @@ function Countdown({ iso, time }: { iso: string; time: string }) {
 function GiftCard({ label, bin, account, holder, note }: { label: string; bin: string; account: string; holder: string; note: string }) {
   const svg = useMemo(() => qrSvg(vietQrPayload(bin, account, note)), [bin, account, note]);
   const [copied, setCopied] = useState(false);
+  // Mã QR và số tài khoản ẩn sau một nút bấm cho lịch sự, khách muốn gửi quà mới mở.
+  const [open, setOpen] = useState(false);
   const copy = async () => {
     try { await navigator.clipboard.writeText(account); setCopied(true); setTimeout(() => setCopied(false), 1800); } catch {}
   };
   return (
-    <div className="inv-gift">
+    <div className={`inv-gift${open ? " open" : ""}`}>
       <small>{label || "Tài khoản"}</small>
-      <div className="qr" dangerouslySetInnerHTML={{ __html: svg }} />
-      <div>{BANKMAP[bin] || ""}</div>
-      <code>{account}</code>
-      <div style={{ fontSize: 13 }}>{holder}</div>
-      <button className="inv-btn" type="button" onClick={copy}>{copied ? "Đã sao chép" : "Sao chép số tài khoản"}</button>
+      {!open ? (
+        <>
+          <div className="gift-box" aria-hidden="true"><SecIcon name="gift" size={34} /></div>
+          <button className="inv-btn fill" type="button" onClick={() => setOpen(true)} aria-expanded={false}>Mở mã QR mừng</button>
+        </>
+      ) : (
+        <div className="gift-body">
+          <div className="qr" dangerouslySetInnerHTML={{ __html: svg }} />
+          <div>{BANKMAP[bin] || ""}</div>
+          <code>{account}</code>
+          <div style={{ fontSize: 13 }}>{holder}</div>
+          <button className="inv-btn" type="button" onClick={copy}>{copied ? "Đã sao chép" : "Sao chép số tài khoản"}</button>
+        </div>
+      )}
     </div>
   );
 }

@@ -45,7 +45,7 @@ export const CATEGORIES: Category[] = [
 ];
 export const CATMAP = Object.fromEntries(CATEGORIES.map((c) => [c.id, c])) as Record<CategoryId, Category>;
 
-export type Ornament = "hy" | "ring" | "leaf" | "star" | "blossom" | "balloon" | "cake" | "cloud" | "ribbon" | "house" | "lotus" | "wave" | "deco" | "monogram";
+export type Ornament = "hy" | "ring" | "leaf" | "star" | "blossom" | "balloon" | "cake" | "cloud" | "ribbon" | "house" | "lotus" | "wave" | "deco" | "monogram" | "moon";
 /** Bố cục trang bìa */
 export type CoverLayout = "classic" | "frame" | "arch" | "round" | "split" | "editorial" | "minimal" | "folded" | "envelope" | "polaroid" | "stamp"
   /* Bộ bìa lấy ảnh làm trọng tâm (12/2026) */
@@ -55,14 +55,14 @@ export type Decor = "none" | "floral" | "leaves" | "gold" | "border";
 /** Chất liệu giấy */
 export type Texture = "none" | "kraft" | "watercolor" | "silk" | "foil" | "linen";
 /** Hiệu ứng bay trên bìa */
-export type Effect = "none" | "petals" | "blossom" | "hearts" | "confetti" | "snow" | "sparkle";
+export type Effect = "none" | "petals" | "blossom" | "hearts" | "confetti" | "snow" | "sparkle" | "stars";
 /** Cách mở thiệp */
 export type Opening = "seal" | "envelope" | "curtain" | "none";
 export type AlbumStyle = "grid" | "slider" | "polaroid";
 /** Kiểu trang (phần thân thiệp, từ lời mời trở xuống). */
-export type Skin = "soft" | "glass" | "classic" | "minimal" | "editorial" | "lacquer" | "luxe" | "vintage" | "playful";
+export type Skin = "soft" | "glass" | "opal" | "classic" | "minimal" | "editorial" | "lacquer" | "luxe" | "vintage" | "playful";
 export const SKINS: [Skin, string][] = [
-  ["glass", "Kính trong suốt"], ["classic", "Giấy cổ điển"], ["minimal", "Tối giản Hàn Quốc"], ["editorial", "Tạp chí"],
+  ["glass", "Kính trong suốt"], ["opal", "Ngọc trai óng ánh"], ["classic", "Giấy cổ điển"], ["minimal", "Tối giản Hàn Quốc"], ["editorial", "Tạp chí"],
   ["lacquer", "Truyền thống đỏ vàng"], ["luxe", "Sang trọng đen vàng"], ["vintage", "Scrapbook vintage"], ["playful", "Vui nhộn trẻ em"], ["soft", "Nhẹ nhàng"],
 ];
 /** Tranh minh họa khi chưa có ảnh */
@@ -114,9 +114,40 @@ export interface Template {
 /** Mẫu có đang ẩn khỏi thư viện không (cấu hình của quản trị ưu tiên hơn mặc định của mẫu). */
 export const isTemplateHidden = (t: Pick<Template, "legacy">, o?: { hidden?: boolean }) => o?.hidden ?? !!t.legacy;
 
-export const TONES = ["Đỏ", "Hồng", "Trắng", "Be", "Xanh lá", "Xanh dương", "Đen vàng", "Đen trắng", "Vàng cam", "Tím"] as const;
+export const TONES = ["Đỏ", "Hồng", "Trắng", "Be", "Xanh lá", "Xanh dương", "Đen vàng", "Đen trắng", "Vàng cam", "Tím", "Ngọc trai", "Mận", "Ô liu", "Đất nung", "Đêm sao"] as const;
 
 export const TEMPLATES: Template[] = [
+  /* ===== Xu hướng 2026 (Pinterest): ngọc trai óng ánh, tông mận · vang · ô liu · đất nung, trăng sao cho Gen Z ===== */
+  { id: "ngoc-trai", skin: "opal", name: "Ngọc Trai", cat: "cuoi", style: "Óng ánh", orn: "ring", isNew: true, tone: "Ngọc trai", layout: "korean", decor: "none", effect: "sparkle", opening: "envelope", album: "slider", photos: ["/mau/cuoi/23.jpg", "/mau/cuoi/10.jpg", "/mau/cuoi/3.jpg", "/mau/cuoi/7.jpg", "/mau/cuoi/8.jpg"],
+    disp: "'Cormorant Garamond'", script: "'Great Vibes'", body: "'Be Vietnam Pro'",
+    cover: "#f7f3fa", coverInk: "#3d3550", paper: "#faf7fb", ink: "#3d3550", muted: "#8a8099", accent: "#8e7cc3", onAccent: "#ffffff", gold: "#c9b8e8", line: "#ebe4f2", card: "#ffffff" },
+  { id: "anh-ngoc", skin: "opal", name: "Ánh Ngọc", cat: "cuoi", style: "Óng ánh", orn: "monogram", isNew: true, tone: "Ngọc trai", layout: "hero", decor: "none", effect: "sparkle", opening: "envelope", album: "grid", photos: ["/mau/cuoi/8.jpg", "/mau/cuoi/11.jpg", "/mau/cuoi/3.jpg", "/mau/cuoi/10.jpg", "/mau/cuoi/23.jpg"],
+    disp: "'Playfair Display'", script: "'Great Vibes'", body: "'Be Vietnam Pro'",
+    cover: "#2e2838", coverInk: "#ffffff", paper: "#f9f6fb", ink: "#3a3349", muted: "#8a8099", accent: "#9a7fc0", onAccent: "#ffffff", gold: "#d4c4ef", line: "#ebe4f2", card: "#ffffff" },
+  { id: "tuoi-bac", skin: "opal", name: "Tuổi Bạc", cat: "sinhnhat", style: "Óng ánh", orn: "star", isNew: true, tone: "Ngọc trai", layout: "hero", decor: "none", effect: "sparkle", opening: "envelope", album: "polaroid", photos: ["/mau/sinhnhat/13.jpg", "/mau/sinhnhat/3.jpg", "/mau/sinhnhat/11.jpg", "/mau/sinhnhat/28.jpg", "/mau/sinhnhat/9.jpg"],
+    disp: "'Playfair Display'", script: "'Great Vibes'", body: "'Be Vietnam Pro'",
+    cover: "#2b2d3a", coverInk: "#ffffff", paper: "#f8f7fc", ink: "#363447", muted: "#868399", accent: "#7f8fc9", onAccent: "#ffffff", gold: "#cfd5f2", line: "#e7e6f2", card: "#ffffff" },
+  { id: "man-chin", skin: "classic", name: "Mận Chín", cat: "cuoi", style: "Tông mận", orn: "monogram", isNew: true, tone: "Mận", layout: "magazine", decor: "none", effect: "petals", opening: "envelope", album: "grid", photos: ["/mau/cuoi/4.jpg", "/mau/cuoi/5.jpg", "/mau/cuoi/6.jpg", "/mau/cuoi/9.jpg", "/mau/cuoi/24.jpg"],
+    disp: "'Playfair Display'", script: "'Great Vibes'", body: "'Lora'",
+    cover: "radial-gradient(120% 85% at 50% 0%,#5a2048,#2a0d22)", coverInk: "#ffffff", paper: "#faf3f5", ink: "#4a1838", muted: "#8c6a7d", accent: "#6f2350", onAccent: "#fff4f8", gold: "#d9a3bd", line: "#efdde5", card: "#fffafc" },
+  { id: "ruou-vang", skin: "glass", name: "Rượu Vang", cat: "cuoi", style: "Tông rượu vang", orn: "blossom", isNew: true, tone: "Mận", layout: "hero", decor: "none", effect: "petals", opening: "envelope", album: "slider", photos: ["/mau/cuoi/5.jpg", "/mau/cuoi/4.jpg", "/mau/cuoi/24.jpg", "/mau/cuoi/26.jpg", "/mau/cuoi/6.jpg"],
+    disp: "'Playfair Display'", script: "'Great Vibes'", body: "'Lora'",
+    cover: "#3a0f17", coverInk: "#ffffff", paper: "#fbf4f2", ink: "#4b1420", muted: "#93696f", accent: "#7d1d2e", onAccent: "#fff3f0", gold: "#e8b9a2", line: "#f0dcd8", card: "#ffffff" },
+  { id: "o-liu", skin: "minimal", name: "Ô Liu", cat: "cuoi", style: "Tông ô liu", orn: "leaf", isNew: true, tone: "Ô liu", layout: "korean", decor: "none", effect: "petals", opening: "envelope", album: "slider", photos: ["/mau/cuoi/13.jpg", "/mau/cuoi/12.jpg", "/mau/cuoi/22.jpg", "/mau/cuoi/14.jpg", "/mau/cuoi/7.jpg"],
+    disp: "'Cormorant Garamond'", script: "'Great Vibes'", body: "'Be Vietnam Pro'",
+    cover: "#f5f3ea", coverInk: "#3c4129", paper: "#f5f3ea", ink: "#3c4129", muted: "#7d8068", accent: "#66703f", onAccent: "#ffffff", gold: "#c2c49a", line: "#e3e2d2", card: "#fbfaf4" },
+  { id: "dat-son", skin: "classic", name: "Đất Son", cat: "cuoi", style: "Tông đất nung", orn: "leaf", isNew: true, tone: "Đất nung", layout: "editorial", decor: "none", effect: "petals", opening: "envelope", album: "grid", photos: ["/mau/cuoi/24.jpg", "/mau/cuoi/12.jpg", "/mau/cuoi/9.jpg", "/mau/cuoi/26.jpg", "/mau/cuoi/14.jpg"],
+    disp: "'Playfair Display'", script: "'Great Vibes'", body: "'Lora'",
+    cover: "#f6ece4", coverInk: "#5a2e1d", paper: "#f8efe8", ink: "#5a2e1d", muted: "#9a7462", accent: "#b0583a", onAccent: "#fff6ef", gold: "#d9a184", line: "#ecd9cc", card: "#fffaf6" },
+  { id: "trang-sao", skin: "luxe", name: "Trăng Sao", cat: "cuoi", style: "Trăng sao", orn: "moon", isNew: true, tone: "Đêm sao", layout: "hero", decor: "none", effect: "stars", opening: "curtain", album: "grid", photos: ["/mau/cuoi/5.jpg", "/mau/cuoi/4.jpg", "/mau/cuoi/15.jpg", "/mau/cuoi/24.jpg", "/mau/cuoi/26.jpg"],
+    disp: "'Cormorant Garamond'", script: "'Great Vibes'", body: "'Be Vietnam Pro'",
+    cover: "radial-gradient(120% 85% at 50% 0%,#1c2448,#070a1a)", coverInk: "#f3e6c4", paper: "#0b0f22", ink: "#ece4cf", muted: "#9a98ab", accent: "#e3c47e", onAccent: "#0b0f22", gold: "#e3c47e", line: "#1f2540", card: "#121730" },
+  { id: "ngan-ha", skin: "luxe", name: "Ngân Hà", cat: "sinhnhat", style: "Trăng sao", orn: "moon", isNew: true, tone: "Đêm sao", layout: "magazine", decor: "none", effect: "stars", opening: "envelope", album: "polaroid", photos: ["/mau/sinhnhat/16.jpg", "/mau/sinhnhat/9.jpg", "/mau/sinhnhat/14.jpg", "/mau/sinhnhat/15.jpg", "/mau/sinhnhat/29.jpg"],
+    disp: "'Playfair Display'", script: "'Great Vibes'", body: "'Be Vietnam Pro'",
+    cover: "#0c1024", coverInk: "#ffffff", paper: "#0c1024", ink: "#ebe4d2", muted: "#9c9aae", accent: "#d9bd7f", onAccent: "#0c1024", gold: "#d9bd7f", line: "#20263f", card: "#131832" },
+  { id: "thien-ha", skin: "luxe", name: "Thiên Hà", cat: "sukien", style: "Trăng sao", orn: "moon", isNew: true, tone: "Đêm sao", layout: "hero", decor: "none", effect: "stars", opening: "curtain", album: "grid", photos: ["/mau/sukien/66.jpg", "/mau/sukien/65.jpg", "/mau/sukien/72.jpg", "/mau/sukien/3.jpg", "/mau/sukien/9.jpg"],
+    disp: "'Cormorant Garamond'", script: "'Great Vibes'", body: "'Be Vietnam Pro'",
+    cover: "#0a0d1f", coverInk: "#ffffff", paper: "#0a0d1f", ink: "#e9e3d3", muted: "#9897aa", accent: "#cfb27a", onAccent: "#0a0d1f", gold: "#cfb27a", line: "#1e2440", card: "#12162e" },
   /* ===== Bộ mẫu ảnh lớn 12/2026: ảnh tràn bìa, kiểu Hàn Quốc, tạp chí, sơn mài, cuộn phim ===== */
   { id: "nang-mai", skin: "classic", name: "Nắng Mai", cat: "cuoi", style: "Ảnh tràn bìa", orn: "ring", isNew: true, tone: "Trắng", layout: "hero", decor: "none", effect: "petals", opening: "envelope", album: "slider", photos: ["/mau/cuoi/7.jpg", "/mau/cuoi/3.jpg", "/mau/cuoi/8.jpg", "/mau/cuoi/10.jpg", "/mau/cuoi/9.jpg"],
     disp: "'Cormorant Garamond'", script: "'Great Vibes'", body: "'Be Vietnam Pro'",

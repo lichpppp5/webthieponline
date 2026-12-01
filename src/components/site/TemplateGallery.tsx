@@ -8,7 +8,7 @@ import { useSettings } from "@/lib/useSettings";
 import { autoPopular, isPopular, useTemplateUsage } from "@/lib/useTemplateUsage";
 
 const EFFECTS: [Effect, string][] = [
-  ["petals", "Cánh hoa rơi"], ["blossom", "Hoa đào bay"], ["hearts", "Tim bay"], ["confetti", "Pháo giấy"], ["snow", "Tuyết"], ["sparkle", "Lấp lánh"], ["none", "Không hiệu ứng"],
+  ["petals", "Cánh hoa rơi"], ["blossom", "Hoa đào bay"], ["hearts", "Tim bay"], ["confetti", "Pháo giấy"], ["snow", "Tuyết"], ["sparkle", "Lấp lánh"], ["stars", "Trời sao"], ["none", "Không hiệu ứng"],
 ];
 const OPENINGS: [string, string][] = [["envelope", "Phong bì"], ["curtain", "Kéo rèm"], ["seal", "Con dấu"], ["none", "Mở ngay"]];
 type Sort = "featured" | "new" | "name";

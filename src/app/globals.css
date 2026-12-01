@@ -1349,3 +1349,57 @@ html { scroll-behavior: smooth; }
 .inv-mini .lay-arch > .inv-media::after { inset: 5px; border-radius: 4px; background-size: 10px 1.5px, 1.5px 10px; }
 .inv-mini .lay-lacquer .lq-photo .inv-media::after { inset: 4px; background-size: 8px 2px, 2px 8px; }
 .lay-lacquer .lq-photo { --lq-gap: color-mix(in srgb, var(--t-accent) 45%, #000); }
+
+
+/* =========================================================
+   XU HƯỚNG 2026: kiểu trang Ngọc trai óng ánh, hiệu ứng trời sao, mã QR mừng ẩn
+   ========================================================= */
+/* Trời sao: chấm sáng nhấp nháy */
+.fx-stars span { border-radius: 50%; background: currentColor; box-shadow: 0 0 4px currentColor, 0 0 9px color-mix(in srgb, currentColor 55%, transparent); animation-name: fxstar; animation-timing-function: ease-in-out; }
+@keyframes fxstar { 0%, 100% { opacity: .15; transform: scale(.6); } 50% { opacity: 1; transform: scale(1.15); } }
+
+/* Ngọc trai óng ánh */
+.inv.skin-opal {
+  --opal: linear-gradient(115deg, #f9d9ea, #e2d9ff 22%, #cfeff0 44%, #fff0cf 62%, #f6d6ee 80%, #d9e4ff);
+  background-color: var(--t-paper);
+  background-image:
+    radial-gradient(55% 340px at 0% 18%, color-mix(in srgb, #f4cfe6 55%, transparent), transparent 72%),
+    radial-gradient(55% 340px at 100% 52%, color-mix(in srgb, #cfe3ff 60%, transparent), transparent 72%),
+    radial-gradient(50% 300px at 20% 88%, color-mix(in srgb, #d4f1ec 60%, transparent), transparent 72%);
+  background-size: 100% 1100px; background-repeat: repeat-y;
+}
+.inv.skin-opal .inv-sec {
+  margin: 14px 14px 0; padding: 46px 20px; border-radius: 28px; border: 1.5px solid transparent;
+  background: linear-gradient(rgba(255,255,255,.74), rgba(255,255,255,.74)) padding-box, var(--opal) border-box;
+  box-shadow: 0 20px 44px -30px rgba(110, 90, 160, .45), inset 0 1px 0 #fff;
+}
+.inv.skin-opal .inv-sec + .inv-sec::before, .inv.skin-opal .inv-sec + .inv-sec::after { display: none; }
+.inv.skin-opal .sh { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.inv.skin-opal .sh-en { display: block; font-size: 10px; letter-spacing: .42em; padding-left: .42em; text-transform: uppercase; color: var(--t-muted); }
+.inv.skin-opal .inv-ico { color: var(--t-accent); }
+.inv.skin-opal:not(.tx-foil) .inv-sec .inv-h {
+  background: linear-gradient(100deg, #a67fb8 0%, #7f9bd6 25%, #84c2b8 45%, #d199b4 70%, #a67fb8 100%);
+  background-size: 260% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: opalText 10s linear infinite;
+}
+@keyframes opalText { to { background-position: -260% 0; } }
+.inv.skin-opal .inv-ev, .inv.skin-opal .inv-cd div, .inv.skin-opal .inv-gift, .inv.skin-opal .inv-wish {
+  border-radius: 20px; border: 1px solid rgba(255,255,255,.95); background: linear-gradient(160deg, rgba(255,255,255,.92), rgba(246,240,252,.8));
+  box-shadow: inset 0 1px 0 #fff, 0 12px 26px -20px rgba(110, 90, 160, .55);
+}
+.inv.skin-opal .inv-btn { border-radius: 999px; border-color: color-mix(in srgb, var(--t-accent) 45%, #fff); color: var(--t-ink); background: rgba(255,255,255,.7); }
+.inv.skin-opal .inv-btn.fill {
+  border: 0; color: #3a3350; background: linear-gradient(100deg, #d9d3e6, #ffffff 22%, #e6dcf6 40%, #d4ecf0 58%, #ffffff 76%, #dcd4ea) 0 0 / 220% 100%;
+  box-shadow: inset 0 1px 0 #fff, 0 8px 20px -10px rgba(110, 90, 160, .6); animation: opalBtn 6s ease-in-out infinite;
+}
+@keyframes opalBtn { 50% { background-position: 100% 0; } }
+.inv.skin-opal .inv-album .a { border-radius: 18px; box-shadow: 0 0 0 1.5px rgba(255,255,255,.95), 0 10px 22px -16px rgba(110,90,160,.6); }
+.inv.skin-opal .inv-form input, .inv.skin-opal .inv-form select, .inv.skin-opal .inv-form textarea, .inv.skin-opal .inv-form .opts label { border-radius: 14px; background: rgba(255,255,255,.8); }
+.inv.skin-opal > .inv-end { background: transparent; }
+@media (prefers-reduced-motion: reduce) { .inv.skin-opal .inv-sec .inv-h, .inv.skin-opal .inv-btn.fill, .fx-stars span { animation: none !important; } }
+
+/* Mã QR mừng: ẩn sau nút bấm */
+.inv-gift .gift-box { display: grid; place-items: center; width: 64px; height: 64px; margin: 6px 0 4px; border-radius: 50%; color: var(--t-accent); background: color-mix(in srgb, var(--t-accent) 10%, transparent); }
+.inv-gift .gift-box svg { width: 30px; height: 30px; }
+.inv-gift .gift-body { display: flex; flex-direction: column; align-items: center; gap: 6px; animation: giftIn .45s cubic-bezier(.2,.8,.2,1); }
+@keyframes giftIn { from { opacity: 0; transform: translateY(8px) scale(.97); } }
+.inv-gift:not(.open) { min-width: 200px; }

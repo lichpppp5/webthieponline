@@ -80,20 +80,21 @@ const CONFETTI = ["#ff5a7a", "#ffc93c", "#4cc9f0", "#7b5cff", "#2ec27e", "#ff8a3
 
 export function Particles({ kind, t, count = 16 }: { kind?: Effect; t: Template; count?: number }) {
   if (!kind || kind === "none") return null;
-  const n = kind === "sparkle" ? Math.round(count * 1.2) : count;
+  const twinkle = kind === "sparkle" || kind === "stars";
+  const n = kind === "sparkle" ? Math.round(count * 1.2) : kind === "stars" ? Math.round(count * 2.2) : count;
   return (
     <div className={`fx fx-${kind}`} aria-hidden="true">
       {Array.from({ length: n }, (_, i) => {
-        const size = kind === "snow" ? 4 + rnd(i, 2) * 6 : kind === "sparkle" ? 6 + rnd(i, 2) * 10 : kind === "confetti" ? 6 + rnd(i, 2) * 6 : 9 + rnd(i, 2) * 10;
+        const size = kind === "stars" ? 2 + rnd(i, 2) * 3.5 : kind === "snow" ? 4 + rnd(i, 2) * 6 : kind === "sparkle" ? 6 + rnd(i, 2) * 10 : kind === "confetti" ? 6 + rnd(i, 2) * 6 : 9 + rnd(i, 2) * 10;
         const st: CSSProperties = {
           left: `${rnd(i, 1) * 100}%`,
           width: size, height: kind === "confetti" ? size * 0.45 : size,
-          animationDuration: `${(kind === "sparkle" ? 2 : 7) + rnd(i, 3) * (kind === "sparkle" ? 3 : 7)}s`,
+          animationDuration: `${(twinkle ? 2 : 7) + rnd(i, 3) * (twinkle ? 3 : 7)}s`,
           animationDelay: `${-rnd(i, 4) * 12}s`,
           ["--dx" as string]: `${Math.round(rnd(i, 5) * 70 - 35)}px`,
-          color: kind === "confetti" ? CONFETTI[i % CONFETTI.length] : kind === "snow" ? "#ffffff" : i % 3 === 0 ? t.gold : t.accent,
+          color: kind === "confetti" ? CONFETTI[i % CONFETTI.length] : kind === "snow" || (kind === "stars" && i % 4) ? "#ffffff" : i % 3 === 0 ? t.gold : t.accent,
         };
-        if (kind === "sparkle") st.top = `${rnd(i, 6) * 100}%`;
+        if (twinkle) st.top = `${rnd(i, 6) * 100}%`;
         return <span key={i} style={st}>{shape(kind)}</span>;
       })}
     </div>
@@ -115,6 +116,7 @@ function shape(kind: Effect) {
       return <svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 0l2.2 9.8L24 12l-9.8 2.2L12 24l-2.2-9.8L0 12l9.8-2.2z" /></svg>;
     case "snow":
     case "confetti":
+    case "stars":
       return null;
     default: // petals
       return <svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2c4 3.5 6 7 6 10.5A6 6 0 0 1 12 22a6 6 0 0 1-6-9.5C6 9 8 5.5 12 2z" opacity=".85" /></svg>;
