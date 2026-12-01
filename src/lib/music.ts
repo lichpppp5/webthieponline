@@ -92,3 +92,48 @@ class MusicBox {
 
 let box: MusicBox | null = null;
 export const musicBox = () => (box ||= new MusicBox());
+
+/** Một nốt hộp nhạc (dùng chung cho dựng nhạc trước). */
+function toneTo(ctx: BaseAudioContext, dest: AudioNode, t: number, f: number, dur: number) {
+  const o = ctx.createOscillator(), o2 = ctx.createOscillator(), g = ctx.createGain(), g2 = ctx.createGain();
+  o.type = "sine"; o2.type = "triangle";
+  o.frequency.value = f; o2.frequency.value = f * 2; g2.gain.value = 0.15;
+  o2.connect(g2).connect(g); o.connect(g); g.connect(dest);
+  g.gain.setValueAtTime(0, t);
+  g.gain.linearRampToValueAtTime(0.12, t + 0.01);
+  g.gain.exponentialRampToValueAtTime(0.0008, t + dur * 2.4);
+  o.start(t); o2.start(t); o.stop(t + dur * 2.6); o2.stop(t + dur * 2.6);
+}
+
+/**
+ * Dựng sẵn nhạc nền dài `seconds` giây thành AudioBuffer (không phát ra loa), dùng cho xuất video nhanh.
+ * - builtin: giai điệu hộp nhạc có sẵn.
+ * - url: file nhạc của người dùng, lặp lại nếu ngắn hơn video.
+ * Cuối bài giảm dần âm lượng trong 2,5 giây cho êm.
+ */
+export async function renderMusic(src: { kind: "builtin"; id: string } | { kind: "url"; url: string }, seconds: number, sampleRate = 48000): Promise<AudioBuffer | null> {
+  const OAC = window.OfflineAudioContext || (window as unknown as { webkitOfflineAudioContext: typeof OfflineAudioContext }).webkitOfflineAudioContext;
+  if (!OAC || seconds <= 0) return null;
+  const len = Math.ceil(seconds * sampleRate);
+  const ctx = new OAC(2, len, sampleRate);
+  const out = ctx.createGain();
+  out.connect(ctx.destination);
+  const fade = Math.min(2.5, seconds / 4);
+  out.gain.setValueAtTime(1, Math.max(0, seconds - fade));
+  out.gain.linearRampToValueAtTime(0, seconds);
+  if (src.kind === "builtin") {
+    const s = SEQ[src.id];
+    if (!s) return null;
+    const step = 60 / s.bpm / 2;
+    for (let t = 0.05, i = 0; t < seconds; t += step, i++) toneTo(ctx, out, t, s.base * Math.pow(2, s.notes[i % s.notes.length] / 12), step);
+  } else {
+    try {
+      const data = await (await fetch(src.url)).arrayBuffer();
+      const buf = await ctx.decodeAudioData(data);
+      const node = ctx.createBufferSource();
+      node.buffer = buf; node.loop = buf.duration < seconds;
+      node.connect(out); node.start(0);
+    } catch { return null; }
+  }
+  return ctx.startRendering();
+}

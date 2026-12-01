@@ -4,13 +4,14 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, CircleHelp, Copy, Download, ImagePlus, Keyboard, LayoutGrid, Loader2, Maximize, Music2, Pause, Play, Plus, RotateCcw, SkipBack, SkipForward, Sparkles, Square, Trash2, Type, Volume2, VolumeX, X } from "lucide-react";
 import { BUILTIN_PHOTOS, MUSIC_LIST } from "@/lib/catalog";
 import { photoSrc } from "@/lib/photo";
-import { musicBox } from "@/lib/music";
+import { musicBox, renderMusic } from "@/lib/music";
 import { useToast } from "@/components/site/Toast";
 import {
   DEFAULT_INFO, KIND_LABEL, MOTION_LABEL, PHOTOS_NEEDED, THEMES, THEME_MAP, TRANSITION_LABEL,
   autoBuild, cloneScene, newScene, totalDuration, type Info, type Motion, type Scene, type SceneKind, type Theme, type Transition,
 } from "@/lib/slideshow/model";
 import { drawFrame, locate, prepareImage, type Img } from "@/lib/slideshow/render";
+import { fastExport, fastExportAvailable } from "@/lib/slideshow/encode";
 
 interface Photo { url: string; img: Img; name: string; sample?: boolean }
 type Tab = "mau" | "anh" | "chu" | "nhac" | "xuat";
@@ -35,7 +36,9 @@ export function Studio() {
   const [muted, setMuted] = useState(false);
   const [playing, setPlaying] = useState(false);
   const [t, setT] = useState(1.2);
-  const [exporting, setExporting] = useState<null | { p: number }>(null);
+  const [exporting, setExporting] = useState<null | { p: number; fast?: boolean; stage?: string }>(null);
+  const [canFast, setCanFast] = useState(false);
+  useEffect(() => setCanFast(fastExportAvailable()), []);
   const [res, setRes] = useState<720 | 1080>(1080);
   const [help, setHelp] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -193,7 +196,45 @@ export function Studio() {
 
   /* Xuất video: chiếu lại toàn bộ vào canvas ẩn, ghi bằng MediaRecorder (thời gian thật).
      Giữ màn hình sáng (Wake Lock), cập nhật tiến độ 4 lần/giây để không làm chậm việc ghi, có nút huỷ. */
+  const fileName = (ext: string) => `trinh-chieu-${info.names.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/gi, "d").replace(/[^a-z0-9]+/gi, "-").toLowerCase()}.${ext}`;
+  const saveBlob = (blob: Blob, ext: string) => {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob); a.download = fileName(ext); a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 60_000);
+  };
+
+  /** Xuất nhanh (WebCodecs): vẽ & mã hoá từng khung, không chờ phát theo thời gian thật. Lỗi thì quay về cách ghi thường. */
   const exportVideo = async () => {
+    if (!canFast) return exportRealtime();
+    pause();
+    cancelRef.current = false;
+    const t0 = performance.now();
+    try {
+      await document.fonts?.ready;
+      setExporting({ p: 0, fast: true, stage: "Đang dựng nhạc…" });
+      const audio = muted || music.kind === "none" ? null
+        : await renderMusic(music.kind === "builtin" ? { kind: "builtin", id: music.builtin } : { kind: "url", url: music.url }, total).catch(() => null);
+      setExporting({ p: 0, fast: true, stage: "Đang xuất video…" });
+      let lastUi = 0;
+      const blob = await fastExport({
+        input, duration: total, height: res, audio,
+        onProgress: (q) => { const now = performance.now(); if (now - lastUi > 120 || q === 1) { lastUi = now; setExporting({ p: q, fast: true, stage: "Đang xuất video…" }); } },
+        isCancelled: () => cancelRef.current,
+      });
+      setExporting(null);
+      if (!blob) return toast("Đã huỷ tải video");
+      saveBlob(blob, "mp4");
+      const secs = (performance.now() - t0) / 1000;
+      toast(`Đã tải video MP4 (${(blob.size / 1e6).toFixed(1)} MB) trong ${secs.toFixed(0)} giây, nhanh gấp ${(total / Math.max(0.1, secs)).toFixed(1)} lần thời gian thật`);
+    } catch (e) {
+      setExporting(null);
+      toast(`Xuất nhanh chưa được (${(e as Error).message}), chuyển sang cách ghi thường…`);
+      await exportRealtime();
+    }
+  };
+
+  /* Cách ghi thường (dự phòng cho trình duyệt chưa có WebCodecs). */
+  const exportRealtime = async () => {
     if (typeof MediaRecorder === "undefined") return toast("Trình duyệt này chưa hỗ trợ ghi video. Hãy dùng Chrome, Edge hoặc Safari mới.");
     pause();
     cancelRef.current = false;
@@ -239,11 +280,7 @@ export function Studio() {
     if (cancelRef.current) return toast("Đã huỷ tải video");
     const type = rec.mimeType || mime || "video/webm";
     const blob = new Blob(chunks, { type });
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
-    a.download = `trinh-chieu-${info.names.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/gi, "d").replace(/[^a-z0-9]+/gi, "-").toLowerCase()}.${type.includes("mp4") ? "mp4" : "webm"}`;
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(a.href), 60_000);
+    saveBlob(blob, type.includes("mp4") ? "mp4" : "webm");
     toast(`Đã tải video (${(blob.size / 1e6).toFixed(1)} MB)`);
   };
 
@@ -423,11 +460,15 @@ export function Studio() {
                 <div className="seg self-start">
                   {([720, 1080] as const).map((r) => <button key={r} className={res === r ? "on" : ""} onClick={() => setRes(r)} disabled={!!exporting}>{r === 720 ? "HD 720p" : "Full HD 1080p"}</button>)}
                 </div>
-                <p className="muted text-sm">Video dài <b>{fmtTime(total)}</b>, 30 khung hình/giây. Máy chiếu lại toàn bộ để ghi nên mất khoảng {fmtTime(total)}. <b>Giữ nguyên tab này</b> cho đến khi xong; màn hình được giữ sáng.</p>
+                {canFast ? (
+                  <p className="muted text-sm">Video dài <b>{fmtTime(total)}</b>, MP4 30 khung hình/giây. <b>Xuất nhanh:</b> máy mã hoá trực tiếp từng khung nên thường nhanh hơn thời gian thật nhiều lần, không phát tiếng ra loa và vẫn chạy khi bạn chuyển tab.</p>
+                ) : (
+                  <p className="muted text-sm">Video dài <b>{fmtTime(total)}</b>, 30 khung hình/giây. Trình duyệt này ghi theo thời gian thật nên mất khoảng {fmtTime(total)}. <b>Giữ nguyên tab này</b> cho đến khi xong. Dùng Chrome hoặc Edge mới để xuất nhanh hơn.</p>
+                )}
                 {exporting ? (
                   <>
                     <div className="ss-prog"><i style={{ width: `${exporting.p * 100}%` }} /></div>
-                    <div className="flex items-center justify-between text-sm"><span><Loader2 size={14} className="mr-1 inline animate-spin" /> Đang ghi {Math.round(exporting.p * 100)}%</span><button className="btn btn-sm btn-ghost" onClick={() => { cancelRef.current = true; }}><Square size={13} /> Huỷ</button></div>
+                    <div className="flex items-center justify-between text-sm"><span><Loader2 size={14} className="mr-1 inline animate-spin" /> {exporting.stage || "Đang ghi"} {Math.round(exporting.p * 100)}%</span><button className="btn btn-sm btn-ghost" onClick={() => { cancelRef.current = true; }}><Square size={13} /> Huỷ</button></div>
                   </>
                 ) : (
                   <button className="btn btn-primary" onClick={exportVideo} disabled={!scenes.length}><Download size={16} /> Bắt đầu tải video</button>

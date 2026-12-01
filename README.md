@@ -103,7 +103,10 @@ Có thể tự xác nhận khi tiền về qua webhook SePay / Casso (xem mục 
 
 ## Trình chiếu ảnh (/trinh-chieu)
 
-Chọn mẫu (9 mẫu), thêm ảnh, sửa chữ, chọn nhạc, chỉnh từng cảnh (kiểu cảnh, thời lượng, chuyển cảnh, chuyển động), kéo thả đổi thứ tự, xem toàn màn hình và **tải video MP4/WebM** (720p hoặc 1080p). Ảnh và nhạc chỉ xử lý trong trình duyệt, không tải lên máy chủ. Khi xuất video, máy chiếu lại toàn bộ theo thời gian thật nên cần giữ tab mở.
+Chọn mẫu (9 mẫu), thêm ảnh, sửa chữ, chọn nhạc, chỉnh từng cảnh (kiểu cảnh, thời lượng, chuyển cảnh, chuyển động), kéo thả đổi thứ tự, xem toàn màn hình và **tải video MP4/WebM** (720p hoặc 1080p). Ảnh và nhạc chỉ xử lý trong trình duyệt, không tải lên máy chủ. Xuất video có hai cách:
+
+- **Xuất nhanh** (Chrome, Edge, Safari 16.4+ có WebCodecs): từng khung hình được vẽ rồi mã hoá H.264 ngay bằng `VideoEncoder`, nhạc được dựng sẵn bằng `OfflineAudioContext` rồi mã hoá AAC (hoặc Opus), sau đó ghép thành MP4 bằng `mp4-muxer` (`src/lib/slideshow/encode.ts`). Không phải chờ phát theo thời gian thật; video 55 giây 1080p xuất trong khoảng 16 giây trên máy thường, không cần giữ tab đang xem.
+- **Ghi thường** (dự phòng khi trình duyệt chưa có WebCodecs hoặc xuất nhanh bị lỗi): dùng `MediaRecorder`, máy chiếu lại toàn bộ theo thời gian thật nên cần giữ tab mở.
 
 ## Google Analytics
 

@@ -13,6 +13,7 @@
   "dependencies": {
     "@supabase/supabase-js": "2.119.2",
     "lucide-react": "0.468.0",
+    "mp4-muxer": "5.2.2",
     "next": "15.5.29",
     "qrcode-generator": "1.4.4",
     "react": "19.2.0",
