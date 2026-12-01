@@ -2,25 +2,27 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ArrowRight } from "lucide-react";
-import { defaultContent, samplePhotosFor, TEMPLATES, type Template } from "@/lib/catalog";
+import { defaultContent, isTemplateHidden, samplePhotosFor, TEMPLATES, type Template } from "@/lib/catalog";
 import { useSettings } from "@/lib/useSettings";
 import { InvitationView } from "@/components/invitation/InvitationView";
 import { TemplateThumb } from "@/components/invitation/TemplateThumb";
 
-/** Các mẫu luân phiên ở đầu trang chủ: ưu tiên mẫu theo xu hướng 2026 và một mẫu truyền thống. */
-const ROTATE = ["ngoc-trai", "trang-sao", "no-hong", "hong-hy", "bia-cuoi"];
+/** Số mẫu luân phiên ở đầu trang chủ: lấy các mẫu mới nhất (mẫu mới luôn được thêm ở đầu danh sách). */
+const HERO_COUNT = 6;
 const tpl = (id: string) => TEMPLATES.find((x) => x.id === id) as Template;
 
 export function HeroPhone() {
   const [i, setI] = useState(0);
   const [paused, setPaused] = useState(false);
   const settings = useSettings();
+  // Mẫu mới nhất đang hiện trong thư viện (bỏ qua mẫu quản trị viên đã ẩn).
+  const ROTATE = TEMPLATES.filter((x) => !isTemplateHidden(x, settings.templates[x.id])).slice(0, HERO_COUNT).map((x) => x.id);
   useEffect(() => {
     if (paused || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const iv = setInterval(() => setI((x) => (x + 1) % ROTATE.length), 5000);
     return () => clearInterval(iv);
   }, [paused]);
-  const id = ROTATE[i];
+  const id = ROTATE[i % ROTATE.length];
   const t = tpl(id);
   const prevI = (i + ROTATE.length - 1) % ROTATE.length;
   const nextI = (i + 1) % ROTATE.length;
