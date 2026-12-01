@@ -14,6 +14,7 @@ import { resizeImage } from "@/lib/image";
 import { musicBox } from "@/lib/music";
 import { getApi } from "@/lib/data";
 import { InvitationView } from "@/components/invitation/InvitationView";
+import { WaxSealPreview } from "@/components/invitation/WaxSeal";
 import { useToast } from "@/components/site/Toast";
 import { DemoBanner } from "@/components/site/DemoBanner";
 import { Area, Grid, Panel, Select, Text, Toggle } from "./Fields";
@@ -329,8 +330,16 @@ export function Editor({ initial, templateId }: { initial?: Invitation; template
             <Text id="closing" label="Lời cảm ơn cuối thiệp" value={c.closing} onChange={(v) => up({ closing: v })} />
             <Text id="dress" label="Trang phục gợi ý (không bắt buộc)" value={c.dressCode} onChange={(v) => up({ dressCode: v })} placeholder="VD: Tông màu pastel" />
             {t.opening !== "none" && (
-              <Text id="monogram" label="Chữ trên con dấu sáp mở thiệp" value={c.monogram || ""} onChange={(v) => up({ monogram: v })} maxLength={5}
-                placeholder={`Để trống: tự lấy chữ cái đầu tên (${monogramOf({ ...c, monogram: "" }, t.cat) || "K&A"})`} />
+              <div className="ed-mono">
+                <div className="min-w-0 flex-1">
+                  <Text id="monogram" label="Chữ trên con dấu sáp mở thiệp" value={c.monogram || ""} onChange={(v) => up({ monogram: v })} maxLength={5}
+                    placeholder={`Để trống: tự lấy chữ cái đầu tên (${monogramOf({ ...c, monogram: "" }, t.cat) || "K&A"})`} />
+                </div>
+                <figure className="ed-mono-prev" title="Con dấu khách sẽ chạm để mở thiệp">
+                  <WaxSealPreview t={t} text={monogramOf(c, t.cat)} />
+                  <figcaption>Xem trước</figcaption>
+                </figure>
+              </div>
             )}
           </Panel></S>
 

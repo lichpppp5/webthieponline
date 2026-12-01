@@ -15,6 +15,7 @@ import { themeStyle } from "./theme";
 import { photoBg, photoSrc } from "@/lib/photo";
 import { BtnIcon, INVITE_ICON, SecHead } from "./SecIcon";
 import { Glow } from "./Glow";
+import { WaxMono } from "./WaxSeal";
 
 export type ViewMode = "preview" | "sample" | "live";
 
@@ -66,7 +67,7 @@ export function InvitationView({ content: c, templateId, mode, invitationId, gue
 
   const names = cat.two ? `${c.name1} & ${c.name2}` : c.name1;
   const mono = monogramOf(c, t.cat);
-  const monoEl = <span className={`wax-mono${mono.length > 3 ? " sm" : ""}`}>{mono.includes("&") ? mono.split("&").flatMap((x, i) => (i ? [<i key={i}>&amp;</i>, x] : [x])) : mono}</span>;
+  const monoEl = <WaxMono text={mono} />;
   // Số thứ tự các mục đang hiện (kiểu trang Tạp chí hiển thị 01, 02…)
   const order = ["invite", events.length > 0 && "events", e0 && (S.calendar || S.countdown) && "save", cat.two && S.story && c.story.length > 0 && "story",
     S.album && (album.length > 0 || mode !== "live") && "album", S.rsvp && "rsvp", S.wishes && "wishes", S.gift && c.banks.some((b) => b.bin && b.account) && "gift"].filter(Boolean) as string[];

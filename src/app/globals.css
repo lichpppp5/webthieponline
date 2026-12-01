@@ -1451,3 +1451,16 @@ html { scroll-behavior: smooth; }
 .cur-center .seal.wax .wax-mono, .inv-env .seal.wax .wax-mono { color: color-mix(in srgb, var(--t-accent) 55%, #2a1208); }
 .inv.skin-coquette .envl-seal.wax { background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--t-accent) 55%, #fff), color-mix(in srgb, var(--t-accent) 80%, #7a2040) 58%, color-mix(in srgb, var(--t-accent) 45%, #4a1024)); }
 .inv.skin-coquette .envl-seal.wax .wax-mono { color: #fff3f6; text-shadow: 0 -1px 0 rgba(0,0,0,.35), 0 1px 0 rgba(255,255,255,.35); }
+
+/* Con dấu sáp xem trước cạnh ô nhập trong trình soạn */
+.ed-mono { display: flex; align-items: flex-end; gap: 14px; }
+.ed-mono-prev { display: flex; flex-direction: column; align-items: center; gap: 4px; margin: 0; flex-shrink: 0; }
+.ed-mono-prev figcaption { font-size: 11px; color: var(--muted); }
+.wax-prev { display: grid; place-items: center; width: 74px; height: 64px; border-radius: 12px; background: var(--t-accent); }
+.wax-prev .wax { display: grid; place-items: center; width: 52px; height: 52px; transition: transform .25s;
+  background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--t-gold) 70%, #fff), var(--t-gold) 60%, color-mix(in srgb, var(--t-gold) 70%, #000)); }
+.wax-prev .wax-mono { font-size: 17px; }
+.wax-prev .wax-mono.sm { font-size: 12.5px; }
+.wax-prev.skin-coquette .wax { background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--t-accent) 55%, #fff), color-mix(in srgb, var(--t-accent) 80%, #7a2040) 58%, color-mix(in srgb, var(--t-accent) 45%, #4a1024)); }
+.wax-prev.skin-coquette .wax-mono { color: #fff3f6; text-shadow: 0 -1px 0 rgba(0,0,0,.35), 0 1px 0 rgba(255,255,255,.35); }
+.ed-mono-prev:hover .wax { transform: scale(1.08) rotate(-4deg); }
