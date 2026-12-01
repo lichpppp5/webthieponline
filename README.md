@@ -131,5 +131,14 @@ supabase/schema.sql         Cơ sở dữ liệu + bảo mật
 
 ## Việc còn lại trước khi kinh doanh
 
-- Thanh toán gói Cao cấp (VNPay / MoMo / PayOS) cần tài khoản merchant của bạn. Hiện mọi tính năng đều mở miễn phí.
-- Cập nhật email, số điện thoại thật trong `src/lib/site.ts` và rà soát trang Chính sách.
+Trang /quan-tri hiện mục **“Chuẩn bị chạy thật”** liệt kê những gì còn thiếu. Tóm tắt:
+
+- Nối Supabase và đặt `NEXT_PUBLIC_SITE_URL` đúng tên miền (dùng cho link gửi khách, email, `sitemap.xml`, `robots.txt`).
+- Nhập tài khoản ngân hàng nhận tiền trong /quan-tri/cai-dat.
+- Nhập email, số điện thoại thật trong /quan-tri/website và rà soát trang Chính sách.
+- Không bắt buộc: webhook SePay/Casso, Resend, Google Analytics.
+- Cổng thanh toán thẻ/ví (VNPay / MoMo / PayOS) chưa có, cần tài khoản merchant. Hiện thanh toán bằng chuyển khoản VietQR.
+
+## SEO
+
+`/sitemap.xml` (trang công khai + mọi mẫu thiệp) và `/robots.txt` được tạo tự động từ `NEXT_PUBLIC_SITE_URL`. Sau khi đưa lên mạng, khai báo sitemap trong Google Search Console. Trang thiệp gửi khách (`/t/...`) và trang quản trị có thẻ `noindex`.
