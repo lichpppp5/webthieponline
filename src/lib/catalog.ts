@@ -1,4 +1,10 @@
 import type { CategoryId, EventItem, InvitationContent, SiteSettings } from "./types";
+import samplePhotos from "./samplePhotos.json";
+
+/** Ảnh mẫu có sẵn (Pexels, dùng thương mại miễn phí), tải bằng scripts/tai-anh-pexels.mjs. */
+export const BUILTIN_PHOTOS = Object.fromEntries(
+  Object.entries(samplePhotos as Record<string, { src: string }[]>).map(([k, v]) => [k, v.map((x) => x.src)]),
+) as Partial<Record<CategoryId, string[]>>;
 
 export interface Category {
   id: CategoryId;
@@ -339,7 +345,9 @@ export function normalizeContent(c: Partial<InvitationContent>, templateId: stri
  */
 export function samplePhotosFor(templateId: string, s: Pick<SiteSettings, "samplePhotos" | "templates">): string[] {
   const t = getTemplate(templateId);
-  const pool = (s.samplePhotos?.[t.cat] || []).filter(Boolean);
+  const own = (s.samplePhotos?.[t.cat] || []).filter(Boolean);
+  // Quản trị chưa tải ảnh riêng thì dùng bộ ảnh Pexels có sẵn trong public/mau.
+  const pool = own.length ? own : BUILTIN_PHOTOS[t.cat] || [];
   const cover = s.templates?.[t.id]?.cover;
   if (!pool.length) return cover && cover !== "none" ? [cover] : [];
   const i = TEMPLATES.filter((x) => x.cat === t.cat).findIndex((x) => x.id === t.id);

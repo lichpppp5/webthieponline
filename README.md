@@ -79,6 +79,17 @@ Mỗi đơn mới: bot nhắn mã đơn, email, gói, số tiền, kèm nút **�
 
 Vào **/quan-tri/mau-thiep**, mục “Ảnh mẫu theo loại thiệp”: tải tối đa 12 ảnh cho mỗi loại (cưới, sinh nhật, thôi nôi, khai trương, tân gia, sự kiện). Ảnh hiện ở trang xem mẫu (ảnh bìa + album) và làm ảnh đại diện cho các mẫu trong thư viện; mỗi mẫu tự lấy một ảnh bìa khác nhau, hoặc chọn tay cho từng mẫu. Dùng ảnh tự chụp hoặc ảnh có giấy phép thương mại (Unsplash, Pexels).
 
+Khi chưa tải ảnh riêng, web dùng **bộ 48 ảnh có sẵn** trong `public/mau/` (giấy phép [Pexels](https://www.pexels.com/license/): dùng thương mại miễn phí, không bắt buộc ghi nguồn). Tên tác giả và link gốc của từng ảnh nằm trong `src/lib/samplePhotos.json`. Bộ ảnh đã được soát tay (bỏ ảnh có tên người thật hay thương hiệu trên phông). Tải lại bằng khoá Pexels miễn phí:
+
+```bash
+PEXELS_API_KEY=xxxx node scripts/tai-anh-pexels.mjs          # tải lại cả bộ
+PEXELS_API_KEY=xxxx node scripts/tai-anh-pexels.mjs cuoi     # chỉ một loại
+```
+
+Tải lại sẽ thay toàn bộ ảnh của loại đó, nên cần soát lại bằng mắt. Không ghi khoá vào code.
+
+Icon minh hoạ trong thiệp (nhẫn cưới, bánh kem, lục lạc, ruy băng, ngôi nhà, ly rượu, lịch, bản đồ, máy ảnh, phong thư, lì xì...) được vẽ riêng trong `src/components/invitation/SecIcon.tsx` và tự đổi theo màu của từng mẫu.
+
 Có thể tự xác nhận khi tiền về qua webhook SePay / Casso (xem mục bên dưới).
 
 ## Trình chiếu ảnh (/trinh-chieu)

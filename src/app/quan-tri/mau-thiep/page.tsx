@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { Eye, Loader2, Save } from "lucide-react";
-import { CATEGORIES, CATMAP, TEMPLATES, thumbPhotoFor } from "@/lib/catalog";
+import { BUILTIN_PHOTOS, CATEGORIES, CATMAP, TEMPLATES, thumbPhotoFor } from "@/lib/catalog";
 import { SamplePhotos } from "@/components/admin/SamplePhotos";
 import type { TemplateOverride } from "@/lib/types";
 import { TemplateThumb } from "@/components/invitation/TemplateThumb";
@@ -32,6 +32,7 @@ export default function Page() {
           {list.map((t) => {
             const o = s.templates[t.id] || {};
             const isNew = o.isNew ?? !!t.isNew, hidden = !!o.hidden;
+            const pool = (s.samplePhotos[t.cat] || []).length ? s.samplePhotos[t.cat]! : BUILTIN_PHOTOS[t.cat] || [];
             const popMode = o.popular === true ? "on" : o.popular === false ? "off" : "auto";
             return (
               <div key={t.id} className="card overflow-hidden" style={hidden ? { opacity: 0.55 } : undefined}>
@@ -42,11 +43,11 @@ export default function Page() {
                   <label className="flex items-center gap-2"><input type="checkbox" checked={!hidden} onChange={(e) => set(t.id, { hidden: !e.target.checked })} />Hiện trong thư viện</label>
                   <label className="flex items-center gap-2"><input type="checkbox" checked={isNew} onChange={(e) => set(t.id, { isNew: e.target.checked })} />Nhãn “Mới”</label>
                   <span className="muted text-xs">{usage[t.id] || 0} thiệp đã phát hành{isPopular(t.id, o, auto) ? " · đang hiện “Phổ biến”" : ""}</span>
-                  <select className="input !py-1 text-xs" value={o.cover === "none" ? "none" : o.cover ? String((s.samplePhotos[t.cat] || []).indexOf(o.cover)) : "auto"} aria-label={`Ảnh đại diện cho ${t.name}`}
-                    onChange={(e) => { const v = e.target.value; set(t.id, { cover: v === "auto" ? undefined : v === "none" ? "none" : (s.samplePhotos[t.cat] || [])[Number(v)] }); }}>
+                  <select className="input !py-1 text-xs" value={o.cover === "none" ? "none" : o.cover ? String(pool.indexOf(o.cover)) : "auto"} aria-label={`Ảnh đại diện cho ${t.name}`}
+                    onChange={(e) => { const v = e.target.value; set(t.id, { cover: v === "auto" ? undefined : v === "none" ? "none" : pool[Number(v)] }); }}>
                     <option value="auto">Ảnh đại diện: tự động</option>
                     <option value="none">Ảnh đại diện: hình vẽ của mẫu</option>
-                    {(s.samplePhotos[t.cat] || []).map((_, i) => <option key={i} value={i}>Ảnh đại diện: ảnh mẫu số {i + 1}</option>)}
+                    {pool.map((_, i) => <option key={i} value={i}>Ảnh đại diện: ảnh mẫu số {i + 1}</option>)}
                   </select>
                   <select className="input !py-1 text-xs" value={popMode} aria-label={`Nhãn Phổ biến cho ${t.name}`}
                     onChange={(e) => set(t.id, { popular: e.target.value === "on" ? true : e.target.value === "off" ? false : undefined })}>

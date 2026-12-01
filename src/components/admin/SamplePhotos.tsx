@@ -1,7 +1,7 @@
 "use client";
 import { useRef, useState } from "react";
 import { ArrowLeft, ImagePlus, Loader2, Trash2 } from "lucide-react";
-import { CATEGORIES } from "@/lib/catalog";
+import { BUILTIN_PHOTOS, CATEGORIES } from "@/lib/catalog";
 import type { CategoryId, SiteSettings } from "@/lib/types";
 import { getApi } from "@/lib/data";
 import { resizeImage } from "@/lib/image";
@@ -54,9 +54,19 @@ export function SamplePhotos({ s, update }: { s: SiteSettings; update: (f: (s: S
       </div>
       <div className="seg mt-4 flex-wrap">
         {CATEGORIES.map((c) => (
-          <button key={c.id} className={cat === c.id ? "on" : ""} onClick={() => setCat(c.id)}>{c.short} ({(s.samplePhotos[c.id] || []).length})</button>
+          <button key={c.id} className={cat === c.id ? "on" : ""} onClick={() => setCat(c.id)}>{c.short} ({(s.samplePhotos[c.id] || []).length || `${(BUILTIN_PHOTOS[c.id] || []).length} có sẵn`})</button>
         ))}
       </div>
+      {list.length === 0 && (BUILTIN_PHOTOS[cat] || []).length > 0 && (
+        <div className="mt-4 rounded-xl p-3 text-sm" style={{ background: "var(--soft)" }}>
+          <p>Đang dùng <b>{BUILTIN_PHOTOS[cat]!.length} ảnh có sẵn</b> (Pexels, được dùng thương mại miễn phí). Tải ảnh riêng lên thì ảnh của bạn sẽ thay thế bộ này.</p>
+          <div className="mt-3 flex gap-2 overflow-x-auto pb-1">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            {BUILTIN_PHOTOS[cat]!.map((src, i) => <img key={src} src={src} alt={`Ảnh có sẵn ${i + 1}`} className="h-24 w-16 shrink-0 rounded-lg object-cover" loading="lazy" />)}
+          </div>
+          <button className="btn btn-sm mt-2" onClick={() => setList([...(BUILTIN_PHOTOS[cat] || [])])}>Chép bộ ảnh có sẵn để sắp xếp / xoá bớt</button>
+        </div>
+      )}
       <div className="mt-4 grid grid-cols-3 gap-3 sm:grid-cols-4 lg:grid-cols-6">
         {list.map((src, i) => (
           <figure key={src + i} className="group relative aspect-[3/4] overflow-hidden rounded-xl" style={{ background: "var(--soft)" }}>

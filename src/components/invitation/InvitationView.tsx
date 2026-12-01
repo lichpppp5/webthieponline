@@ -11,6 +11,7 @@ import { Cover } from "./Cover";
 import { Ornament } from "./Ornament";
 import { Decor, Particles } from "./Decor";
 import { themeStyle } from "./theme";
+import { BtnIcon, INVITE_ICON, SecIcon } from "./SecIcon";
 
 export type ViewMode = "preview" | "sample" | "live";
 
@@ -115,6 +116,7 @@ export function InvitationView({ content: c, templateId, mode, invitationId, gue
       <Cover c={c} t={t} guest={guest?.name} photo={cover} scrollHint={mode !== "preview"} />
 
       <section className="inv-sec">
+        <SecIcon name={INVITE_ICON[t.cat]} />
         <div className="inv-k">Lời mời</div>
         {cat.two ? (
           <>
@@ -151,6 +153,7 @@ export function InvitationView({ content: c, templateId, mode, invitationId, gue
 
       {events.length > 0 && (
         <section className="inv-sec">
+          <SecIcon name="venue" />
           <h2 className="inv-h">Thời gian &amp; địa điểm</h2>
           {events.map((e, i) => {
             const d = parseISODate(e.date);
@@ -172,8 +175,8 @@ export function InvitationView({ content: c, templateId, mode, invitationId, gue
                 {e.venue && <div className="venue">{e.venue}</div>}
                 {e.address && <div className="addr">{e.address}</div>}
                 <div className="acts">
-                  {(e.venue || e.address) && <a className="inv-btn" href={mapsUrl(e)} target="_blank" rel="noopener noreferrer">Chỉ đường</a>}
-                  {cal && <a className="inv-btn" href={cal} target="_blank" rel="noopener noreferrer">Thêm vào lịch</a>}
+                  {(e.venue || e.address) && <a className="inv-btn" href={mapsUrl(e)} target="_blank" rel="noopener noreferrer"><BtnIcon name="map" /> Chỉ đường</a>}
+                  {cal && <a className="inv-btn" href={cal} target="_blank" rel="noopener noreferrer"><BtnIcon name="cal" /> Thêm vào lịch</a>}
                 </div>
               </div>
             );
@@ -184,6 +187,7 @@ export function InvitationView({ content: c, templateId, mode, invitationId, gue
 
       {e0 && (S.calendar || S.countdown) && (
         <section className="inv-sec">
+          <SecIcon name="calendar" />
           <div className="inv-k">Lưu ngày</div>
           {S.calendar && <MonthCalendar iso={e0.date} />}
           {S.countdown && <Countdown iso={e0.date} time={e0.time} />}
@@ -192,6 +196,7 @@ export function InvitationView({ content: c, templateId, mode, invitationId, gue
 
       {cat.two && S.story && c.story.length > 0 && (
         <section className="inv-sec">
+          <SecIcon name="story" />
           <h2 className="inv-h">Chuyện của chúng mình</h2>
           <div className="inv-story">
             {c.story.map((s, i) => (
@@ -203,6 +208,7 @@ export function InvitationView({ content: c, templateId, mode, invitationId, gue
 
       {S.album && (album.length > 0 || mode !== "live") && (
         <section className="inv-sec">
+          <SecIcon name="album" />
           <h2 className="inv-h">Album</h2>
           <div className={`inv-album alb-${t.album || "grid"}`}>
             {album.length > 0
@@ -219,6 +225,7 @@ export function InvitationView({ content: c, templateId, mode, invitationId, gue
 
       {S.gift && c.banks.some((b) => b.bin && b.account) && (
         <section className="inv-sec">
+          <SecIcon name="gift" />
           <h2 className="inv-h">{cat.gift}</h2>
           <p>Quét mã bằng ứng dụng ngân hàng bất kỳ.</p>
           <div className="inv-gifts">
@@ -349,6 +356,7 @@ function RsvpSection({ t, c, mode, invitationId, guest }: { t: Template; c: Invi
   const opts: [Attending, string][] = [["yes", "Sẽ đến"], ["maybe", "Chưa chắc"], ["no", "Không thể đến"]];
   return (
     <section className="inv-sec">
+      <SecIcon name="rsvp" />
       <h2 className="inv-h">Xác nhận tham dự</h2>
       <p>{cat.rsvp}</p>
       {done && !msg && <div className="inv-note">Bạn đã gửi xác nhận. Gửi lại nếu muốn đổi câu trả lời.</div>}
@@ -417,6 +425,7 @@ function WishesSection({ mode, invitationId, guestName, to }: { mode: ViewMode; 
   };
   return (
     <section className="inv-sec">
+      <SecIcon name="wishes" />
       <h2 className="inv-h">Sổ lưu bút</h2>
       <p>Gửi vài lời chúc tới {to}.</p>
       <form className="inv-form" onSubmit={submit}>

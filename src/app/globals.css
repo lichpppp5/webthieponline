@@ -69,6 +69,16 @@ h1, h2, h3 { text-wrap: balance; }
 @keyframes invbob { 50% { transform: translateY(5px); } }
 .inv-sec { padding: 48px 24px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 14px; }
 .inv-sec + .inv-sec { border-top: 1px solid var(--t-line); }
+/* Icon minh hoạ của từng mục trong thiệp (SecIcon.tsx), theo màu của mẫu */
+.inv-ico { display: block; margin: 0 auto -4px; overflow: visible; }
+.inv-ico .bg { fill: color-mix(in srgb, var(--t-accent) 9%, transparent); stroke: color-mix(in srgb, var(--t-gold) 45%, transparent); stroke-width: 1; stroke-dasharray: 2 3; }
+.inv-ico .s { fill: none; stroke: var(--t-accent); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.inv-ico .s.thin { stroke-width: 1.5; opacity: .75; }
+.inv-ico .g { fill: var(--t-gold); }
+.inv-ico .p { stroke: var(--t-paper); stroke-linecap: round; stroke-linejoin: round; }
+.inv-sec.sec-in .inv-ico, .inv-sec:not(.sec-wait) .inv-ico { animation: icoPop .7s cubic-bezier(.2,.9,.3,1.3) both; }
+@keyframes icoPop { from { transform: scale(.6) rotate(-8deg); opacity: 0 } to { transform: none; opacity: 1 } }
+@media (prefers-reduced-motion: reduce) { .inv-ico { animation: none !important; } }
 .inv-h { font-family: var(--t-script); font-size: 40px; color: var(--t-accent); margin: 0; line-height: 1.1; font-weight: 400; }
 .inv-k { font-size: 11px; letter-spacing: .24em; text-transform: uppercase; color: var(--t-muted); }
 .inv-fam { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; width: 100%; max-width: 420px; }
