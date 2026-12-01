@@ -89,6 +89,10 @@ PEXELS_API_KEY=xxxx node scripts/tai-anh-pexels.mjs --them tangia 8 "asian famil
 
 Không chạy chế độ tải lại cả bộ (`node scripts/tai-anh-pexels.mjs`) trừ khi muốn làm lại từ đầu: lệnh đó xoá bộ ảnh đã soát và các mẫu sẽ trỏ sai ảnh. Không ghi khoá vào code.
 
+## Kiểu trang (phần thân thiệp)
+
+Bìa có nhiều bố cục; phần thân thiệp (từ lời mời trở xuống) có 8 **kiểu trang** khác nhau về tiêu đề, khung giờ tiệc, lịch, đếm ngược, album, nút và đường phân cách: Kính trong suốt (`glass`), Giấy cổ điển (`classic`), Tối giản Hàn Quốc (`minimal`), Tạp chí (`editorial`), Truyền thống đỏ vàng (`lacquer`, chữ 囍 cho thiệp cưới, 福 cho dịp khác), Sang trọng đen vàng (`luxe`), Scrapbook vintage (`vintage`), Vui nhộn trẻ em (`playful`). Mỗi mẫu chọn kiểu ở trường `skin` trong `src/lib/catalog.ts` (CSS trong `globals.css`, mục "KIỂU TRANG"). Thư viện có bộ lọc "Kiểu trang". Nền ảnh mờ mặc định bật cho kiểu Kính; khách tự bật/tắt trong trình soạn.
+
 ## Căn chỉnh ảnh trong trình soạn thiệp
 
 Ở mục **Ảnh** của trình soạn, bấm vào một ảnh để mở hộp căn chỉnh: kéo để dời ảnh, cuộn chuột / chụm hai ngón / thanh trượt để phóng to thu nhỏ (100–300%), xem trước theo khung bìa dọc, 3:4 hoặc vuông, có lưới chia ba. Vị trí lưu ngay trong đường dẫn ảnh (`anh.jpg#x=50&y=30&z=1.2`, xem `src/lib/photo.ts`) nên áp dụng cho mọi khung ảnh trong thiệp (bìa, album); ảnh cũ không có thông tin này vẫn hiển thị như trước.

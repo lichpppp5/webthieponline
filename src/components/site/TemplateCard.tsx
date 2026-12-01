@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Eye, PenLine } from "lucide-react";
-import { CATMAP, type Template } from "@/lib/catalog";
+import { CATMAP, SKINS, type Template } from "@/lib/catalog";
 import { Reveal } from "./Reveal";
 import { TemplateThumb } from "@/components/invitation/TemplateThumb";
 
@@ -24,6 +24,7 @@ export function TemplateCard({ t, i = 0 }: { t: Template; i?: number }) {
       <div className="text-center">
         <h3 className="font-display text-[17px] font-semibold leading-tight">{t.name}</h3>
         <p className="muted mt-0.5 text-[12.5px]">{CATMAP[t.cat].short} · {t.style}</p>
+        <span className="tpl-skin">{SKINS.find(([k]) => k === (t.skin || "soft"))?.[1]}</span>
       </div>
     </Reveal>
   );

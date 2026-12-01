@@ -1,7 +1,7 @@
 "use client";
 import { useMemo, useRef, useState, type ReactNode } from "react";
 import { ChevronDown, Search, X } from "lucide-react";
-import { CATEGORIES, TEMPLATES, TONES, isTemplateHidden, type Effect, type Template } from "@/lib/catalog";
+import { CATEGORIES, SKINS, TEMPLATES, TONES, isTemplateHidden, type Effect, type Template } from "@/lib/catalog";
 import { TemplateCard } from "./TemplateCard";
 import { stripVN } from "@/lib/format";
 import { useSettings } from "@/lib/useSettings";
@@ -27,6 +27,7 @@ function FilterPill({ label, value, onChange, children, active }: { label: strin
 export function TemplateGallery({ initialCat }: { initialCat: string }) {
   const [cat, setCat] = useState(CATEGORIES.some((c) => c.id === initialCat) ? initialCat : "all");
   const [style, setStyle] = useState("all");
+  const [skin, setSkin] = useState("all");
   const [tone, setTone] = useState("all");
   const [mark, setMark] = useState("all");
   const [effect, setEffect] = useState("all");
@@ -52,17 +53,18 @@ export function TemplateGallery({ initialCat }: { initialCat: string }) {
     const nq = stripVN(q).toLowerCase();
     const out = inCat.filter((t: Template) =>
       (style === "all" || t.style === style) &&
+      (skin === "all" || (t.skin || "soft") === skin) &&
       (tone === "all" || t.tone === tone) &&
       (mark === "all" || (mark === "new" ? t.isNew : t.popular)) &&
       (effect === "all" || (t.effect || "none") === effect) &&
       (opening === "all" || (t.opening || "seal") === opening) &&
-      (!nq || stripVN(`${t.name} ${t.style} ${t.tone || ""}`).toLowerCase().includes(nq)),
+      (!nq || stripVN(`${t.name} ${t.style} ${t.tone || ""} ${SKINS.find(([k]) => k === (t.skin || "soft"))?.[1] || ""}`).toLowerCase().includes(nq)),
     );
     if (sort === "name") return [...out].sort((a, b) => a.name.localeCompare(b.name, "vi"));
     // Nổi bật: mẫu được dùng thật nhiều hơn đứng trước, sau đó tới mẫu mới.
     const score = (t: Template & { uses?: number }) => (sort === "new" ? (t.isNew ? 1e6 : 0) + (t.uses || 0) : (t.popular ? 1e6 : 0) + (t.uses || 0) * 10 + (t.isNew ? 1 : 0));
     return [...out].sort((a, b) => score(b) - score(a));
-  }, [inCat, style, tone, mark, effect, opening, sort, q]);
+  }, [inCat, style, skin, tone, mark, effect, opening, sort, q]);
 
   const setCatUrl = (c: string) => {
     setCat(c); setStyle("all"); setTone("all");
@@ -70,8 +72,8 @@ export function TemplateGallery({ initialCat }: { initialCat: string }) {
     c === "all" ? u.searchParams.delete("loai") : u.searchParams.set("loai", c);
     window.history.replaceState(null, "", u);
   };
-  const filtered = cat !== "all" || style !== "all" || tone !== "all" || mark !== "all" || effect !== "all" || opening !== "all" || !!q;
-  const reset = () => { setCatUrl("all"); setMark("all"); setEffect("all"); setOpening("all"); setQ(""); setSearchOpen(false); };
+  const filtered = cat !== "all" || style !== "all" || skin !== "all" || tone !== "all" || mark !== "all" || effect !== "all" || opening !== "all" || !!q;
+  const reset = () => { setCatUrl("all"); setSkin("all"); setMark("all"); setEffect("all"); setOpening("all"); setQ(""); setSearchOpen(false); };
 
   return (
     <>
@@ -92,6 +94,10 @@ export function TemplateGallery({ initialCat }: { initialCat: string }) {
           <FilterPill label="Loại thiệp" value={cat} onChange={setCatUrl} active={cat !== "all"}>
             <option value="all">Tất cả</option>
             {CATEGORIES.map((c) => <option key={c.id} value={c.id}>{c.short} ({ALL.filter((t) => t.cat === c.id).length})</option>)}
+          </FilterPill>
+          <FilterPill label="Kiểu trang" value={skin} onChange={setSkin} active={skin !== "all"}>
+            <option value="all">Tất cả</option>
+            {SKINS.filter(([k]) => inCat.some((t) => (t.skin || "soft") === k)).map(([k, v]) => <option key={k} value={k}>{v} ({inCat.filter((t) => (t.skin || "soft") === k).length})</option>)}
           </FilterPill>
           <FilterPill label="Phong cách" value={style} onChange={setStyle} active={style !== "all"}>
             <option value="all">Tất cả</option>

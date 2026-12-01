@@ -12,7 +12,7 @@ import { Ornament } from "./Ornament";
 import { Decor, Particles } from "./Decor";
 import { themeStyle } from "./theme";
 import { photoBg, photoSrc } from "@/lib/photo";
-import { BtnIcon, INVITE_ICON, SecIcon } from "./SecIcon";
+import { BtnIcon, INVITE_ICON, SecHead } from "./SecIcon";
 import { Glow } from "./Glow";
 
 export type ViewMode = "preview" | "sample" | "live";
@@ -64,10 +64,15 @@ export function InvitationView({ content: c, templateId, mode, invitationId, gue
   };
 
   const names = cat.two ? `${c.name1} & ${c.name2}` : c.name1;
+  // Số thứ tự các mục đang hiện (kiểu trang Tạp chí hiển thị 01, 02…)
+  const order = ["invite", events.length > 0 && "events", e0 && (S.calendar || S.countdown) && "save", cat.two && S.story && c.story.length > 0 && "story",
+    S.album && (album.length > 0 || mode !== "live") && "album", S.rsvp && "rsvp", S.wishes && "wishes", S.gift && c.banks.some((b) => b.bin && b.account) && "gift"].filter(Boolean) as string[];
+  const no = (k: string) => order.indexOf(k) + 1;
+  const glass = S.backdrop ?? t.skin === "glass";
 
   return (
-    <article ref={rootRef} className={`inv tx-${t.texture || "none"}${opened ? " is-open" : ""}${S.backdrop !== false ? " glass" : ""}`} style={themeStyle(t)}>
-      {S.backdrop !== false && <Backdrop photo={photos[1] || photos[0]} />}
+    <article ref={rootRef} className={`inv tx-${t.texture || "none"} skin-${t.skin || "soft"} cat-${t.cat}${opened ? " is-open" : ""}${glass ? " glass" : ""}`} style={themeStyle(t)}>
+      {glass && <Backdrop photo={photos[1] || photos[0]} />}
       {mode === "sample" && <div className="inv-banner">Thiệp mẫu · nội dung minh họa</div>}
 
       {withEnvelope && opener === "seal" && (
@@ -120,8 +125,7 @@ export function InvitationView({ content: c, templateId, mode, invitationId, gue
       <Cover c={c} t={t} guest={guest?.name} photo={cover} scrollHint={mode !== "preview"} />
 
       <section className="inv-sec">
-        <SecIcon name={INVITE_ICON[t.cat]} />
-        <div className="inv-k">Lời mời</div>
+        <SecHead icon={INVITE_ICON[t.cat]} n={no("invite")} en="Invitation" small>Lời mời</SecHead>
         {cat.two ? (
           <>
             {(c.families.a.father || c.families.a.mother || c.families.b.father || c.families.b.mother) && (
@@ -157,8 +161,7 @@ export function InvitationView({ content: c, templateId, mode, invitationId, gue
 
       {events.length > 0 && (
         <section className="inv-sec">
-          <SecIcon name="venue" />
-          <h2 className="inv-h">Thời gian &amp; địa điểm</h2>
+          <SecHead icon="venue" n={no("events")} en="When & Where">Thời gian &amp; địa điểm</SecHead>
           {events.map((e, i) => {
             const d = parseISODate(e.date);
             const cal = googleCalendarUrl(`${e.title} · ${names}`, e.date, e.time, [e.venue, e.address].filter(Boolean).join(", "), eyebrow);
@@ -191,8 +194,7 @@ export function InvitationView({ content: c, templateId, mode, invitationId, gue
 
       {e0 && (S.calendar || S.countdown) && (
         <section className="inv-sec">
-          <SecIcon name="calendar" />
-          <div className="inv-k">Lưu ngày</div>
+          <SecHead icon="calendar" n={no("save")} en="Save the Date" small>Lưu ngày</SecHead>
           {S.calendar && <MonthCalendar iso={e0.date} />}
           {S.countdown && <Countdown iso={e0.date} time={e0.time} />}
         </section>
@@ -200,8 +202,7 @@ export function InvitationView({ content: c, templateId, mode, invitationId, gue
 
       {cat.two && S.story && c.story.length > 0 && (
         <section className="inv-sec">
-          <SecIcon name="story" />
-          <h2 className="inv-h">Chuyện của chúng mình</h2>
+          <SecHead icon="story" n={no("story")} en="Our Story">Chuyện của chúng mình</SecHead>
           <div className="inv-story">
             {c.story.map((s, i) => (
               <div key={i}><small>{s.date}</small><b>{s.title}</b><p>{s.text}</p></div>
@@ -212,8 +213,7 @@ export function InvitationView({ content: c, templateId, mode, invitationId, gue
 
       {S.album && (album.length > 0 || mode !== "live") && (
         <section className="inv-sec">
-          <SecIcon name="album" />
-          <h2 className="inv-h">Album</h2>
+          <SecHead icon="album" n={no("album")} en="Gallery">Album</SecHead>
           <div className={`inv-album alb-${t.album || "grid"}`}>
             {album.length > 0
               ? album.map((p, i) => <button key={i} className="a" onClick={() => setLightbox(p)} aria-label={`Xem ảnh ${i + 1}`}><span className="a-ph" style={photoBg(p)} /></button>)
@@ -224,13 +224,12 @@ export function InvitationView({ content: c, templateId, mode, invitationId, gue
         </section>
       )}
 
-      {S.rsvp && <RsvpSection t={t} c={c} mode={mode} invitationId={invitationId} guest={guest} />}
-      {S.wishes && <WishesSection mode={mode} invitationId={invitationId} guestName={guest?.name} to={cat.wishTo} />}
+      {S.rsvp && <RsvpSection t={t} c={c} mode={mode} invitationId={invitationId} guest={guest} n={no("rsvp")} />}
+      {S.wishes && <WishesSection mode={mode} invitationId={invitationId} guestName={guest?.name} to={cat.wishTo} n={no("wishes")} />}
 
       {S.gift && c.banks.some((b) => b.bin && b.account) && (
         <section className="inv-sec">
-          <SecIcon name="gift" />
-          <h2 className="inv-h">{cat.gift}</h2>
+          <SecHead icon="gift" n={no("gift")} en={cat.two ? "Wedding Gift" : "Gift"}>{cat.gift}</SecHead>
           <p>Quét mã bằng ứng dụng ngân hàng bất kỳ.</p>
           <div className="inv-gifts">
             {c.banks.filter((b) => b.bin && b.account).map((b, i) => (
@@ -326,7 +325,7 @@ function GiftCard({ label, bin, account, holder, note }: { label: string; bin: s
   );
 }
 
-function RsvpSection({ t, c, mode, invitationId, guest }: { t: Template; c: InvitationContent; mode: ViewMode; invitationId?: string; guest?: { id: string; name: string } | null }) {
+function RsvpSection({ t, c, mode, invitationId, guest, n }: { t: Template; c: InvitationContent; mode: ViewMode; invitationId?: string; guest?: { id: string; name: string } | null; n: number }) {
   const cat = CATMAP[t.cat];
   const [name, setName] = useState(guest?.name || "");
   const [att, setAtt] = useState<Attending>("yes");
@@ -361,8 +360,7 @@ function RsvpSection({ t, c, mode, invitationId, guest }: { t: Template; c: Invi
   const opts: [Attending, string][] = [["yes", "Sẽ đến"], ["maybe", "Chưa chắc"], ["no", "Không thể đến"]];
   return (
     <section className="inv-sec">
-      <SecIcon name="rsvp" />
-      <h2 className="inv-h">Xác nhận tham dự</h2>
+      <SecHead icon="rsvp" n={n} en="RSVP">Xác nhận tham dự</SecHead>
       <p>{cat.rsvp}</p>
       {done && !msg && <div className="inv-note">Bạn đã gửi xác nhận. Gửi lại nếu muốn đổi câu trả lời.</div>}
       <form className="inv-form" onSubmit={submit}>
@@ -400,7 +398,7 @@ const SAMPLE_WISHES: Wish[] = [
   { id: "s2", invitation_id: "", name: "Đức & Mai", message: "Mừng ngày vui của hai bạn. Hẹn gặp ở tiệc!", hidden: false, created_at: "" },
 ];
 
-function WishesSection({ mode, invitationId, guestName, to }: { mode: ViewMode; invitationId?: string; guestName?: string; to: string }) {
+function WishesSection({ mode, invitationId, guestName, to, n }: { mode: ViewMode; invitationId?: string; guestName?: string; to: string; n: number }) {
   const [list, setList] = useState<Wish[]>(mode === "live" ? [] : SAMPLE_WISHES);
   const [name, setName] = useState(guestName || "");
   const [text, setText] = useState("");
@@ -430,8 +428,7 @@ function WishesSection({ mode, invitationId, guestName, to }: { mode: ViewMode; 
   };
   return (
     <section className="inv-sec">
-      <SecIcon name="wishes" />
-      <h2 className="inv-h">Sổ lưu bút</h2>
+      <SecHead icon="wishes" n={n} en="Wishes">Sổ lưu bút</SecHead>
       <p>Gửi vài lời chúc tới {to}.</p>
       <form className="inv-form" onSubmit={submit}>
         <input required maxLength={100} placeholder="Tên của bạn" value={name} onChange={(e) => setName(e.target.value)} aria-label="Tên của bạn" />

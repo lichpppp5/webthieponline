@@ -324,7 +324,7 @@ export function Editor({ initial, templateId }: { initial?: Invitation; template
               {([
                 ["envelope", "Phong bì mở thiệp"], ["calendar", "Lịch tháng"], ["countdown", "Đếm ngược"], ...(cat.two ? [["story", "Chuyện tình yêu"]] : []),
                 ["album", "Album ảnh"], ["rsvp", "Xác nhận tham dự"], ["wishes", "Sổ lưu bút"], ["gift", cat.gift], ["backdrop", "Nền ảnh mờ trong suốt"],
-              ] as [keyof SectionToggles, string][]).map(([k, l]) => <Toggle key={k} id={`show-${k}`} label={l} checked={c.show[k]} onChange={(v) => upShow(k, v)} />)}
+              ] as [keyof SectionToggles, string][]).map(([k, l]) => <Toggle key={k} id={`show-${k}`} label={l} checked={c.show[k] ?? (k === "backdrop" && t.skin === "glass")} onChange={(v) => upShow(k, v)} />)}
             </div>
           </Panel>
 

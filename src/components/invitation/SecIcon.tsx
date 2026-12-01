@@ -96,6 +96,22 @@ export function SecIcon({ name, size = 58 }: { name: IconName; size?: number }) 
   );
 }
 
+/**
+ * Tiêu đề một mục: icon + số thứ tự + nhãn tiếng Anh + tiêu đề + hoạ tiết.
+ * Mặc định chỉ hiện icon và tiêu đề; mỗi kiểu trang (skin-*) quyết định hiện thêm phần nào.
+ */
+export function SecHead({ icon, n, en, small, children }: { icon: IconName; n: number; en: string; small?: boolean; children: React.ReactNode }) {
+  return (
+    <div className="sh">
+      <SecIcon name={icon} />
+      <span className="sh-n" aria-hidden="true">{String(n).padStart(2, "0")}</span>
+      <span className="sh-en" aria-hidden="true">{en}</span>
+      {small ? <div className="inv-k">{children}</div> : <h2 className="inv-h">{children}</h2>}
+      <span className="sh-orn" aria-hidden="true" />
+    </div>
+  );
+}
+
 /** Icon nhỏ trong nút (chỉ đường, thêm vào lịch). */
 export function BtnIcon({ name }: { name: "map" | "cal" }) {
   return (
