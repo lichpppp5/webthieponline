@@ -27,6 +27,7 @@ interface Props {
 export function InvitationView({ content: c, templateId, mode, invitationId, guest, showBrand = true }: Props) {
   const t = getTemplate(templateId);
   const cat = CATMAP[t.cat];
+  const eyebrow = t.eyebrow || cat.eyebrow;
   const S = c.show;
   const events = c.events.filter((e) => e.title || e.date || e.venue);
   const e0 = events.find((e) => parseISODate(e.date));
@@ -69,7 +70,7 @@ export function InvitationView({ content: c, templateId, mode, invitationId, gue
       {withEnvelope && opener === "seal" && (
         <div className={`inv-env${opened ? " gone" : ""}`} aria-hidden={opened}>
           <Ornament kind={t.orn} />
-          <div className="inv-eyebrow">{cat.eyebrow}</div>
+          <div className="inv-eyebrow">{eyebrow}</div>
           <div className="inv-names" style={{ fontSize: 46 }}>{names}</div>
           {guest && <div className="inv-greet">Gửi <b>{guest.name}</b></div>}
           <button className="seal" onClick={open} aria-label="Mở thiệp">Mở</button>
@@ -80,7 +81,7 @@ export function InvitationView({ content: c, templateId, mode, invitationId, gue
       {withEnvelope && opener === "envelope" && (
         <div className={`inv-env op-envelope${opening ? " opening" : ""}${opened ? " gone" : ""}`} aria-hidden={opened}>
           <Particles kind={t.effect} t={t} count={12} />
-          <div className="inv-eyebrow">{cat.eyebrow}</div>
+          <div className="inv-eyebrow">{eyebrow}</div>
           <div className="envl">
             <div className="envl-back" />
             <div className="envl-letter">
@@ -104,7 +105,7 @@ export function InvitationView({ content: c, templateId, mode, invitationId, gue
           <div className="cur-valance" />
           <div className="cur-center">
             <Ornament kind={t.orn} />
-            <div className="inv-eyebrow">{cat.eyebrow}</div>
+            <div className="inv-eyebrow">{eyebrow}</div>
             <div className="inv-names" style={{ fontSize: 46 }}>{names}</div>
             {guest && <div className="inv-greet">Gửi <b>{guest.name}</b></div>}
             <button className="seal" onClick={open} aria-label="Mở thiệp" disabled={opening}>Mở</button>
@@ -157,7 +158,7 @@ export function InvitationView({ content: c, templateId, mode, invitationId, gue
           <h2 className="inv-h">Thời gian &amp; địa điểm</h2>
           {events.map((e, i) => {
             const d = parseISODate(e.date);
-            const cal = googleCalendarUrl(`${e.title} · ${names}`, e.date, e.time, [e.venue, e.address].filter(Boolean).join(", "), cat.eyebrow);
+            const cal = googleCalendarUrl(`${e.title} · ${names}`, e.date, e.time, [e.venue, e.address].filter(Boolean).join(", "), eyebrow);
             return (
               <div className="inv-ev" key={i}>
                 <h4>{e.title}</h4>

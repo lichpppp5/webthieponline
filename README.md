@@ -79,7 +79,7 @@ Mỗi đơn mới: bot nhắn mã đơn, email, gói, số tiền, kèm nút **�
 
 Vào **/quan-tri/mau-thiep**, mục “Ảnh mẫu theo loại thiệp”: tải tối đa 12 ảnh cho mỗi loại (cưới, sinh nhật, thôi nôi, khai trương, tân gia, sự kiện). Ảnh hiện ở trang xem mẫu (ảnh bìa + album) và làm ảnh đại diện cho các mẫu trong thư viện; mỗi mẫu tự lấy một ảnh bìa khác nhau, hoặc chọn tay cho từng mẫu. Dùng ảnh tự chụp hoặc ảnh có giấy phép thương mại (Unsplash, Pexels).
 
-Khi chưa tải ảnh riêng, web dùng **bộ 74 ảnh có sẵn** trong `public/mau/` (giấy phép [Pexels](https://www.pexels.com/license/): dùng thương mại miễn phí, không bắt buộc ghi nguồn). Tên tác giả và link gốc của từng ảnh nằm trong `src/lib/samplePhotos.json`. Bộ ảnh đã được soát tay (bỏ ảnh có tên người thật hay thương hiệu trên phông). Tải lại bằng khoá Pexels miễn phí:
+Khi chưa tải ảnh riêng, web dùng **bộ 104 ảnh có sẵn** trong `public/mau/` (giấy phép [Pexels](https://www.pexels.com/license/): dùng thương mại miễn phí, không bắt buộc ghi nguồn). Tên tác giả và link gốc của từng ảnh nằm trong `src/lib/samplePhotos.json`. Bộ ảnh đã được soát tay (bỏ ảnh có tên người thật hay thương hiệu trên phông). Tải lại bằng khoá Pexels miễn phí:
 
 ```bash
 PEXELS_API_KEY=xxxx node scripts/tai-anh-pexels.mjs          # tải lại cả bộ

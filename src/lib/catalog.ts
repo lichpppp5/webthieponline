@@ -89,6 +89,8 @@ export interface Template {
   popular?: boolean;
   /** Mẫu thế hệ cũ: ẩn khỏi thư viện (quản trị bật lại được), thiệp đã tạo bằng mẫu này vẫn hoạt động. */
   legacy?: boolean;
+  /** Dòng chữ nhỏ trên bìa thay cho dòng mặc định của loại thiệp (ví dụ "Kính mời dự lễ mừng thọ"). */
+  eyebrow?: string;
   /** Ảnh minh hoạ chọn riêng cho mẫu (ảnh đầu là ảnh bìa), ưu tiên hơn ảnh chung của loại thiệp. */
   photos?: string[];
 }
@@ -171,6 +173,43 @@ export const TEMPLATES: Template[] = [
     cover: "#10233d", coverInk: "#ffffff", paper: "#ffffff", ink: "#10233d", muted: "#64748b", accent: "#1d5fbf", onAccent: "#ffffff", gold: "#ffffff", line: "#e2e8f0", card: "#f8fafc" },
   { id: "tat-nien", name: "Tất Niên", cat: "sukien", style: "Tết · mùa xuân", orn: "blossom", isNew: true, tone: "Đỏ", layout: "lacquer", decor: "none", texture: "silk", effect: "blossom", opening: "curtain", album: "grid", photos: ["/mau/sukien/7.jpg", "/mau/sukien/10.jpg", "/mau/sukien/2.jpg", "/mau/sukien/6.jpg", "/mau/sukien/5.jpg"],
     disp: "'Playfair Display'", script: "'Great Vibes'", body: "'Be Vietnam Pro'",
+    cover: "radial-gradient(120% 85% at 50% 0%,#c3202f,#760b17)", coverInk: "#f7dc9c", paper: "#fff8f0", ink: "#5d1219", muted: "#93685a", accent: "#b3162a", onAccent: "#fff2d8", gold: "#e7bf6c", line: "#f0d9c2", card: "#fffcf6" },
+  /* ===== Thêm mẫu sinh nhật, mừng thọ, thôi nôi, đầy tháng (12/2026) ===== */
+  { id: "mung-tho", eyebrow: "Kính mời dự lễ mừng thọ", name: "Mừng Thọ", cat: "sinhnhat", style: "Mừng thọ", orn: "lotus", isNew: true, tone: "Đỏ", layout: "lacquer", decor: "none", texture: "silk", effect: "blossom", opening: "curtain", album: "grid", photos: ["/mau/sinhnhat/14.jpg", "/mau/sinhnhat/13.jpg", "/mau/sinhnhat/21.jpg", "/mau/sinhnhat/22.jpg"],
+    disp: "'Playfair Display'", script: "'Great Vibes'", body: "'Lora'",
+    cover: "radial-gradient(120% 85% at 50% 0%,#c3202f,#760b17)", coverInk: "#f7dc9c", paper: "#fff8f0", ink: "#5d1219", muted: "#93685a", accent: "#b3162a", onAccent: "#fff2d8", gold: "#e7bf6c", line: "#f0d9c2", card: "#fffcf6" },
+  { id: "phuc-tho", eyebrow: "Kính mời dự lễ mừng thọ", name: "Phúc Thọ", cat: "sinhnhat", style: "Mừng thọ", orn: "lotus", isNew: true, tone: "Be", layout: "korean", decor: "none", texture: "silk", effect: "none", opening: "envelope", album: "grid", photos: ["/mau/sinhnhat/21.jpg", "/mau/sinhnhat/22.jpg", "/mau/sinhnhat/13.jpg", "/mau/sinhnhat/14.jpg"],
+    disp: "'Playfair Display'", script: "'Great Vibes'", body: "'Lora'",
+    cover: "#fbf6ec", coverInk: "#4a3420", paper: "#fbf6ec", ink: "#4a3420", muted: "#8e7862", accent: "#a8742f", onAccent: "#ffffff", gold: "#d4a95c", line: "#eee2cd", card: "#fffbf3" },
+  { id: "hong-phan", name: "Hồng Phấn", cat: "sinhnhat", style: "Ảnh tràn bìa", orn: "cake", isNew: true, tone: "Hồng", layout: "hero", decor: "none", effect: "hearts", opening: "envelope", album: "polaroid", photos: ["/mau/sinhnhat/9.jpg", "/mau/sinhnhat/16.jpg", "/mau/sinhnhat/24.jpg", "/mau/sinhnhat/2.jpg"],
+    disp: "'Cormorant Garamond'", script: "'Great Vibes'", body: "'Be Vietnam Pro'",
+    cover: "#5a2a3c", coverInk: "#ffffff", paper: "#fff7f9", ink: "#5e3442", muted: "#a07d88", accent: "#d65f86", onAccent: "#ffffff", gold: "#ffd1de", line: "#f5e1e6", card: "#ffffff" },
+  { id: "be-yeu", name: "Bé Yêu", cat: "sinhnhat", style: "Trẻ em", orn: "balloon", isNew: true, tone: "Xanh dương", layout: "korean", decor: "none", effect: "confetti", opening: "envelope", album: "polaroid", photos: ["/mau/sinhnhat/17.jpg", "/mau/sinhnhat/11.jpg", "/mau/sinhnhat/19.jpg", "/mau/sinhnhat/4.jpg"],
+    disp: "'Baloo 2'", script: "'Dancing Script'", body: "'Be Vietnam Pro'",
+    cover: "#f4f8ff", coverInk: "#2c3f6e", paper: "#f4f8ff", ink: "#2c3f6e", muted: "#6c7ea3", accent: "#5b7ff0", onAccent: "#ffffff", gold: "#ffc94d", line: "#dde6f7", card: "#ffffff" },
+  { id: "dem-tiec", name: "Đêm Tiệc", cat: "sinhnhat", style: "Tiệc đêm", orn: "star", isNew: true, tone: "Tím", layout: "filmstrip", decor: "none", effect: "sparkle", opening: "curtain", album: "polaroid", photos: ["/mau/sinhnhat/20.jpg", "/mau/sinhnhat/12.jpg", "/mau/sinhnhat/23.jpg", "/mau/sinhnhat/15.jpg"],
+    disp: "'Playfair Display'", script: "'Great Vibes'", body: "'Be Vietnam Pro'",
+    cover: "radial-gradient(120% 85% at 50% 0%,#2b1748,#0e0a1a)", coverInk: "#f6e9ff", paper: "#120e1d", ink: "#f1e8ff", muted: "#a99cc0", accent: "#ff4fb3", onAccent: "#ffffff", gold: "#ff8fd0", line: "#2c2342", card: "#1a1528" },
+  { id: "bong-xanh", name: "Bóng Xanh", cat: "sinhnhat", style: "Tạp chí", orn: "balloon", isNew: true, tone: "Xanh dương", layout: "magazine", decor: "none", effect: "confetti", opening: "envelope", album: "polaroid", photos: ["/mau/sinhnhat/10.jpg", "/mau/sinhnhat/11.jpg", "/mau/sinhnhat/18.jpg", "/mau/sinhnhat/19.jpg"],
+    disp: "'Baloo 2'", script: "'Dancing Script'", body: "'Be Vietnam Pro'",
+    cover: "#22345c", coverInk: "#ffffff", paper: "#f6f9ff", ink: "#22345c", muted: "#6c7ea3", accent: "#3f6fd8", onAccent: "#ffffff", gold: "#ffffff", line: "#dde6f7", card: "#ffffff" },
+  { id: "day-thang", eyebrow: "Mừng bé đầy tháng", name: "Đầy Tháng", cat: "thoinoi", style: "Sơ sinh", orn: "cloud", isNew: true, tone: "Trắng", layout: "korean", decor: "none", texture: "linen", effect: "none", opening: "envelope", album: "slider", photos: ["/mau/thoinoi/9.jpg", "/mau/thoinoi/18.jpg", "/mau/thoinoi/21.jpg", "/mau/thoinoi/12.jpg"],
+    disp: "'Cormorant Garamond'", script: "'Great Vibes'", body: "'Be Vietnam Pro'",
+    cover: "#faf7f2", coverInk: "#4a3e36", paper: "#faf7f2", ink: "#4a3e36", muted: "#8f8378", accent: "#b89068", onAccent: "#ffffff", gold: "#e3c8a6", line: "#ece5db", card: "#ffffff" },
+  { id: "hoang-tu-nho", name: "Hoàng Tử Nhỏ", cat: "thoinoi", style: "Bé trai", orn: "star", isNew: true, tone: "Xanh dương", layout: "hero", decor: "none", effect: "snow", opening: "envelope", album: "polaroid", photos: ["/mau/thoinoi/11.jpg", "/mau/thoinoi/13.jpg", "/mau/thoinoi/17.jpg", "/mau/thoinoi/5.jpg"],
+    disp: "'Playfair Display'", script: "'Great Vibes'", body: "'Be Vietnam Pro'",
+    cover: "#18304f", coverInk: "#ffffff", paper: "#f5f9ff", ink: "#1f3654", muted: "#6c84a3", accent: "#3c78c4", onAccent: "#ffffff", gold: "#f5cf6b", line: "#dce7f5", card: "#ffffff" },
+  { id: "cong-chua", name: "Công Chúa Nhỏ", cat: "thoinoi", style: "Bé gái", orn: "blossom", isNew: true, tone: "Hồng", layout: "hero", decor: "none", effect: "blossom", opening: "envelope", album: "polaroid", photos: ["/mau/thoinoi/22.jpg", "/mau/thoinoi/15.jpg", "/mau/thoinoi/14.jpg", "/mau/thoinoi/7.jpg"],
+    disp: "'Cormorant Garamond'", script: "'Great Vibes'", body: "'Be Vietnam Pro'",
+    cover: "#5c3346", coverInk: "#ffffff", paper: "#fff8fa", ink: "#5c3346", muted: "#a5808e", accent: "#e0749a", onAccent: "#ffffff", gold: "#ffd6e2", line: "#f8e1e8", card: "#ffffff" },
+  { id: "me-va-be", name: "Mẹ Và Bé", cat: "thoinoi", style: "Gia đình", orn: "blossom", isNew: true, tone: "Hồng", layout: "korean", decor: "none", effect: "hearts", opening: "envelope", album: "polaroid", photos: ["/mau/thoinoi/20.jpg", "/mau/thoinoi/14.jpg", "/mau/thoinoi/7.jpg", "/mau/thoinoi/2.jpg"],
+    disp: "'Baloo 2'", script: "'Dancing Script'", body: "'Be Vietnam Pro'",
+    cover: "#fff7f6", coverInk: "#6a3d45", paper: "#fff7f6", ink: "#6a3d45", muted: "#a5838a", accent: "#e07a86", onAccent: "#ffffff", gold: "#f7c26b", line: "#f6e2e2", card: "#ffffff" },
+  { id: "tuoi-len-mot", name: "Tuổi Lên Một", cat: "thoinoi", style: "Tạp chí", orn: "star", isNew: true, tone: "Xanh lá", layout: "magazine", decor: "none", effect: "confetti", opening: "envelope", album: "polaroid", photos: ["/mau/thoinoi/17.jpg", "/mau/thoinoi/15.jpg", "/mau/thoinoi/13.jpg", "/mau/thoinoi/22.jpg"],
+    disp: "'Baloo 2'", script: "'Dancing Script'", body: "'Be Vietnam Pro'",
+    cover: "#2b4430", coverInk: "#ffffff", paper: "#f6f9f4", ink: "#2b4430", muted: "#6c7f6f", accent: "#4f8a5c", onAccent: "#ffffff", gold: "#ffffff", line: "#dfe8dc", card: "#ffffff" },
+  { id: "loc-xuan", name: "Lộc Xuân", cat: "thoinoi", style: "Truyền thống", orn: "star", isNew: true, tone: "Đỏ", layout: "lacquer", decor: "none", texture: "silk", effect: "blossom", opening: "curtain", album: "grid", photos: ["/mau/thoinoi/11.jpg", "/mau/thoinoi/7.jpg", "/mau/thoinoi/2.jpg", "/mau/thoinoi/20.jpg"],
+    disp: "'Baloo 2'", script: "'Dancing Script'", body: "'Be Vietnam Pro'",
     cover: "radial-gradient(120% 85% at 50% 0%,#c3202f,#760b17)", coverInk: "#f7dc9c", paper: "#fff8f0", ink: "#5d1219", muted: "#93685a", accent: "#b3162a", onAccent: "#fff2d8", gold: "#e7bf6c", line: "#f0d9c2", card: "#fffcf6" },
   /* ===== Thêm mẫu khai trương & tân gia (12/2026) ===== */
   { id: "tiem-hoa", name: "Tiệm Hoa", cat: "khaitruong", style: "Pastel", orn: "blossom", isNew: true, tone: "Hồng", layout: "korean", decor: "none", effect: "blossom", opening: "envelope", album: "polaroid", photos: ["/mau/khaitruong/9.jpg", "/mau/khaitruong/16.jpg", "/mau/khaitruong/3.jpg", "/mau/khaitruong/4.jpg"],
@@ -409,6 +448,15 @@ const SAMPLES: Record<CategoryId, Sample> = {
 
 /** Nội dung mẫu riêng cho một số mẫu (ghi đè nội dung mẫu theo loại thiệp). */
 const TEMPLATE_SAMPLES: Record<string, Sample> = {
+  "mung-tho": { name1: "Bà Nội Nguyễn Thị Lan", subtitle: "Mừng thượng thọ 80 tuổi", events: [ev("Tiệc mừng thọ", "2027-01-24", "11:00", "Nhà hàng gia đình (ví dụ)", "TP. Thủ Đức, TP. Hồ Chí Minh")],
+    message: "Con cháu trân trọng kính mời họ hàng, bà con và bạn bè về chung vui mừng thọ bà, chúc bà luôn mạnh khoẻ, sống lâu trăm tuổi.", closing: "Sự hiện diện của quý vị là niềm vui lớn của cả gia đình." },
+  "phuc-tho": { name1: "Ông Trần Văn Phúc", subtitle: "Mừng thọ 70 tuổi", events: [ev("Lễ mừng thọ", "2027-02-14", "10:30", "Tư gia (ví dụ)", "Huyện Củ Chi, TP. Hồ Chí Minh")],
+    message: "Nhân dịp ông tròn 70 tuổi, con cháu kính mời quý vị đến dùng bữa cơm thân mật, cùng chúc ông phúc thọ an khang.", closing: "Kính chúc quý vị và gia đình luôn bình an." },
+  "be-yeu": { name1: "Bé Na", subtitle: "tròn 5 tuổi", events: [ev("Tiệc sinh nhật bé Na", "2026-12-20", "16:00", "Khu vui chơi (ví dụ)", "Quận 7, TP. Hồ Chí Minh")], message: "Bé Na tròn 5 tuổi rồi! Mời các bạn nhỏ và bố mẹ đến chơi, ăn bánh và nhận quà nhé." },
+  "day-thang": { name1: "Bé Bơ", subtitle: "Mừng bé đầy tháng", events: [ev("Tiệc đầy tháng", "2026-12-26", "11:00", "Tư gia (ví dụ)", "Quận Gò Vấp, TP. Hồ Chí Minh")],
+    message: "Bé Bơ đã tròn một tháng tuổi. Bố mẹ xin mời ông bà, cô dì chú bác và bạn bè đến thăm bé, dùng bữa cơm mừng đầy tháng cùng gia đình." },
+  "hoang-tu-nho": { name1: "Bé Bin", subtitle: "Trần Gia Bảo · tròn 1 tuổi" },
+  "cong-chua": { name1: "Bé Mây", subtitle: "Lê Ngọc Khánh An · tròn 1 tuổi" },
   "tiem-hoa": { name1: "Tiệm Hoa Mây", subtitle: "Hoa tươi · bó hoa cưới · quà tặng", events: [ev("Lễ khai trương", "2026-12-28", "08:00", "Tiệm Hoa Mây (ví dụ)", "Quận 3, TP. Hồ Chí Minh")] },
   "ca-phe": { name1: "Mộc Cà Phê", subtitle: "Cà phê rang xay · bánh ngọt", events: [ev("Khai trương · giảm 50% ngày đầu", "2026-12-28", "07:00", "Mộc Cà Phê (ví dụ)", "TP. Thủ Đức, TP. Hồ Chí Minh")] },
   "cat-bang": { name1: "Chi nhánh mới", subtitle: "Công ty ABC (ví dụ) · Văn phòng Quận 7", events: [ev("Lễ cắt băng khai trương", "2027-01-08", "09:00", "Toà nhà văn phòng (ví dụ) · Tầng 5", "Quận 7, TP. Hồ Chí Minh")], dressCode: "Trang phục công sở" },
@@ -435,8 +483,8 @@ export function defaultContent(templateId: string, sample = true): InvitationCon
     name1: s.name1 || "",
     name2: s.name2 || "",
     subtitle: s.subtitle || "",
-    message: c.msg,
-    closing: c.close,
+    message: s.message || c.msg,
+    closing: s.closing || c.close,
     dressCode: s.dressCode || "",
     families: s.families || { a: emptyFam("Nhà trai"), b: emptyFam("Nhà gái") },
     events: s.events || [ev("", "", "", "", "")],

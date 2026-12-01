@@ -16,6 +16,7 @@ const initial = (s: string) => (s.trim().split(/\s+/).pop() || "").charAt(0).toU
 
 export function Cover({ c, t, guest, photo, scrollHint, still }: { c: InvitationContent; t: Template; guest?: string; photo?: string; scrollHint?: boolean; still?: boolean }) {
   const cat = CATMAP[t.cat];
+  const eyebrow = t.eyebrow || cat.eyebrow;
   const e0 = c.events.find((e) => e.date);
   const layout = t.layout || "classic";
   const bgPhoto = (layout === "classic" || layout === "frame") && photo;
@@ -56,7 +57,7 @@ export function Cover({ c, t, guest, photo, scrollHint, still }: { c: Invitation
       body = (
         <>
           {media}
-          <div className="hero-top"><span className="inv-eyebrow">{cat.eyebrow}</span></div>
+          <div className="hero-top"><span className="inv-eyebrow">{eyebrow}</span></div>
           <div className="hero-bottom">{names}{sub}{when}{greet}{hint}</div>
         </>
       );
@@ -65,7 +66,7 @@ export function Cover({ c, t, guest, photo, scrollHint, still }: { c: Invitation
       body = (
         <>
           <div className="ko-photo">{media}</div>
-          <div className="ko-label">{cat.eyebrow}</div>
+          <div className="ko-label">{eyebrow}</div>
           <h1 className="ko-names">
             {cat.two ? (<><span>{c.name1 || " "}</span><i>&amp;</i><span>{c.name2 || " "}</span></>) : <span>{c.name1 || " "}</span>}
           </h1>
@@ -84,7 +85,7 @@ export function Cover({ c, t, guest, photo, scrollHint, still }: { c: Invitation
             <div className="mg-issue"><span>Số đặc biệt</span><span>{e0 ? fmtDot(e0.date) : ""}</span></div>
           </div>
           <div className="mg-foot">
-            <div className="inv-eyebrow">{cat.eyebrow}</div>
+            <div className="inv-eyebrow">{eyebrow}</div>
             {names}{sub}{greet}{hint}
           </div>
         </>
@@ -96,7 +97,7 @@ export function Cover({ c, t, guest, photo, scrollHint, still }: { c: Invitation
           <div className="lq-border" aria-hidden="true"><i /><i /><i /><i /></div>
           <Ornament kind={t.orn} />
           <div className="lq-photo">{media}</div>
-          <div className="inv-eyebrow">{cat.eyebrow}</div>
+          <div className="inv-eyebrow">{eyebrow}</div>
           {names}{sub}{date}{greet}{hint}
         </>
       );
@@ -104,7 +105,7 @@ export function Cover({ c, t, guest, photo, scrollHint, still }: { c: Invitation
     case "filmstrip":
       body = (
         <>
-          <div className="inv-eyebrow">{cat.eyebrow}</div>
+          <div className="inv-eyebrow">{eyebrow}</div>
           <div className="fs-strip">
             <div className="fs-frame">{media}</div>
             <div className="fs-cap"><span>{e0 ? fmtDot(e0.date) : "Save the date"}</span><span>{cat.two ? "01 ♥" : "01 ★"}</span></div>
@@ -115,15 +116,15 @@ export function Cover({ c, t, guest, photo, scrollHint, still }: { c: Invitation
       break;
     case "arch":
     case "round":
-      body = (<>{media}<div className="inv-eyebrow">{cat.eyebrow}</div>{names}{sub}{date}{greet}{hint}</>);
+      body = (<>{media}<div className="inv-eyebrow">{eyebrow}</div>{names}{sub}{date}{greet}{hint}</>);
       break;
     case "split":
-      body = (<>{media}<div className="split-body"><div className="inv-eyebrow">{cat.eyebrow}</div>{names}{sub}{date}{greet}{hint}</div></>);
+      body = (<>{media}<div className="split-body"><div className="inv-eyebrow">{eyebrow}</div>{names}{sub}{date}{greet}{hint}</div></>);
       break;
     case "editorial":
       body = (
         <>
-          <div className="ed-top"><span>{cat.eyebrow}</span><span>{e0 ? fmtDot(e0.date) : ""}</span></div>
+          <div className="ed-top"><span>{eyebrow}</span><span>{e0 ? fmtDot(e0.date) : ""}</span></div>
           <h1 className="ed-names">
             {cat.two ? (<><span>{c.name1 || " "}</span><em>&amp;</em><span>{c.name2 || " "}</span></>) : <span>{c.name1 || " "}</span>}
           </h1>
@@ -137,7 +138,7 @@ export function Cover({ c, t, guest, photo, scrollHint, still }: { c: Invitation
       body = (
         <>
           <div className="mono"><span>{mono || "♡"}</span></div>
-          <div className="inv-eyebrow">{cat.eyebrow}</div>
+          <div className="inv-eyebrow">{eyebrow}</div>
           {names}{sub}
           {e0 && <div className="min-date">{fmtDot(e0.date)}</div>}
           {greet}{hint}
@@ -147,7 +148,7 @@ export function Cover({ c, t, guest, photo, scrollHint, still }: { c: Invitation
     case "polaroid":
       body = (
         <>
-          <div className="inv-eyebrow">{cat.eyebrow}</div>
+          <div className="inv-eyebrow">{eyebrow}</div>
           <div className="pola">
             <span className="pola-tape" aria-hidden="true" />
             {media}
@@ -168,7 +169,7 @@ export function Cover({ c, t, guest, photo, scrollHint, still }: { c: Invitation
               </div>
             )}
           </div>
-          <div className="inv-eyebrow">{cat.eyebrow}</div>
+          <div className="inv-eyebrow">{eyebrow}</div>
           {names}{sub}{date}{greet}{hint}
         </>
       );
@@ -179,7 +180,7 @@ export function Cover({ c, t, guest, photo, scrollHint, still }: { c: Invitation
           <div className="fold-card">
             <i className="fold-crease" aria-hidden="true" />
             {media}
-            <div className="inv-eyebrow">{cat.eyebrow}</div>
+            <div className="inv-eyebrow">{eyebrow}</div>
             {names}{sub}{date}{greet}
           </div>
           {hint}
@@ -189,7 +190,7 @@ export function Cover({ c, t, guest, photo, scrollHint, still }: { c: Invitation
     case "envelope":
       body = (
         <>
-          <div className="inv-eyebrow">{cat.eyebrow}</div>
+          <div className="inv-eyebrow">{eyebrow}</div>
           {names}{sub}{date}{greet}
           <div className="cov-env">
             <div className="ce-back" />
@@ -202,7 +203,7 @@ export function Cover({ c, t, guest, photo, scrollHint, still }: { c: Invitation
       );
       break;
     default: // classic, frame
-      body = (<>{!photo && <Ornament kind={t.orn} />}<div className="inv-eyebrow">{cat.eyebrow}</div>{names}{sub}{date}{greet}{hint}</>);
+      body = (<>{!photo && <Ornament kind={t.orn} />}<div className="inv-eyebrow">{eyebrow}</div>{names}{sub}{date}{greet}{hint}</>);
   }
 
   return (
