@@ -128,6 +128,11 @@ export function demoApi(): DataApi {
     async submitContact(m) { const db = load(); db.contacts.push({ ...m, created_at: now() }); save(db); },
 
     async getSettings() { return normalizeSettings(load().settings); },
+    async templateUsage() {
+      const out: Record<string, number> = {};
+      load().invitations.filter((i) => i.status === "published").forEach((i) => { out[i.template] = (out[i.template] || 0) + 1; });
+      return out;
+    },
     async quoteOrder(plan, promo) {
       const db = load(); const code = normCode(promo);
       return quote(normalizeSettings(db.settings), plan, db.promos.find((p) => p.code === code), code);
@@ -139,9 +144,11 @@ export function demoApi(): DataApi {
       if (!inv) throw new Error("Không tìm thấy thiệp.");
       const settings = normalizeSettings(db.settings);
       if (!settings.plans.find((p) => p.id === plan)?.purchasable) throw new Error("Gói này không mua trực tuyến được.");
+      if ((inv.plan || "free") === plan) throw new Error("Thiệp đã ở gói này rồi.");
       const code = normCode(promo);
       const q = quote(settings, plan, db.promos.find((p) => p.code === code), code);
       if (q.error) throw new Error(q.error);
+      if (q.amount > 0 && !(settings.bank.bin && settings.bank.account)) throw new Error("Website chưa cấu hình tài khoản nhận tiền.");
       db.orders.filter((o) => o.invitation_id === invitationId && o.status === "pending").forEach((o) => (o.status = "cancelled"));
       const o: Order = {
         id: uuid(), code: newOrderCode(), owner: u.id, email: u.email, invitation_id: inv.id, invitation_slug: inv.slug, plan,

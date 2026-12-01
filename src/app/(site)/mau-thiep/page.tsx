@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { TemplateGallery } from "@/components/site/TemplateGallery";
 import { Petals } from "@/components/home/Petals";
-import { TEMPLATES } from "@/lib/catalog";
+import { TplCount } from "@/components/site/TplCount";
 
 export const metadata: Metadata = { title: "Mẫu thiệp", description: "Thư viện mẫu thiệp cưới, sinh nhật, thôi nôi, khai trương, tân gia và sự kiện." };
 
@@ -15,7 +15,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ l
         <Petals count={12} />
         <div className="container-x relative flex flex-col items-center py-14 text-center sm:py-20">
           <span className="inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-[13px] font-medium" style={{ borderColor: "var(--line)", background: "color-mix(in srgb, var(--card) 85%, transparent)", color: "var(--accent)" }}>
-            <span className="h-1.5 w-1.5 rounded-full" style={{ background: "var(--gold)" }} /> Thư viện <b>{TEMPLATES.length}</b> mẫu thiệp
+            <span className="h-1.5 w-1.5 rounded-full" style={{ background: "var(--gold)" }} /> Thư viện <b><TplCount /></b> mẫu thiệp
           </span>
           <h1 className="font-display mt-6 text-[40px] font-medium leading-[1.05] sm:text-6xl">
             Chọn mẫu thiệp

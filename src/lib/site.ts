@@ -1,13 +1,14 @@
-// Thông tin chung của website. Sửa tại đây để đổi tên, liên hệ, bảng giá.
+// Thông tin chung của website. Tên web sửa tại đây; liên hệ sửa trong /quan-tri/website.
 export const SITE = {
   name: "ThiepOnline",
   tagline: "Thiệp mời online cho mọi dịp vui",
   url: process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000",
   contact: {
-    email: "lienhe@example.com", // TODO: thay bằng email thật
-    phone: "0900 000 000", // TODO: thay bằng số thật
-    hours: "Thứ Hai – Thứ Bảy, 8:00 – 18:00",
-    address: "TP. Hồ Chí Minh",
+    // Để trống: quản trị viên điền thông tin thật trong /quan-tri/website (ô trống sẽ không hiện ra ngoài).
+    email: "",
+    phone: "",
+    hours: "",
+    address: "",
   },
   social: { facebook: "", zalo: "", tiktok: "" },
 };

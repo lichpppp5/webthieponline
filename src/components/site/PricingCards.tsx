@@ -18,7 +18,7 @@ export function PricingCards({ teaser = false }: { teaser?: boolean }) {
           <Reveal key={p.id} delay={i * 110} variant="zoom" className={`card card-hover flex flex-col gap-3 p-6 ${p.highlight ? "ring-2" : ""}`} style={p.highlight ? { ["--tw-ring-color" as string]: "var(--accent)" } : undefined}>
             <div className="flex items-center justify-between">
               <h3 className="font-semibold">{p.name}</h3>
-              {p.highlight && <span className="pill pill-no">Phổ biến</span>}
+              {p.highlight && <span className="pill pill-no">Khuyên dùng</span>}
             </div>
             <div><span className="font-display text-3xl font-bold">{fmtVnd(p.price)}</span> <span className="muted text-sm">/ {p.unit}</span></div>
             <p className="muted text-sm">{p.desc}</p>
@@ -31,7 +31,7 @@ export function PricingCards({ teaser = false }: { teaser?: boolean }) {
     <div className="grid gap-5 md:grid-cols-3">
       {plans.map((p) => (
         <div key={p.id} className={`card relative flex flex-col gap-5 p-7 ${p.highlight ? "ring-2 md:-translate-y-2" : ""}`} style={p.highlight ? { ["--tw-ring-color" as string]: "var(--accent)" } : undefined}>
-          {p.highlight && <span className="pill pill-no absolute -top-3 left-7" style={{ background: "var(--accent)", color: "var(--accent-ink)" }}>Được chọn nhiều nhất</span>}
+          {p.highlight && <span className="pill pill-no absolute -top-3 left-7" style={{ background: "var(--accent)", color: "var(--accent-ink)" }}>Khuyên dùng</span>}
           <div>
             <h2 className="text-lg font-semibold">{p.name}</h2>
             <p className="muted mt-1 text-sm">{p.desc}</p>

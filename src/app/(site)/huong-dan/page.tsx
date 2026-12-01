@@ -8,16 +8,16 @@ export const metadata: Metadata = { title: "Hướng dẫn", description: "Hư�
 
 const STEPS: { h: string; p: string; tips: string[] }[] = [
   { h: "Chọn một mẫu thiệp", p: "Vào Mẫu thiệp, lọc theo loại thiệp, phong cách, tông màu hoặc hiệu ứng. Bấm “Xem mẫu” để mở thử như khách sẽ thấy.",
-    tips: ["Đổi sang mẫu khác cùng loại bất cứ lúc nào, nội dung vẫn giữ nguyên.", "Mẫu có nhãn “Mới” và “Phổ biến” để bạn chọn nhanh."] },
+    tips: ["Đổi sang mẫu khác cùng loại bất cứ lúc nào, nội dung vẫn giữ nguyên.", "Nhãn “Phổ biến” dựa trên số thiệp thật đã phát hành bằng mẫu đó."] },
   { h: "Điền thông tin", p: "Trong trình soạn, nhập tên, gia đình hai bên, giờ và địa điểm từng lễ. Khung điện thoại bên cạnh cập nhật ngay khi bạn gõ.",
     tips: ["Ngày âm lịch được tự tính theo giờ Việt Nam.", "Dán link Google Maps để khách bấm chỉ đường."] },
-  { h: "Thêm ảnh, nhạc và câu chuyện", p: "Tải ảnh bìa và album, chọn nhạc nền có sẵn hoặc tải bài của bạn, kể vài cột mốc của hai bạn.",
+  { h: "Thêm ảnh, nhạc và câu chuyện", p: "Tải ảnh bìa và album, chọn nhạc nền có sẵn (gói Cao cấp tải được bài của bạn), kể vài cột mốc của hai bạn.",
     tips: ["Ảnh đầu tiên được dùng làm ảnh bìa.", "Ảnh được tự thu nhỏ để thiệp mở nhanh trên 4G."] },
   { h: "Thêm mã mừng cưới (tùy chọn)", p: "Nhập ngân hàng, số tài khoản và tên chủ tài khoản. Thiệp tự tạo mã VietQR để khách quét bằng ứng dụng ngân hàng.",
     tips: ["Tiền chuyển thẳng vào tài khoản của bạn.", "Có thể thêm hai tài khoản cho cô dâu và chú rể."] },
   { h: "Phát hành và gửi cho khách", p: "Bấm “Phát hành” để có đường link. Trong trang quản lý, nhập tên từng khách để tạo link riêng có lời mời đích danh.",
     tips: ["Gửi qua Zalo, Messenger hoặc tin nhắn.", "Sửa thiệp sau khi gửi vẫn giữ nguyên link."] },
-  { h: "Theo dõi xác nhận và lời chúc", p: "Trang quản lý cho biết ai sẽ đến, đi mấy người, và hiển thị lời chúc khách gửi. Bạn có thể tải danh sách về máy.",
+  { h: "Theo dõi xác nhận và lời chúc", p: "Trang quản lý cho biết ai sẽ đến, đi mấy người, và hiển thị lời chúc khách gửi. Gói Cao cấp tải được danh sách về máy (Excel).",
     tips: ["Ẩn lời chúc không phù hợp chỉ bằng một nút.", "Số khách tham dự được cộng tự động."] },
 ];
 

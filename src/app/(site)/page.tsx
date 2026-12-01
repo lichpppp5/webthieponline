@@ -6,6 +6,7 @@ import { HeroPhone } from "@/components/home/HeroPhone";
 import { FeatureGrid } from "@/components/home/Features";
 import { TemplateCard } from "@/components/site/TemplateCard";
 import { PricingCards } from "@/components/site/PricingCards";
+import { TplCount } from "@/components/site/TplCount";
 import { CATEGORIES, TEMPLATES } from "@/lib/catalog";
 import { Faq } from "@/components/home/Faq";
 
@@ -50,7 +51,7 @@ export default function Home() {
             <Reveal key={c.id} delay={i * 70} variant="zoom">
               <Link href={`/mau-thiep?loai=${c.id}`} className="card card-hover flex h-full flex-col gap-1 p-4">
                 <span className="font-semibold">{c.short}</span>
-                <span className="muted text-xs">{TEMPLATES.filter((t) => t.cat === c.id).length} mẫu</span>
+                <span className="muted text-xs"><TplCount cat={c.id} /> mẫu</span>
               </Link>
             </Reveal>
           ))}
@@ -64,7 +65,7 @@ export default function Home() {
             <p className="eyebrow">Mẫu thiệp</p>
             <h2 className="font-display mt-2 text-3xl font-bold sm:text-4xl">Chọn phong cách của bạn</h2>
           </Reveal>
-          <Link href="/mau-thiep" className="btn">Xem tất cả {TEMPLATES.length} mẫu <ArrowRight size={16} /></Link>
+          <Link href="/mau-thiep" className="btn">Xem tất cả <TplCount /> mẫu <ArrowRight size={16} /></Link>
         </div>
         <div className="grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-4">
           {TEMPLATES.filter((t) => t.cat === "cuoi").slice(0, 4).map((t, i) => <TemplateCard key={t.id} t={t} i={i} />)}
@@ -79,7 +80,7 @@ export default function Home() {
         </Reveal>
         <ol className="mt-8 grid gap-4 md:grid-cols-3">
           {[
-            ["Chọn mẫu", `${TEMPLATES.length} mẫu cho từng dịp. Đổi mẫu lúc nào cũng được, nội dung giữ nguyên.`],
+            ["Chọn mẫu", "Mẫu cho cưới, sinh nhật, thôi nôi, khai trương, tân gia và sự kiện. Đổi mẫu lúc nào cũng được, nội dung giữ nguyên."],
             ["Điền thông tin", "Tên, gia đình, giờ, địa điểm, ảnh, nhạc, tài khoản mừng. Xem trước ngay trên khung điện thoại."],
             ["Gửi & theo dõi", "Tạo link riêng cho từng khách, gửi qua Zalo. Xem ai sẽ đến và đọc lời chúc."],
           ].map(([h, p], i) => (

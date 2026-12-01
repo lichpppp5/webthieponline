@@ -7,15 +7,18 @@ import type { TemplateOverride } from "@/lib/types";
 import { TemplateThumb } from "@/components/invitation/TemplateThumb";
 import { AdminTitle } from "@/components/admin/AdminShell";
 import { useSettingsEditor } from "@/components/admin/useAdmin";
+import { MIN_PUBLISHED, TOP_N, autoPopular, isPopular, useTemplateUsage } from "@/lib/useTemplateUsage";
 
 export default function Page() {
   const { s, update, save, dirty, saving } = useSettingsEditor();
   const [cat, setCat] = useState("all");
   const set = (id: string, patch: TemplateOverride) => update((x) => ({ ...x, templates: { ...x.templates, [id]: { ...x.templates[id], ...patch } } }));
+  const usage = useTemplateUsage();
+  const auto = autoPopular(usage);
   const list = TEMPLATES.filter((t) => cat === "all" || t.cat === cat);
   return (
     <>
-      <AdminTitle group="Nội dung" title="Mẫu thiệp" desc="Ẩn mẫu khỏi thư viện hoặc gắn nhãn “Mới”, “Phổ biến”. Thiệp khách đã tạo bằng mẫu bị ẩn vẫn hoạt động bình thường.">
+      <AdminTitle group="Nội dung" title="Mẫu thiệp" desc={`Ẩn mẫu khỏi thư viện hoặc gắn nhãn “Mới”. Nhãn “Phổ biến” tự hiện cho tối đa ${TOP_N} mẫu có từ ${MIN_PUBLISHED} thiệp đã phát hành trở lên; bạn có thể bật/tắt thủ công. Thiệp khách đã tạo bằng mẫu bị ẩn vẫn hoạt động bình thường.`}>
         <button className="btn btn-primary" onClick={save} disabled={!dirty || saving}>{saving ? <Loader2 size={16} className="animate-spin" /> : <Save size={16} />} Lưu thay đổi</button>
       </AdminTitle>
       <div className="seg mb-6 flex-wrap">
@@ -26,7 +29,8 @@ export default function Page() {
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
           {list.map((t) => {
             const o = s.templates[t.id] || {};
-            const isNew = o.isNew ?? !!t.isNew, popular = o.popular ?? !!t.popular, hidden = !!o.hidden;
+            const isNew = o.isNew ?? !!t.isNew, hidden = !!o.hidden;
+            const popMode = o.popular === true ? "on" : o.popular === false ? "off" : "auto";
             return (
               <div key={t.id} className="card overflow-hidden" style={hidden ? { opacity: 0.55 } : undefined}>
                 <div className="relative aspect-[3/4]"><TemplateThumb t={t} live={false} /></div>
@@ -35,7 +39,13 @@ export default function Page() {
                   <span className="muted -mt-1.5 text-xs">{CATMAP[t.cat].short} · {t.style}</span>
                   <label className="flex items-center gap-2"><input type="checkbox" checked={!hidden} onChange={(e) => set(t.id, { hidden: !e.target.checked })} />Hiện trong thư viện</label>
                   <label className="flex items-center gap-2"><input type="checkbox" checked={isNew} onChange={(e) => set(t.id, { isNew: e.target.checked })} />Nhãn “Mới”</label>
-                  <label className="flex items-center gap-2"><input type="checkbox" checked={popular} onChange={(e) => set(t.id, { popular: e.target.checked })} />Nhãn “Phổ biến”</label>
+                  <span className="muted text-xs">{usage[t.id] || 0} thiệp đã phát hành{isPopular(t.id, o, auto) ? " · đang hiện “Phổ biến”" : ""}</span>
+                  <select className="input !py-1 text-xs" value={popMode} aria-label={`Nhãn Phổ biến cho ${t.name}`}
+                    onChange={(e) => set(t.id, { popular: e.target.value === "on" ? true : e.target.value === "off" ? false : undefined })}>
+                    <option value="auto">“Phổ biến”: tự động</option>
+                    <option value="on">“Phổ biến”: luôn hiện</option>
+                    <option value="off">“Phổ biến”: không hiện</option>
+                  </select>
                 </div>
               </div>
             );

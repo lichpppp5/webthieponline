@@ -133,7 +133,10 @@ export function Upgrade({ id }: { id: string }) {
                   {price && price.discount > 0 && <div className="flex justify-between" style={{ color: "#1f8a50" }}><dt>Giảm ({price.promo})</dt><dd>−{fmtVnd(price.discount)}</dd></div>}
                   <div className="mt-1 flex justify-between border-t pt-2 text-base font-semibold" style={{ borderColor: "var(--line)" }}><dt>Cần thanh toán</dt><dd>{fmtVnd(price ? price.amount : cfg.price)}</dd></div>
                 </dl>
-                <button className="btn btn-primary" onClick={createOrder} disabled={busy !== ""}>
+                {!(settings.bank.bin && settings.bank.account) && !(price && price.amount === 0) && (
+                  <p className="rounded-lg px-3 py-2 text-sm" style={{ background: "var(--soft)" }}>Website chưa mở nhận chuyển khoản. Vui lòng <Link href="/lien-he" className="underline">liên hệ</Link> để được nâng cấp.</p>
+                )}
+                <button className="btn btn-primary" onClick={createOrder} disabled={busy !== "" || (!(settings.bank.bin && settings.bank.account) && !(price && price.amount === 0))}>
                   {busy === "order" && <Loader2 size={15} className="animate-spin" />}
                   {price && price.amount === 0 ? "Nhận gói bằng mã" : "Thanh toán bằng chuyển khoản"}
                 </button>

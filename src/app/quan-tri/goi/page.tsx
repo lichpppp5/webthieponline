@@ -40,7 +40,7 @@ export default function Page() {
               </fieldset>
               <div className="flex flex-col gap-2 text-sm">
                 <label className="flex items-center gap-2"><input type="checkbox" checked={p.purchasable} disabled={p.id === "free"} onChange={(e) => setPlan(p.id, { purchasable: e.target.checked })} />Cho khách tự mua bằng chuyển khoản</label>
-                <label className="flex items-center gap-2"><input type="checkbox" checked={!!p.highlight} onChange={(e) => setPlan(p.id, { highlight: e.target.checked })} />Đánh dấu “Được chọn nhiều nhất”</label>
+                <label className="flex items-center gap-2"><input type="checkbox" checked={!!p.highlight} onChange={(e) => setPlan(p.id, { highlight: e.target.checked })} />Đánh dấu “Khuyên dùng”</label>
               </div>
             </div>
           ))}

@@ -341,6 +341,9 @@ begin
   if not public.plan_purchasable(p_plan) then raise exception 'Gói này không mua trực tuyến được.'; end if;
   select * into q from public.quote_order(p_plan, p_promo);
   if q.error is not null then raise exception '%', q.error; end if;
+  if q.amount > 0 and coalesce((select data->'bank'->>'account' from settings where id = 1), '') = '' then
+    raise exception 'Website chưa cấu hình tài khoản nhận tiền.';
+  end if;
   update orders set status = 'cancelled' where invitation_id = p_invitation and status = 'pending';
   select email into v_email from profiles where id = auth.uid();
   loop
@@ -457,3 +460,69 @@ do $$ begin
   grant execute on function public.auto_confirm_payment(text, text, text, integer, jsonb) to service_role;
   grant execute on function public.mark_order_paid(uuid) to service_role;
 exception when undefined_object then null; end $$;
+
+-- =========================================================
+-- SỐ THIỆP THẬT THEO TỪNG MẪU (để gắn nhãn "Phổ biến" dựa trên dữ liệu thật)
+-- =========================================================
+create or replace function public.template_usage()
+returns table(template text, published bigint)
+language sql stable security definer set search_path = public as $$
+  select template, count(*) from invitations where status = 'published' group by template;
+$$;
+grant execute on function public.template_usage() to anon, authenticated;
+
+-- =========================================================
+-- RÀNG BUỘC GÓI Ở MÁY CHỦ: số ảnh tối đa, nhạc tải lên riêng.
+-- Chỉ chặn khi thay đổi làm vượt giới hạn (thiệp cũ vẫn sửa được nếu không thêm ảnh).
+-- Giới hạn lấy từ settings (Tính năng & gói), mặc định: free 12 ảnh, premium 30, studio 60.
+-- =========================================================
+create or replace function public.plan_limit_photos(p_plan text) returns integer
+language sql stable security definer set search_path = public as $$
+  select coalesce(
+    (select (p->'limits'->>'photos')::int from settings s, jsonb_array_elements(coalesce(s.data->'plans', '[]'::jsonb)) p where s.id = 1 and p->>'id' = p_plan limit 1),
+    case p_plan when 'premium' then 30 when 'studio' then 60 else 12 end);
+$$;
+create or replace function public.plan_upload_music(p_plan text) returns boolean
+language sql stable security definer set search_path = public as $$
+  select coalesce(
+    (select (p->'limits'->>'uploadMusic')::boolean from settings s, jsonb_array_elements(coalesce(s.data->'plans', '[]'::jsonb)) p where s.id = 1 and p->>'id' = p_plan limit 1),
+    p_plan <> 'free');
+$$;
+
+create or replace function public.enforce_plan_limits() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare
+  v_new int := coalesce(jsonb_array_length(case when jsonb_typeof(new.content->'photos') = 'array' then new.content->'photos' end), 0);
+  v_old int := 0; v_max int; v_music_new text; v_music_old text := '';
+begin
+  if public.is_admin() then return new; end if;
+  if tg_op = 'UPDATE' then
+    if new.content is not distinct from old.content then return new; end if;
+    v_old := coalesce(jsonb_array_length(case when jsonb_typeof(old.content->'photos') = 'array' then old.content->'photos' end), 0);
+    v_music_old := coalesce(old.content->'music'->>'url', '');
+  end if;
+  v_max := public.plan_limit_photos(new.plan);
+  if v_new > v_max and v_new > v_old then
+    raise exception 'Gói hiện tại cho tối đa % ảnh. Hãy nâng cấp thiệp để thêm ảnh.', v_max;
+  end if;
+  v_music_new := coalesce(new.content->'music'->>'url', '');
+  if new.content->'music'->>'kind' = 'upload' and v_music_new <> '' and v_music_new <> v_music_old and not public.plan_upload_music(new.plan) then
+    raise exception 'Tải nhạc riêng là tính năng của gói Cao cấp.';
+  end if;
+  return new;
+end $$;
+drop trigger if exists invitations_plan_limits on public.invitations;
+create trigger invitations_plan_limits before insert or update on public.invitations
+  for each row execute function public.enforce_plan_limits();
+
+-- Không cho tạo đơn mua lại đúng gói thiệp đang có.
+create or replace function public.create_order_guard() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if new.method <> 'manual' and exists(select 1 from invitations where id = new.invitation_id and plan = new.plan) then
+    raise exception 'Thiệp đã ở gói này rồi.';
+  end if;
+  return new;
+end $$;
+drop trigger if exists orders_guard on public.orders;
+create trigger orders_guard before insert on public.orders for each row execute function public.create_order_guard();

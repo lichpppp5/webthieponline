@@ -8,6 +8,8 @@ import { useSettings } from "@/lib/useSettings";
 export function FooterContact() {
   const { site } = useSettings();
   const social: [string, string][] = ([["Facebook", site.facebook], ["Zalo", site.zalo], ["TikTok", site.tiktok]] as [string, string][]).filter(([, u]) => u);
+  if (!site.email && !site.phone && !site.hours && social.length === 0)
+    return <p className="muted text-sm"><Link href="/lien-he" className="hover:underline">Gửi tin nhắn cho chúng tôi</Link></p>;
   return (
     <ul className="muted flex flex-col gap-2 text-sm">
       {site.email && <li>{site.email}</li>}
@@ -24,6 +26,7 @@ export function FooterContact() {
 export function ContactList() {
   const { site } = useSettings();
   const rows = [[Mail, "Email", site.email], [Phone, "Điện thoại / Zalo", site.phone], [Clock, "Giờ làm việc", site.hours], [MapPin, "Địa chỉ", site.address]] as const;
+  if (rows.every(([, , v]) => !v)) return <p className="muted mt-8 text-sm">Gửi tin nhắn qua biểu mẫu, chúng tôi sẽ trả lời qua email hoặc điện thoại bạn để lại.</p>;
   return (
     <ul className="mt-8 flex flex-col gap-4">
       {rows.filter(([, , v]) => v).map(([Icon, k, v]) => (

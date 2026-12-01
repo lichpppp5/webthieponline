@@ -9,6 +9,7 @@ import { fmtDateTime } from "@/lib/format";
 import { AdminTitle, StatCard } from "@/components/admin/AdminShell";
 import { DAY, useLoad } from "@/components/admin/useAdmin";
 import { StatusPill } from "@/components/billing/Upgrade";
+import { GoLive } from "@/components/admin/GoLive";
 
 export default function Page() {
   const api = getApi();
@@ -37,6 +38,7 @@ export default function Page() {
   return (
     <>
       <AdminTitle group="Tổng quan" title="Bảng điều khiển" desc="Số liệu chính của website. Doanh thu chỉ tính chuyển khoản đã xác nhận." />
+      <GoLive />
       {!s ? <p className="muted">Đang tải…</p> : (
         <>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">

@@ -8,11 +8,11 @@ export const FEATURES = [
   { icon: QrCode, title: "Mã VietQR mừng cưới", text: "Tự tạo mã QR chuẩn NAPAS cho 20 ngân hàng. Khách quét bằng app ngân hàng nào cũng được." },
   { icon: Moon, title: "Lịch âm tự động", text: "Chọn ngày dương, thiệp tự ghi “Tức ngày… tháng… năm Bính Ngọ”, có cả tháng nhuận." },
   { icon: MapPin, title: "Chỉ đường Google Maps", text: "Nút chỉ đường tới nhà hàng, và nút thêm sự kiện vào lịch điện thoại của khách." },
-  { icon: Music, title: "Nhạc nền", text: "Chọn giai điệu có sẵn hoặc tải bài hát của bạn. Nhạc bật khi khách mở phong bì." },
+  { icon: Music, title: "Nhạc nền", text: "Chọn giai điệu có sẵn, hoặc tải bài hát của bạn với gói Cao cấp. Nhạc bật khi khách mở phong bì." },
   { icon: Images, title: "Album & chuyện tình", text: "Ảnh bìa, album ảnh cưới và dòng thời gian chuyện tình yêu của hai bạn." },
   { icon: Timer, title: "Đếm ngược & lịch tháng", text: "Đồng hồ đếm ngược đến giờ cử hành và tờ lịch đánh dấu ngày vui." },
   { icon: CalendarHeart, title: "Nhiều buổi trong một thiệp", text: "Lễ vu quy, lễ thành hôn, tiệc cưới: mỗi buổi có giờ và địa điểm riêng." },
-  { icon: BarChart3, title: "Quản lý khách & xuất Excel", text: "Bảng tổng hợp người đến, số khách, số điện thoại. Tải về file CSV mở bằng Excel." },
+  { icon: BarChart3, title: "Quản lý khách & xuất Excel", text: "Bảng tổng hợp người đến, số khách, số điện thoại. Gói Cao cấp tải về file CSV mở bằng Excel." },
   { icon: Smartphone, title: "Đẹp trên điện thoại", text: "Thiết kế cho màn hình điện thoại trước tiên, mở nhanh cả khi mạng yếu." },
 ];
 

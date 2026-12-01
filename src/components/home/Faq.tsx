@@ -6,7 +6,7 @@ const QA: [string, string][] = [
   ["Mã QR mừng cưới có an toàn không?", "Mã QR chỉ chứa số tài khoản và ngân hàng của bạn theo chuẩn VietQR. Tiền chuyển thẳng vào tài khoản của bạn, ThiepOnline không giữ tiền."],
   ["Làm sao để thiệp ghi tên từng khách?", "Trong trang quản lý thiệp, nhập tên khách để tạo link riêng. Thiệp sẽ hiện “Trân trọng kính mời” kèm tên người đó."],
   ["Ngày âm lịch có chính xác không?", "Ngày âm được tính theo múi giờ Việt Nam (UTC+7), có xử lý tháng nhuận, giống lịch treo tường."],
-  ["Tôi có thể dùng tên miền riêng không?", "Gói Cao cấp hỗ trợ đường link đẹp theo tên của bạn, ví dụ /t/khoi-an."],
+  ["Tôi có tự đặt đường link được không?", "Được, với mọi gói: bạn đặt đường link theo tên, ví dụ /t/khoi-an. Tên miền riêng (ví dụ khoi-an.vn) hiện chưa hỗ trợ."],
 ];
 
 export function Faq() {

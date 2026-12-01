@@ -5,6 +5,7 @@ import { CATEGORIES, TEMPLATES, TONES, type Effect, type Template } from "@/lib/
 import { TemplateCard } from "./TemplateCard";
 import { stripVN } from "@/lib/format";
 import { useSettings } from "@/lib/useSettings";
+import { autoPopular, isPopular, useTemplateUsage } from "@/lib/useTemplateUsage";
 
 const EFFECTS: [Effect, string][] = [
   ["petals", "Cánh hoa rơi"], ["blossom", "Hoa đào bay"], ["hearts", "Tim bay"], ["confetti", "Pháo giấy"], ["snow", "Tuyết"], ["sparkle", "Lấp lánh"], ["none", "Không hiệu ứng"],
@@ -36,8 +37,13 @@ export function TemplateGallery({ initialCat }: { initialCat: string }) {
   const searchRef = useRef<HTMLInputElement>(null);
 
   // Áp dụng cài đặt của quản trị viên: ẩn mẫu, gắn nhãn Mới / Phổ biến.
+  // "Phổ biến" lấy theo số thiệp thật đã phát hành (hoặc quản trị viên bật/tắt thủ công).
   const { templates: ov } = useSettings();
-  const ALL = useMemo(() => TEMPLATES.filter((t) => !ov[t.id]?.hidden).map((t) => ({ ...t, isNew: ov[t.id]?.isNew ?? t.isNew, popular: ov[t.id]?.popular ?? t.popular })), [ov]);
+  const usage = useTemplateUsage();
+  const ALL = useMemo(() => {
+    const auto = autoPopular(usage);
+    return TEMPLATES.filter((t) => !ov[t.id]?.hidden).map((t) => ({ ...t, isNew: ov[t.id]?.isNew ?? t.isNew, popular: isPopular(t.id, ov[t.id], auto), uses: usage[t.id] || 0 }));
+  }, [ov, usage]);
   const inCat = useMemo(() => ALL.filter((t) => cat === "all" || t.cat === cat), [ALL, cat]);
   const styles = useMemo(() => Array.from(new Set(inCat.map((t) => t.style))), [inCat]);
   const tones = useMemo(() => TONES.filter((x) => inCat.some((t) => t.tone === x)), [inCat]);
@@ -53,7 +59,8 @@ export function TemplateGallery({ initialCat }: { initialCat: string }) {
       (!nq || stripVN(`${t.name} ${t.style} ${t.tone || ""}`).toLowerCase().includes(nq)),
     );
     if (sort === "name") return [...out].sort((a, b) => a.name.localeCompare(b.name, "vi"));
-    const score = (t: Template) => (sort === "new" ? (t.isNew ? 2 : 0) + (t.popular ? 1 : 0) : (t.popular ? 2 : 0) + (t.isNew ? 1 : 0));
+    // Nổi bật: mẫu được dùng thật nhiều hơn đứng trước, sau đó tới mẫu mới.
+    const score = (t: Template & { uses?: number }) => (sort === "new" ? (t.isNew ? 1e6 : 0) + (t.uses || 0) : (t.popular ? 1e6 : 0) + (t.uses || 0) * 10 + (t.isNew ? 1 : 0));
     return [...out].sort((a, b) => score(b) - score(a));
   }, [inCat, style, tone, mark, effect, opening, sort, q]);
 

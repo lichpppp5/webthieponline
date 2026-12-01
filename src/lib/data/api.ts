@@ -61,6 +61,8 @@ export interface DataApi {
 
   // cấu hình chung (ai cũng đọc được; chỉ quản trị viên lưu)
   getSettings(): Promise<SiteSettings>;
+  /** Số thiệp đã phát hành theo từng mẫu (số liệu thật). */
+  templateUsage(): Promise<Record<string, number>>;
   // nâng gói bằng chuyển khoản VietQR
   quoteOrder(plan: PlanId, promo: string): Promise<Quote>;
   /** Tạo đơn chờ chuyển khoản. Nếu mã giảm 100% thì đơn được duyệt ngay và thiệp lên gói. */

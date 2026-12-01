@@ -141,6 +141,10 @@ export function supabaseApi(url: string, key: string): DataApi {
       const { data } = await sb.from("settings").select("data").eq("id", 1).maybeSingle();
       return normalizeSettings((data?.data as Partial<SiteSettings>) || null);
     },
+    async templateUsage() {
+      const { data } = await sb.rpc("template_usage");
+      return Object.fromEntries(((data as { template: string; published: number }[]) || []).map((r) => [r.template, Number(r.published)]));
+    },
     async quoteOrder(plan, promo) {
       const rows = must(await sb.rpc("quote_order", { p_plan: plan, p_promo: normCode(promo) })) as (Quote & { error: string | null })[];
       const q = Array.isArray(rows) ? rows[0] : rows;

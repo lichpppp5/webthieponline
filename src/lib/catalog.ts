@@ -84,7 +84,7 @@ export interface Template {
 export const TONES = ["Đỏ", "Hồng", "Trắng", "Be", "Xanh lá", "Xanh dương", "Đen vàng", "Đen trắng", "Vàng cam", "Tím"] as const;
 
 export const TEMPLATES: Template[] = [
-  { id: "hong-diep", name: "Hồng Điệp", cat: "cuoi", style: "Truyền thống", orn: "hy", tone: "Đỏ", popular: true, effect: "petals", decor: "gold", disp: "'Playfair Display'", script: "'Great Vibes'", body: "'Lora'",
+  { id: "hong-diep", name: "Hồng Điệp", cat: "cuoi", style: "Truyền thống", orn: "hy", tone: "Đỏ", effect: "petals", decor: "gold", disp: "'Playfair Display'", script: "'Great Vibes'", body: "'Lora'",
     cover: "radial-gradient(circle at 50% 30%,#a3202a,#6d0f16)", coverInk: "#f6dfa6", paper: "#fffaf2", ink: "#5a1216", muted: "#8f6a5c", accent: "#b3122b", onAccent: "#fff4dc", gold: "#e2bd6b", line: "#ecd9c2", card: "#fffdf8" },
   { id: "lua-trang", name: "Lụa Trắng", cat: "cuoi", style: "Tối giản", orn: "ring", tone: "Trắng", texture: "silk", disp: "'Cormorant Garamond'", script: "'Great Vibes'", body: "'Cormorant Garamond'",
     cover: "#efebe4", coverInk: "#2c2824", paper: "#fbfaf7", ink: "#2a2622", muted: "#857c72", accent: "#8c7148", onAccent: "#fbfaf7", gold: "#a88a5a", line: "#e5dfd5", card: "#ffffff" },
@@ -92,9 +92,9 @@ export const TEMPLATES: Template[] = [
     cover: "linear-gradient(180deg,#e3ead9,#cfdcc4)", coverInk: "#2f4a34", paper: "#f6f8f2", ink: "#2f4a34", muted: "#6c7d6c", accent: "#4f7b4c", onAccent: "#f6f8f2", gold: "#5f8a5c", line: "#dbe3d2", card: "#fbfcf8" },
   { id: "dem-sao", name: "Đêm Sao", cat: "cuoi", style: "Sang trọng", orn: "star", tone: "Xanh dương", effect: "sparkle", scene: "night", disp: "'Playfair Display'", script: "'Great Vibes'", body: "'Lora'",
     cover: "radial-gradient(circle at 50% 20%,#1d2a4a,#0a1020)", coverInk: "#ecd9a6", paper: "#10172a", ink: "#efe6cf", muted: "#a8a28c", accent: "#d8b86a", onAccent: "#10172a", gold: "#d8b86a", line: "#2a3450", card: "#141d33" },
-  { id: "hoa-dao", name: "Hoa Đào", cat: "cuoi", style: "Pastel Hàn Quốc", orn: "blossom", tone: "Hồng", popular: true, effect: "blossom", decor: "floral", scene: "bloom", disp: "'Cormorant Garamond'", script: "'Dancing Script'", body: "'Be Vietnam Pro'",
+  { id: "hoa-dao", name: "Hoa Đào", cat: "cuoi", style: "Pastel Hàn Quốc", orn: "blossom", tone: "Hồng", effect: "blossom", decor: "floral", scene: "bloom", disp: "'Cormorant Garamond'", script: "'Dancing Script'", body: "'Be Vietnam Pro'",
     cover: "linear-gradient(180deg,#fde8ec,#f8d3db)", coverInk: "#7a3b4d", paper: "#fff7f8", ink: "#6b3a4a", muted: "#a07b86", accent: "#d7708a", onAccent: "#ffffff", gold: "#e39aac", line: "#f3dbe1", card: "#ffffff" },
-  { id: "bong-bay", name: "Bóng Bay", cat: "sinhnhat", style: "Vui nhộn", orn: "balloon", tone: "Vàng cam", popular: true, effect: "confetti", scene: "party", disp: "'Baloo 2'", script: "'Baloo 2'", body: "'Be Vietnam Pro'",
+  { id: "bong-bay", name: "Bóng Bay", cat: "sinhnhat", style: "Vui nhộn", orn: "balloon", tone: "Vàng cam", effect: "confetti", scene: "party", disp: "'Baloo 2'", script: "'Baloo 2'", body: "'Be Vietnam Pro'",
     cover: "linear-gradient(160deg,#ffd75e,#ff9f6e)", coverInk: "#2b2a5e", paper: "#fffdf5", ink: "#2b2a5e", muted: "#6d6b95", accent: "#ef4b5a", onAccent: "#ffffff", gold: "#2b2a5e", line: "#f1e6c8", card: "#ffffff" },
   { id: "kem-dau", name: "Kem Dâu", cat: "sinhnhat", style: "Pastel", orn: "cake", tone: "Hồng", effect: "hearts", disp: "'Baloo 2'", script: "'Dancing Script'", body: "'Be Vietnam Pro'",
     cover: "linear-gradient(180deg,#ffe3ee,#d8f3ea)", coverInk: "#5a3a56", paper: "#fff8fb", ink: "#5a3a56", muted: "#8d7390", accent: "#e2668f", onAccent: "#ffffff", gold: "#5cb39d", line: "#f2dde6", card: "#ffffff" },
@@ -115,7 +115,7 @@ export const TEMPLATES: Template[] = [
   { id: "tinh-khoi", name: "Tinh Khôi", cat: "cuoi", style: "Tối giản", orn: "monogram", isNew: true, tone: "Trắng", layout: "minimal", texture: "linen", opening: "envelope", album: "slider",
     disp: "'Cormorant Garamond'", script: "'Cormorant Garamond'", body: "'Be Vietnam Pro'",
     cover: "#fbfaf8", coverInk: "#25221f", paper: "#fbfaf8", ink: "#25221f", muted: "#8b847b", accent: "#25221f", onAccent: "#fbfaf8", gold: "#b59a6d", line: "#e7e2da", card: "#ffffff" },
-  { id: "anh-dao", name: "Anh Đào", cat: "cuoi", style: "Pastel Hàn Quốc", orn: "blossom", isNew: true, popular: true, tone: "Hồng", layout: "arch", decor: "floral", texture: "watercolor", effect: "blossom", opening: "envelope", album: "slider", scene: "bloom",
+  { id: "anh-dao", name: "Anh Đào", cat: "cuoi", style: "Pastel Hàn Quốc", orn: "blossom", isNew: true, tone: "Hồng", layout: "arch", decor: "floral", texture: "watercolor", effect: "blossom", opening: "envelope", album: "slider", scene: "bloom",
     disp: "'Cormorant Garamond'", script: "'Great Vibes'", body: "'Be Vietnam Pro'",
     cover: "linear-gradient(180deg,#fff4f6,#fde3ea)", coverInk: "#7c3d52", paper: "#fffafb", ink: "#6a3a4b", muted: "#a5808c", accent: "#e07a96", onAccent: "#ffffff", gold: "#f0a8ba", line: "#f6e0e6", card: "#ffffff" },
   { id: "mau-nuoc", name: "Màu Nước", cat: "cuoi", style: "Hoa màu nước", orn: "blossom", isNew: true, tone: "Tím", layout: "round", decor: "floral", texture: "watercolor", effect: "petals", opening: "envelope", album: "polaroid", scene: "bloom",
@@ -127,7 +127,7 @@ export const TEMPLATES: Template[] = [
   { id: "moc-mac", name: "Mộc Mạc", cat: "cuoi", style: "Boho giấy kraft", orn: "leaf", isNew: true, tone: "Be", layout: "arch", decor: "leaves", texture: "kraft", effect: "petals", opening: "envelope", album: "grid", scene: "garden",
     disp: "'Lora'", script: "'Dancing Script'", body: "'Be Vietnam Pro'",
     cover: "linear-gradient(180deg,#e9dcc6,#d9c4a3)", coverInk: "#4b3626", paper: "#f4ece0", ink: "#4b3626", muted: "#86705a", accent: "#b0643c", onAccent: "#fff8ef", gold: "#7f8a55", line: "#e2d4be", card: "#faf5ec" },
-  { id: "hoang-kim", name: "Hoàng Kim", cat: "cuoi", style: "Sang trọng", orn: "deco", isNew: true, popular: true, tone: "Đen vàng", layout: "frame", decor: "gold", texture: "foil", effect: "sparkle", opening: "curtain", album: "grid", scene: "night",
+  { id: "hoang-kim", name: "Hoàng Kim", cat: "cuoi", style: "Sang trọng", orn: "deco", isNew: true, tone: "Đen vàng", layout: "frame", decor: "gold", texture: "foil", effect: "sparkle", opening: "curtain", album: "grid", scene: "night",
     disp: "'Cormorant Garamond'", script: "'Great Vibes'", body: "'Be Vietnam Pro'",
     cover: "radial-gradient(120% 80% at 50% 0%,#24211c,#0b0a09)", coverInk: "#ecd39c", paper: "#11100e", ink: "#efe4cc", muted: "#a39780", accent: "#d9b56b", onAccent: "#11100e", gold: "#d9b56b", line: "#2e2a23", card: "#181614" },
   { id: "bien-xanh", name: "Biển Xanh", cat: "cuoi", style: "Biển", orn: "wave", isNew: true, tone: "Xanh dương", layout: "split", effect: "sparkle", opening: "envelope", album: "slider", scene: "sea",
@@ -151,7 +151,7 @@ export const TEMPLATES: Template[] = [
   { id: "thu-tay", name: "Thư Tay", cat: "cuoi", style: "Vintage", orn: "ring", isNew: true, tone: "Hồng", layout: "envelope", decor: "none", texture: "kraft", effect: "hearts", opening: "none", album: "polaroid", scene: "bloom",
     disp: "'Playfair Display'", script: "'Dancing Script'", body: "'Lora'",
     cover: "linear-gradient(180deg,#f6e6e0,#ecd2c8)", coverInk: "#5e2f33", paper: "#fbf5f1", ink: "#57302f", muted: "#977670", accent: "#b85c66", onAccent: "#ffffff", gold: "#c98d6b", line: "#ecdcd4", card: "#fffaf7" },
-  { id: "xuan-an-khang", name: "Xuân An Khang", cat: "sukien", style: "Tết · mùa xuân", orn: "blossom", isNew: true, popular: true, tone: "Đỏ", layout: "envelope", decor: "gold", texture: "silk", effect: "blossom", opening: "curtain", album: "grid", scene: "spring",
+  { id: "xuan-an-khang", name: "Xuân An Khang", cat: "sukien", style: "Tết · mùa xuân", orn: "blossom", isNew: true, tone: "Đỏ", layout: "envelope", decor: "gold", texture: "silk", effect: "blossom", opening: "curtain", album: "grid", scene: "spring",
     disp: "'Playfair Display'", script: "'Dancing Script'", body: "'Be Vietnam Pro'",
     cover: "radial-gradient(120% 80% at 50% 0%,#d3261e,#8e0f10)", coverInk: "#ffe3a0", paper: "#fff8ec", ink: "#6c1712", muted: "#946a56", accent: "#c8201c", onAccent: "#fff3d2", gold: "#f3bf3f", line: "#f1ddb9", card: "#ffffff" },
   /* ===== Bộ mẫu cưới 12/2026: tranh minh họa cô dâu chú rể, cổng hoa, polaroid, con tem, phim ===== */
