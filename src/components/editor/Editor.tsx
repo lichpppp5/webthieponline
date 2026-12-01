@@ -2,8 +2,9 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { ArrowDown, ArrowLeft, ArrowUp, Check, ImagePlus, Loader2, Music2, Play, Plus, Square, Trash2, X, Crop } from "lucide-react";
-import { BANKS, CATMAP, MUSIC_LIST, TEMPLATES, defaultContent, getTemplate, isTemplateHidden } from "@/lib/catalog";
+import { ArrowDown, ArrowLeft, ArrowUp, Check, CheckCircle2, Circle, Eye, ExternalLink, ImagePlus, Loader2, Music2, PenLine, Play, Plus, Square, Trash2, X, Crop } from "lucide-react";
+import { BANKS, CATMAP, MUSIC_LIST, SKINS, TEMPLATES, defaultContent, getTemplate, isTemplateHidden } from "@/lib/catalog";
+import { TemplateThumb } from "@/components/invitation/TemplateThumb";
 import type { EventItem, Invitation, InvitationContent, InvitationStatus, SectionToggles } from "@/lib/types";
 import { lunarText } from "@/lib/lunar";
 import { photoBg } from "@/lib/photo";
@@ -18,6 +19,11 @@ import { DemoBanner } from "@/components/site/DemoBanner";
 import { Area, Grid, Panel, Select, Text, Toggle } from "./Fields";
 import { PLAN_LABEL, limitsOf, planOf } from "@/lib/plans";
 import { useSettings } from "@/lib/useSettings";
+
+/** Khung một bước soạn: neo để nhảy tới, báo bước đang sửa khi bấm / gõ vào (định nghĩa ngoài Editor để ô nhập không bị tạo lại). */
+function S({ id, active, onFocus, children }: { id: string; active: string; onFocus: (id: string) => void; children: React.ReactNode }) {
+  return <div id={`buoc-${id}`} className={`ed-step${active === id ? " on" : ""}`} onFocusCapture={() => onFocus(id)} onPointerDownCapture={() => onFocus(id)}>{children}</div>;
+}
 
 const emptyEvent = (): EventItem => ({ title: "", date: "", time: "", venue: "", address: "", mapUrl: "" });
 
@@ -114,12 +120,14 @@ export function Editor({ initial, templateId }: { initial?: Invitation; template
   };
   useEffect(() => () => musicBox().stop(), []);
 
-  const save = async (publish: boolean) => {
+  const [savedAt, setSavedAt] = useState<Date | null>(null);
+  const save = async (publish: boolean, silent = false) => {
     const name = c.name1.trim();
-    if (!name) return toast(`Hãy nhập ${cat.n1.toLowerCase()}`);
-    if (cat.two && !c.name2.trim()) return toast(`Hãy nhập ${cat.n2!.toLowerCase()}`);
-    if (slugState === "bad") return toast("Đường link chỉ gồm chữ thường không dấu, số và dấu gạch ngang");
-    if (slugState === "taken") return toast("Đường link này đã có người dùng, hãy đổi tên khác");
+    if (silent && (!name || (cat.two && !c.name2.trim()) || slugState === "bad" || slugState === "taken")) return;
+    if (!name) { goStep("thong-tin"); return toast(`Hãy nhập ${cat.n1.toLowerCase()}`); }
+    if (cat.two && !c.name2.trim()) { goStep("thong-tin"); return toast(`Hãy nhập ${cat.n2!.toLowerCase()}`); }
+    if (slugState === "bad") { goStep("link"); return toast("Đường link chỉ gồm chữ thường không dấu, số và dấu gạch ngang"); }
+    if (slugState === "taken") { goStep("link"); return toast("Đường link này đã có người dùng, hãy đổi tên khác"); }
     setSaving(publish ? "publish" : "draft");
     const nextStatus: InvitationStatus = publish ? "published" : status;
     try {
@@ -137,17 +145,71 @@ export function Editor({ initial, templateId }: { initial?: Invitation; template
       }
       setStatus(nextStatus);
       setDirty(false);
-      toast(publish ? (status === "published" ? "Đã cập nhật thiệp" : "Đã phát hành thiệp") : "Đã lưu");
+      setSavedAt(new Date());
+      if (!silent) toast(publish ? (status === "published" ? "Đã cập nhật thiệp" : "Đã phát hành thiệp") : "Đã lưu");
       if (publish && status !== "published") router.push(`/thiep/${id}`);
     } catch (e) {
-      toast("Chưa lưu được: " + (e as Error).message);
+      if (!silent) toast("Chưa lưu được: " + (e as Error).message);
     } finally {
       setSaving("");
     }
   };
 
+  // ===== Các bước soạn: đánh dấu đã xong, nhảy tới mục, cuộn khung xem trước tới đúng phần =====
+  type Step = { id: string; label: string; sec?: string; required?: boolean; done: boolean; show?: boolean };
+  const steps: Step[] = ([
+    { id: "mau", label: "Mẫu thiệp", sec: "", done: true },
+    { id: "thong-tin", label: "Thông tin chính", sec: "Invitation", required: true, done: !!c.name1.trim() && (!cat.two || !!c.name2.trim()) },
+    { id: "gia-dinh", label: "Gia đình hai bên", sec: "Invitation", done: !!(c.families.a.father || c.families.a.mother || c.families.b.father || c.families.b.mother), show: cat.two },
+    { id: "thoi-gian", label: "Thời gian & địa điểm", sec: "When & Where", required: true, done: c.events.some((e) => e.date && (e.venue || e.address)) },
+    { id: "anh", label: "Ảnh", sec: "", required: true, done: c.photos.length > 0 },
+    { id: "chuyen", label: "Chuyện tình yêu", sec: "Our Story", done: c.story.length > 0, show: cat.two },
+    { id: "mung", label: cat.gift, sec: cat.two ? "Wedding Gift" : "Gift", done: c.banks.some((b) => b.bin && b.account) },
+    { id: "nhac", label: "Nhạc nền", sec: "", done: c.music.kind !== "none" },
+    { id: "hien-thi", label: "Hiển thị các phần", done: true },
+    { id: "link", label: "Đường link", required: true, done: !!slug && slugState !== "bad" && slugState !== "taken" },
+  ] as Step[]).filter((s) => s.show !== false);
+  const req = steps.filter((s) => s.required);
+  const pct = Math.round((req.filter((s) => s.done).length / req.length) * 100);
+  const previewRef = useRef<HTMLDivElement>(null);
+  const [active, setActive] = useState("mau");
+  const syncPreview = (stepId: string) => {
+    const s = steps.find((x) => x.id === stepId);
+    const box = previewRef.current;
+    if (!s || s.sec === undefined || !box) return;
+    let top = 0;
+    if (s.sec) {
+      const head = Array.from(box.querySelectorAll<HTMLElement>(".sh")).find((h) => h.querySelector(".sh-en")?.textContent === s.sec);
+      const sec = head?.closest<HTMLElement>(".inv-sec");
+      if (!sec) return;
+      top = sec.getBoundingClientRect().top - box.getBoundingClientRect().top + box.scrollTop - 12;
+    }
+    box.scrollTo({ top, behavior: "smooth" });
+  };
+  const goStep = (stepId: string) => {
+    setActive(stepId);
+    if (tab === "preview") setTab("form");
+    setTimeout(() => document.getElementById(`buoc-${stepId}`)?.scrollIntoView({ behavior: "smooth", block: "start" }), 30);
+    syncPreview(stepId);
+  };
+  const focusStep = (stepId: string) => { if (stepId !== active) { setActive(stepId); syncPreview(stepId); } };
+
+  // Tự lưu nháp: thiệp đã có (chưa phát hành) tự lưu sau 3 giây ngừng sửa.
+  const autoTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => {
+    clearTimeout(autoTimer.current);
+    if (!dirty || !id || status !== "draft") return;
+    autoTimer.current = setTimeout(() => save(false, true), 3000);
+    return () => clearTimeout(autoTimer.current);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [c, tpl, slug, dirty, id, status]);
+
+  const [skinFilter, setSkinFilter] = useState("all");
+
   // Mẫu cũ đã ẩn chỉ hiện nếu thiệp đang dùng đúng mẫu đó.
   const sameCat = TEMPLATES.filter((x) => x.cat === t.cat && (x.id === t.id || !isTemplateHidden(x, settings.templates[x.id])));
+  const pickList = sameCat.filter((x) => skinFilter === "all" || x.id === t.id || (x.skin || "soft") === skinFilter);
+
 
   return (
     <div className="min-h-screen">
@@ -159,38 +221,71 @@ export function Editor({ initial, templateId }: { initial?: Invitation; template
             <div className="truncate text-sm font-semibold">{(cat.two ? `${c.name1} & ${c.name2}` : c.name1) || "Thiệp mới"}</div>
             <div className="muted flex items-center gap-1.5 text-xs">
               <span className={`inline-block h-1.5 w-1.5 rounded-full`} style={{ background: status === "published" ? "#1f9d5a" : "#d08a00" }} />
-              {status === "published" ? "Đã phát hành" : "Nháp"} · {dirty ? "Có thay đổi chưa lưu" : id ? "Đã lưu" : "Chưa lưu"}
+              {status === "published" ? "Đã phát hành" : "Nháp"} · {saving ? "Đang lưu…" : dirty ? (status === "draft" && id ? "Sẽ tự lưu…" : "Có thay đổi chưa lưu") : savedAt ? `Đã lưu ${savedAt.toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" })}` : id ? "Đã lưu" : "Chưa lưu"}
             </div>
           </div>
           <div className="ml-auto flex items-center gap-2">
-            <div className="flex rounded-lg border p-0.5 lg:hidden" style={{ borderColor: "var(--line)" }}>
-              {(["form", "preview"] as const).map((k) => (
-                <button key={k} className="rounded-md px-2.5 py-1 text-xs font-semibold" style={tab === k ? { background: "var(--fg)", color: "var(--bg)" } : undefined} onClick={() => setTab(k)}>{k === "form" ? "Soạn" : "Xem"}</button>
-              ))}
-            </div>
+            {id && status === "published" && <a href={`/t/${slug}`} target="_blank" rel="noreferrer" className="btn btn-sm btn-ghost hidden md:inline-flex"><ExternalLink size={15} /> Xem thiệp</a>}
             <button className="btn btn-sm hidden sm:inline-flex" onClick={() => save(false)} disabled={!!saving}>{saving === "draft" ? <Loader2 size={15} className="animate-spin" /> : null} Lưu nháp</button>
             <button className="btn btn-sm btn-primary" onClick={() => save(true)} disabled={!!saving}>{saving === "publish" ? <Loader2 size={15} className="animate-spin" /> : <Check size={15} />} {status === "published" ? "Cập nhật" : "Phát hành"}</button>
           </div>
         </div>
+        <div className="ed-progress" aria-hidden="true"><i style={{ width: `${pct}%` }} /></div>
       </div>
 
-      <div className="mx-auto grid max-w-[1400px] gap-8 px-4 py-6 lg:grid-cols-[minmax(0,1fr)_400px]">
+      {/* Các bước trên điện thoại: hàng ngang */}
+      <nav className="ed-chips lg:hidden" aria-label="Các bước soạn">
+        {steps.map((s) => (
+          <button key={s.id} className={`${active === s.id ? "on" : ""}${s.done ? " done" : ""}`} onClick={() => goStep(s.id)}>{s.done ? <Check size={13} /> : null}{s.label}</button>
+        ))}
+      </nav>
+
+      <div className="ed-layout mx-auto max-w-[1440px] px-4 py-6">
+        {/* CÁC BƯỚC (máy tính) */}
+        <aside className="hidden lg:block">
+          <div className="sticky top-24 flex flex-col gap-4">
+            <div className="card p-4">
+              <div className="flex items-baseline justify-between"><b className="text-sm">Hoàn thành</b><span className="text-sm font-semibold" style={{ color: "var(--accent)" }}>{pct}%</span></div>
+              <div className="ed-bar mt-2"><i style={{ width: `${pct}%` }} /></div>
+              <p className="muted mt-2 text-xs">{pct === 100 ? "Đủ thông tin để phát hành." : `Còn: ${req.filter((s) => !s.done).map((s) => s.label.toLowerCase()).join(", ")}.`}</p>
+            </div>
+            <nav className="ed-nav" aria-label="Các bước soạn">
+              {steps.map((s, i) => (
+                <button key={s.id} className={active === s.id ? "on" : ""} onClick={() => goStep(s.id)} aria-current={active === s.id ? "step" : undefined}>
+                  {s.done ? <CheckCircle2 size={17} className="ok" /> : <Circle size={17} className="muted" />}
+                  <span className="flex-1 truncate">{s.label}</span>
+                  {s.required && !s.done && <span className="req">Cần</span>}
+                  <span className="muted text-[11px] tabular-nums">{i + 1}</span>
+                </button>
+              ))}
+            </nav>
+          </div>
+        </aside>
+
         {/* FORM */}
         <div className={`flex min-w-0 flex-col gap-4 ${tab === "preview" ? "hidden lg:flex" : ""}`}>
           <DemoBanner />
 
-          <Panel title="Mẫu thiệp" hint={cat.label}>
-            <div className="flex gap-3 overflow-x-auto pb-1">
-              {sameCat.map((x) => (
-                <button key={x.id} onClick={() => { setTpl(x.id); setDirty(true); }} className="w-24 shrink-0 overflow-hidden rounded-xl border-2 text-left transition" style={{ borderColor: x.id === tpl ? "var(--accent)" : "var(--line)" }} aria-pressed={x.id === tpl}>
-                  <div className="h-16" style={{ background: x.cover }} />
-                  <div className="truncate px-2 py-1.5 text-xs font-medium">{x.name}</div>
+          <S id="mau" active={active} onFocus={focusStep}><Panel title="Mẫu thiệp" hint={`${cat.label} · đang dùng ${t.name}`}>
+            <div className="flex flex-wrap gap-1.5">
+              <button className={`chip${skinFilter === "all" ? " on" : ""}`} onClick={() => setSkinFilter("all")}>Tất cả ({sameCat.length})</button>
+              {SKINS.filter(([k]) => sameCat.some((x) => (x.skin || "soft") === k)).map(([k, v]) => (
+                <button key={k} className={`chip${skinFilter === k ? " on" : ""}`} onClick={() => setSkinFilter(k)}>{v}</button>
+              ))}
+            </div>
+            <div className="ed-tpls">
+              {pickList.map((x) => (
+                <button key={x.id} onClick={() => { setTpl(x.id); setDirty(true); }} className={`ed-tpl${x.id === tpl ? " on" : ""}`} aria-pressed={x.id === tpl} title={x.name}>
+                  <span className="ed-tpl-img"><TemplateThumb t={x} live={false} /></span>
+                  <span className="truncate">{x.name}</span>
+                  {x.id === tpl && <Check size={14} className="ed-tpl-ok" />}
                 </button>
               ))}
             </div>
-          </Panel>
+            <p className="hint">Đổi mẫu lúc nào cũng được, nội dung giữ nguyên. <Link href={`/mau-thiep?loai=${t.cat}`} target="_blank" className="underline">Xem thư viện đầy đủ</Link></p>
+          </Panel></S>
 
-          <Panel title="Thông tin chính">
+          <S id="thong-tin" active={active} onFocus={focusStep}><Panel title="Thông tin chính">
             <Grid>
               <Text id="name1" label={cat.n1} value={c.name1} onChange={(v) => up({ name1: v })} maxLength={80} />
               {cat.two ? <Text id="name2" label={cat.n2!} value={c.name2} onChange={(v) => up({ name2: v })} maxLength={80} /> : <Text id="subtitle" label={cat.sub || "Dòng phụ"} value={c.subtitle} onChange={(v) => up({ subtitle: v })} />}
@@ -198,10 +293,10 @@ export function Editor({ initial, templateId }: { initial?: Invitation; template
             <Area id="message" label="Lời mời" value={c.message} onChange={(v) => up({ message: v })} />
             <Text id="closing" label="Lời cảm ơn cuối thiệp" value={c.closing} onChange={(v) => up({ closing: v })} />
             <Text id="dress" label="Trang phục gợi ý (không bắt buộc)" value={c.dressCode} onChange={(v) => up({ dressCode: v })} placeholder="VD: Tông màu pastel" />
-          </Panel>
+          </Panel></S>
 
           {cat.two && (
-            <Panel title="Gia đình hai bên">
+            <S id="gia-dinh" active={active} onFocus={focusStep}><Panel title="Gia đình hai bên">
               <Grid>
                 {(["a", "b"] as const).map((k) => (
                   <div key={k} className="flex flex-col gap-3 rounded-xl border p-4" style={{ borderColor: "var(--line)" }}>
@@ -212,10 +307,10 @@ export function Editor({ initial, templateId }: { initial?: Invitation; template
                   </div>
                 ))}
               </Grid>
-            </Panel>
+            </Panel></S>
           )}
 
-          <Panel title="Thời gian & địa điểm" right={<button className="btn btn-sm" onClick={() => up({ events: [...c.events, emptyEvent()] })} disabled={c.events.length >= 4}><Plus size={14} /> Thêm buổi</button>}>
+          <S id="thoi-gian" active={active} onFocus={focusStep}><Panel title="Thời gian & địa điểm" right={<button className="btn btn-sm" onClick={() => up({ events: [...c.events, emptyEvent()] })} disabled={c.events.length >= 4}><Plus size={14} /> Thêm buổi</button>}>
             {c.events.map((e, i) => (
               <div key={i} className="flex flex-col gap-3 rounded-xl border p-4" style={{ borderColor: "var(--line)" }}>
                 <div className="grid gap-3 sm:grid-cols-[1.4fr_1fr_0.8fr]">
@@ -236,9 +331,9 @@ export function Editor({ initial, templateId }: { initial?: Invitation; template
                 </div>
               </div>
             ))}
-          </Panel>
+          </Panel></S>
 
-          <Panel title="Ảnh" hint={`${c.photos.length}/${MAX_PHOTOS} · ảnh đầu tiên làm ảnh bìa`}>
+          <S id="anh" active={active} onFocus={focusStep}><Panel title="Ảnh" hint={`${c.photos.length}/${MAX_PHOTOS} · ảnh đầu tiên làm ảnh bìa`}>
             <div className="grid grid-cols-3 gap-3 sm:grid-cols-4 md:grid-cols-6">
               {c.photos.map((p, i) => (
                 <div key={p + i} className="group relative aspect-square overflow-hidden rounded-xl border" style={{ borderColor: "var(--line)" }}>
@@ -264,10 +359,10 @@ export function Editor({ initial, templateId }: { initial?: Invitation; template
               <PhotoAdjust url={c.photos[adjust]} isCover={adjust === 0} onClose={() => setAdjust(null)}
                 onSave={(u) => up({ photos: c.photos.map((x, k) => (k === adjust ? u : x)) })} />
             )}
-          </Panel>
+          </Panel></S>
 
           {cat.two && (
-            <Panel title="Chuyện tình yêu" defaultOpen={false} right={<button className="btn btn-sm" onClick={() => up({ story: [...c.story, { date: "", title: "", text: "" }] })} disabled={c.story.length >= 8}><Plus size={14} /> Thêm mốc</button>}>
+            <S id="chuyen" active={active} onFocus={focusStep}><Panel title="Chuyện tình yêu" defaultOpen={false} right={<button className="btn btn-sm" onClick={() => up({ story: [...c.story, { date: "", title: "", text: "" }] })} disabled={c.story.length >= 8}><Plus size={14} /> Thêm mốc</button>}>
               {c.story.length === 0 && <p className="muted text-sm">Thêm vài mốc đáng nhớ: lần đầu gặp, chuyến đi đầu tiên, lời cầu hôn…</p>}
               {c.story.map((s, i) => (
                 <div key={i} className="flex flex-col gap-3 rounded-xl border p-4" style={{ borderColor: "var(--line)" }}>
@@ -279,10 +374,10 @@ export function Editor({ initial, templateId }: { initial?: Invitation; template
                   <button className="btn btn-sm btn-ghost self-start" onClick={() => up({ story: c.story.filter((_, k) => k !== i) })}><Trash2 size={14} /> Xóa mốc</button>
                 </div>
               ))}
-            </Panel>
+            </Panel></S>
           )}
 
-          <Panel title={`${cat.gift} · mã VietQR`} defaultOpen={c.banks.length > 0} right={<button className="btn btn-sm" onClick={() => up({ banks: [...c.banks, { label: "", bin: "", account: "", holder: "" }], show: { ...c.show, gift: true } })} disabled={c.banks.length >= 3}><Plus size={14} /> Thêm tài khoản</button>}>
+          <S id="mung" active={active} onFocus={focusStep}><Panel title={`${cat.gift} · mã VietQR`} defaultOpen={c.banks.length > 0} right={<button className="btn btn-sm" onClick={() => up({ banks: [...c.banks, { label: "", bin: "", account: "", holder: "" }], show: { ...c.show, gift: true } })} disabled={c.banks.length >= 3}><Plus size={14} /> Thêm tài khoản</button>}>
             {c.banks.length === 0 && <p className="muted text-sm">Thêm tài khoản để khách quét mã gửi quà mừng. Mã QR được tạo ngay trên thiệp.</p>}
             {c.banks.map((b, i) => (
               <div key={i} className="flex flex-col gap-3 rounded-xl border p-4" style={{ borderColor: "var(--line)" }}>
@@ -295,9 +390,9 @@ export function Editor({ initial, templateId }: { initial?: Invitation; template
                 <button className="btn btn-sm btn-ghost self-start" onClick={() => up({ banks: c.banks.filter((_, k) => k !== i) })}><Trash2 size={14} /> Xóa tài khoản</button>
               </div>
             ))}
-          </Panel>
+          </Panel></S>
 
-          <Panel title="Nhạc nền" defaultOpen={false}>
+          <S id="nhac" active={active} onFocus={focusStep}><Panel title="Nhạc nền" defaultOpen={false}>
             <div className="flex flex-wrap gap-2">
               {([["builtin", "Nhạc có sẵn"], ["upload", "Tải nhạc của bạn"], ["none", "Không dùng nhạc"]] as const).map(([k, l]) => (
                 <button key={k} className="btn btn-sm" style={c.music.kind === k ? { borderColor: "var(--accent)", color: "var(--accent)" } : undefined} onClick={() => up({ music: { ...c.music, kind: k } })}>{l}</button>
@@ -317,18 +412,18 @@ export function Editor({ initial, templateId }: { initial?: Invitation; template
               <button className="btn btn-sm self-start" onClick={previewMusic}>{previewing ? <><Square size={14} /> Dừng</> : <><Play size={14} /> Nghe thử</>}</button>
             )}
             <p className="hint">Nhạc bật khi khách bấm mở phong bì. Trình duyệt không cho tự phát nhạc trước khi khách chạm vào trang.</p>
-          </Panel>
+          </Panel></S>
 
-          <Panel title="Hiển thị các phần" defaultOpen={false}>
+          <S id="hien-thi" active={active} onFocus={focusStep}><Panel title="Hiển thị các phần" defaultOpen={false}>
             <div className="grid gap-2 sm:grid-cols-2">
               {([
                 ["envelope", "Phong bì mở thiệp"], ["calendar", "Lịch tháng"], ["countdown", "Đếm ngược"], ...(cat.two ? [["story", "Chuyện tình yêu"]] : []),
                 ["album", "Album ảnh"], ["rsvp", "Xác nhận tham dự"], ["wishes", "Sổ lưu bút"], ["gift", cat.gift], ["backdrop", "Nền ảnh mờ trong suốt"],
               ] as [keyof SectionToggles, string][]).map(([k, l]) => <Toggle key={k} id={`show-${k}`} label={l} checked={c.show[k] ?? (k === "backdrop" && t.skin === "glass")} onChange={(v) => upShow(k, v)} />)}
             </div>
-          </Panel>
+          </Panel></S>
 
-          <Panel title="Đường link thiệp">
+          <S id="link" active={active} onFocus={focusStep}><Panel title="Đường link thiệp">
             <label className="label" htmlFor="slug">
               Đường link
               <div className="flex items-center overflow-hidden rounded-xl border" style={{ borderColor: "var(--line)", background: "var(--bg)" }}>
@@ -342,12 +437,8 @@ export function Editor({ initial, templateId }: { initial?: Invitation; template
                 {!slugState && "Chữ thường không dấu, số và dấu gạch ngang."}
               </span>
             </label>
-          </Panel>
-
-          <div className="flex justify-end gap-2 pb-10 sm:hidden">
-            <button className="btn" onClick={() => save(false)} disabled={!!saving}>Lưu nháp</button>
-            <button className="btn btn-primary" onClick={() => save(true)} disabled={!!saving}>{status === "published" ? "Cập nhật" : "Phát hành"}</button>
-          </div>
+          </Panel></S>
+          <div className="h-20 lg:hidden" aria-hidden="true" />
         </div>
 
         {/* PREVIEW */}
@@ -355,13 +446,25 @@ export function Editor({ initial, templateId }: { initial?: Invitation; template
           <div className="lg:sticky lg:top-24">
             <div className="mb-3 flex items-center justify-between">
               <span className="muted text-xs font-semibold uppercase tracking-wider">Xem trước</span>
-              <button className="btn btn-sm btn-ghost" onClick={() => setPreviewKey((k) => k + 1)}>Về đầu thiệp</button>
+              <span className="flex gap-1">
+                <button className="btn btn-sm btn-ghost" onClick={() => syncPreview(active)} title="Cuộn tới phần đang sửa">Phần đang sửa</button>
+                <button className="btn btn-sm btn-ghost" onClick={() => setPreviewKey((k) => k + 1)}>Về đầu</button>
+              </span>
             </div>
-            <div key={previewKey} className="phone-frame mx-auto h-[calc(100vh-170px)] max-h-[780px] min-h-[520px] w-full max-w-[400px]">
+            <div key={previewKey} ref={previewRef} className="phone-frame mx-auto h-[calc(100vh-170px)] max-h-[780px] min-h-[520px] w-full max-w-[400px]">
               <InvitationView content={c} templateId={tpl} mode="preview" />
             </div>
           </div>
         </div>
+      </div>
+      {/* Thanh dưới cùng trên điện thoại */}
+      <div className="ed-bottom lg:hidden">
+        <div className="ed-seg">
+          <button className={tab === "form" ? "on" : ""} onClick={() => setTab("form")}><PenLine size={15} /> Soạn</button>
+          <button className={tab === "preview" ? "on" : ""} onClick={() => setTab("preview")}><Eye size={15} /> Xem</button>
+        </div>
+        <button className="btn btn-sm" onClick={() => save(false)} disabled={!!saving}>{saving === "draft" ? <Loader2 size={15} className="animate-spin" /> : null} Lưu</button>
+        <button className="btn btn-sm btn-primary" onClick={() => save(true)} disabled={!!saving}>{saving === "publish" ? <Loader2 size={15} className="animate-spin" /> : <Check size={15} />} {status === "published" ? "Cập nhật" : "Phát hành"}</button>
       </div>
     </div>
   );
