@@ -1,7 +1,7 @@
 // Trình chiếu ảnh: kiểu dữ liệu, các mẫu trình chiếu và hàm tự dựng chuỗi cảnh từ ảnh.
 
 export type SceneKind = "title" | "full" | "single" | "duo" | "trio" | "polaroids" | "quote" | "end";
-export type Transition = "fade" | "slide" | "zoom" | "wipe" | "blur" | "cut";
+export type Transition = "fade" | "slide" | "zoom" | "wipe" | "blur" | "dip" | "circle" | "cut";
 export type Motion = "auto" | "kenburns" | "pan" | "still";
 export type Frame = "none" | "gold" | "polaroid" | "film" | "arch";
 export type Particles = "none" | "stars" | "petals" | "hearts" | "confetti" | "bokeh" | "grain";
@@ -63,7 +63,7 @@ export const KIND_LABEL: Record<SceneKind, string> = {
   polaroids: "Ảnh polaroid xếp chồng", quote: "Cảnh chữ", end: "Cảnh kết",
 };
 export const PHOTOS_NEEDED: Record<SceneKind, number> = { title: 0, full: 1, single: 1, duo: 2, trio: 3, polaroids: 3, quote: 0, end: 0 };
-export const TRANSITION_LABEL: Record<Transition, string> = { fade: "Mờ dần", slide: "Trượt ngang", zoom: "Phóng to", wipe: "Quét ngang", blur: "Nhòe", cut: "Cắt thẳng" };
+export const TRANSITION_LABEL: Record<Transition, string> = { fade: "Mờ dần", dip: "Lướt qua nền", zoom: "Phóng to", slide: "Trượt ngang", wipe: "Quét ngang", circle: "Mở vòng tròn", blur: "Nhòe", cut: "Cắt thẳng" };
 export const MOTION_LABEL: Record<Motion, string> = { auto: "Tự động", kenburns: "Phóng chậm", pan: "Lia ngang", still: "Đứng yên" };
 
 export const DEFAULT_INFO: Info = {

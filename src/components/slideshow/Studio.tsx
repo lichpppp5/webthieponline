@@ -1,36 +1,30 @@
 "use client";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ArrowLeft, ArrowRight, CircleHelp, Copy, Download, ImagePlus, LayoutGrid, Loader2, Maximize, Music2, Pause, Play, Plus, RotateCcw, Sparkles, Trash2, Type, Volume2, VolumeX, X } from "lucide-react";
-import { TPLMAP, type Scene as SceneArt } from "@/lib/catalog";
-import { MUSIC_LIST } from "@/lib/catalog";
+import { ArrowLeft, ArrowRight, CircleHelp, Copy, Download, ImagePlus, Keyboard, LayoutGrid, Loader2, Maximize, Music2, Pause, Play, Plus, RotateCcw, SkipBack, SkipForward, Sparkles, Square, Trash2, Type, Volume2, VolumeX, X } from "lucide-react";
+import { BUILTIN_PHOTOS, MUSIC_LIST } from "@/lib/catalog";
+import { photoSrc } from "@/lib/photo";
 import { musicBox } from "@/lib/music";
-import { Scene as SceneSvg } from "@/components/invitation/Decor";
 import { useToast } from "@/components/site/Toast";
 import {
   DEFAULT_INFO, KIND_LABEL, MOTION_LABEL, PHOTOS_NEEDED, THEMES, THEME_MAP, TRANSITION_LABEL,
-  autoBuild, cloneScene, newScene, totalDuration, type Info, type Motion, type Scene, type SceneKind, type Transition,
+  autoBuild, cloneScene, newScene, totalDuration, type Info, type Motion, type Scene, type SceneKind, type Theme, type Transition,
 } from "@/lib/slideshow/model";
-import { drawFrame, locate, type Img } from "@/lib/slideshow/render";
+import { drawFrame, locate, prepareImage, type Img } from "@/lib/slideshow/render";
 
-interface Photo { url: string; img: HTMLImageElement; name: string; sample?: boolean }
+interface Photo { url: string; img: Img; name: string; sample?: boolean }
 type Tab = "mau" | "anh" | "chu" | "nhac" | "xuat";
 type MusicPick = { kind: "builtin" | "upload" | "none"; builtin: string; url: string; name: string };
 
-/** Ảnh mẫu: vẽ lại từ các tranh minh họa của thư viện thiệp (không dùng ảnh bên ngoài). */
-const SAMPLE_ART: [SceneArt, string][] = [
-  ["couple", "ky-niem"], ["arch", "xo-thom"], ["rings", "sam-panh"], ["doves", "may-biec"], ["bloom", "anh-dao"],
-  ["sea", "bien-xanh"], ["sunset", "dat-nung"], ["film", "thuoc-phim"], ["garden", "vuon-xanh"], ["couple", "vang-do"],
-];
-
 const fmtTime = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
 function loadImg(url: string) {
-  return new Promise<HTMLImageElement>((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = url; });
+  return new Promise<HTMLImageElement>((res, rej) => { const i = new Image(); i.decoding = "async"; i.onload = () => res(i); i.onerror = rej; i.src = url; });
 }
+const startOf = (scenes: Scene[], i: number) => scenes.slice(0, i).reduce((n, s) => n + s.dur, 0);
 
 export function Studio() {
   const toast = useToast();
-  const [themeId, setThemeId] = useState("starry");
+  const [themeId, setThemeId] = useState("candle");
   const theme = THEME_MAP[themeId];
   const [photos, setPhotos] = useState<Photo[]>([]);
   const [scenes, setScenes] = useState<Scene[]>([]);
@@ -40,74 +34,105 @@ export function Studio() {
   const [music, setMusic] = useState<MusicPick>({ kind: "builtin", builtin: "nhe-nhang", url: "", name: "" });
   const [muted, setMuted] = useState(false);
   const [playing, setPlaying] = useState(false);
-  const [t, setT] = useState(0.8);
+  const [t, setT] = useState(1.2);
   const [exporting, setExporting] = useState<null | { p: number }>(null);
-  const [res, setRes] = useState<720 | 1080>(720);
+  const [res, setRes] = useState<720 | 1080>(1080);
   const [help, setHelp] = useState(false);
+  const [loading, setLoading] = useState(true);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
-  const sampleRef = useRef<HTMLDivElement>(null);
+  const rangeRef = useRef<HTMLInputElement>(null);
+  const clockRef = useRef<HTMLSpanElement>(null);
+  const headRef = useRef<HTMLDivElement>(null);
+  const timeRef = useRef(t);
+  const cancelRef = useRef(false);
   const total = totalDuration(scenes);
-  const input = useMemo(() => ({ theme, scenes, photos: photos.map((p) => p.img as Img), info }), [theme, scenes, photos, info]);
+  const input = useMemo(() => ({ theme, scenes, photos: photos.map((p) => p.img), info }), [theme, scenes, photos, info]);
 
-  /* Ảnh mẫu lúc mở trang */
+  /* Ảnh mẫu lúc mở trang: ảnh cưới thật trong thư viện (đã thu nhỏ để chiếu mượt). */
   useEffect(() => {
     let alive = true;
     (async () => {
-      await new Promise((r) => setTimeout(r, 30));
-      const svgs = Array.from(sampleRef.current?.querySelectorAll("svg") || []);
-      const list: Photo[] = [];
-      for (let k = 0; k < svgs.length; k++) {
-        const svg = svgs[k].cloneNode(true) as SVGSVGElement;
-        svg.setAttribute("xmlns", "http://www.w3.org/2000/svg");
-        svg.setAttribute("width", "900"); svg.setAttribute("height", "1200");
-        const url = URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(svg)], { type: "image/svg+xml" }));
-        try { list.push({ url, img: await loadImg(url), name: `Ảnh mẫu ${k + 1}`, sample: true }); } catch {}
-      }
+      const urls = (BUILTIN_PHOTOS.cuoi || []).slice(0, 10).map(photoSrc);
+      const list = await Promise.all(urls.map(async (u, k) => {
+        try { return { url: u, img: await prepareImage(await loadImg(u), 1600), name: `Ảnh mẫu ${k + 1}`, sample: true } as Photo; } catch { return null; }
+      }));
       if (!alive) return;
-      setPhotos(list);
-      setScenes(autoBuild(THEME_MAP["starry"], list.length));
+      const ok = list.filter(Boolean) as Photo[];
+      setPhotos(ok);
+      setScenes(autoBuild(THEME_MAP["candle"], ok.length));
+      setLoading(false);
     })();
     return () => { alive = false; };
   }, []);
 
-  /* Vẽ khung hình hiện tại */
-  const draw = useCallback((time: number) => {
-    const c = canvasRef.current; if (!c) return;
-    const ctx = c.getContext("2d"); if (!ctx) return;
+  /* Vẽ một khung hình + cập nhật thanh tua, đồng hồ, vạch đang phát (trực tiếp, không qua React) */
+  const paint = useCallback((time: number) => {
+    const c = canvasRef.current; const ctx = c?.getContext("2d");
+    if (!c || !ctx) return;
     drawFrame(ctx, c.width, c.height, input, time);
-  }, [input]);
-  useEffect(() => { if (!playing) draw(t); }, [draw, t, playing]);
-  useEffect(() => { document.fonts?.ready.then(() => draw(t)); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+    if (rangeRef.current) rangeRef.current.value = String(time);
+    if (clockRef.current) clockRef.current.textContent = `${fmtTime(time)} / ${fmtTime(total)}`;
+    if (headRef.current) headRef.current.style.left = `${(time / Math.max(0.1, total)) * 100}%`;
+  }, [input, total]);
+  useEffect(() => { if (!playing) { timeRef.current = t; paint(t); } }, [paint, t, playing]);
+  useEffect(() => { document.fonts?.ready.then(() => paint(timeRef.current)); }, [paint]);
 
-  /* Phát / dừng */
+  /* Phát / dừng: vòng lặp chỉ vẽ canvas; React chỉ cập nhật khi đổi cảnh. */
   const startMusic = useCallback(() => {
     if (muted || music.kind === "none") return;
     if (music.kind === "builtin") musicBox().playBuiltin(music.builtin);
     else if (music.url) musicBox().playUrl(music.url, true);
   }, [music, muted]);
+  const selRef = useRef(sel);
+  selRef.current = sel;
   useEffect(() => {
     if (!playing) return;
     let raf = 0;
-    const t0 = performance.now() - t * 1000;
+    const t0 = performance.now() - timeRef.current * 1000;
     const loop = (now: number) => {
       const time = (now - t0) / 1000;
-      if (time >= total) { setPlaying(false); setT(0); musicBox().stop(); return; }
-      draw(time); setT(time);
+      if (time >= total) { timeRef.current = 0; setPlaying(false); setT(0); musicBox().stop(); return; }
+      timeRef.current = time;
+      paint(time);
+      const i = locate(scenes, time).i;
+      if (i !== selRef.current) setSel(i);
       raf = requestAnimationFrame(loop);
     };
     raf = requestAnimationFrame(loop);
     return () => cancelAnimationFrame(raf);
-  }, [playing]); // eslint-disable-line react-hooks/exhaustive-deps
-  const play = () => { if (playing) { setPlaying(false); musicBox().stop(); return; } if (t >= total - 0.05) setT(0); startMusic(); setPlaying(true); };
-  useEffect(() => () => musicBox().stop(), []);
-  useEffect(() => { if (playing) setSel(locate(scenes, t).i); }, [t, playing, scenes]);
-
-  const seekScene = (i: number) => {
-    setSel(i);
-    const start = scenes.slice(0, i).reduce((n, s) => n + s.dur, 0);
-    setT(start + Math.min(1.2, scenes[i].dur * 0.4));
+  }, [playing, paint, scenes, total]);
+  const pause = () => { setPlaying(false); setT(timeRef.current); musicBox().stop(); };
+  const play = () => {
+    if (playing) return pause();
+    if (timeRef.current >= total - 0.05) timeRef.current = 0;
+    startMusic(); setPlaying(true);
   };
+  const seek = (time: number) => {
+    const v = Math.max(0, Math.min(total, time));
+    timeRef.current = v; setT(v); setSel(locate(scenes, v).i);
+    if (playing) { setPlaying(false); musicBox().stop(); }
+  };
+  useEffect(() => () => musicBox().stop(), []);
+
+  const seekScene = (i: number) => { setSel(i); seek(startOf(scenes, i) + Math.min(1.4, scenes[i].dur * 0.45)); };
+
+  /* Phím tắt: Space phát/dừng, ←/→ cảnh trước/sau, F toàn màn hình, M tắt tiếng */
+  const fullscreen = () => { const el = stageRef.current; if (!el) return; if (document.fullscreenElement) document.exitFullscreen(); else el.requestFullscreen?.(); };
+  const toggleMute = () => { setMuted((m) => { if (!m) musicBox().stop(); return !m; }); };
+  useEffect(() => {
+    const on = (e: KeyboardEvent) => {
+      const tag = (e.target as HTMLElement)?.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || exporting) return;
+      if (e.code === "Space") { e.preventDefault(); play(); }
+      else if (e.key === "ArrowRight") { e.preventDefault(); seekScene(Math.min(scenes.length - 1, locate(scenes, timeRef.current).i + 1)); }
+      else if (e.key === "ArrowLeft") { e.preventDefault(); seekScene(Math.max(0, locate(scenes, timeRef.current).i - 1)); }
+      else if (e.key === "f" || e.key === "F") fullscreen();
+      else if (e.key === "m" || e.key === "M") toggleMute();
+    };
+    window.addEventListener("keydown", on);
+    return () => window.removeEventListener("keydown", on);
+  });
 
   /* Sửa cảnh */
   const cur = scenes[sel];
@@ -128,7 +153,7 @@ export function Studio() {
     const ph = photos.length ? [scenes.flatMap((s) => s.photos).length % photos.length] : [];
     setScenes((x) => [...x.slice(0, sel + 1), newScene(photos.length ? "full" : "quote", ph, theme), ...x.slice(sel + 1)]); setSel(sel + 1);
   };
-  const rebuild = (th = theme, n = photos.length) => { setScenes(autoBuild(th, n)); setSel(0); setT(0.8); };
+  const rebuild = (th = theme, n = photos.length) => { setScenes(autoBuild(th, n)); setSel(0); seek(1.2); };
   const pickTheme = (id: string) => {
     setThemeId(id);
     const th = THEME_MAP[id];
@@ -140,20 +165,21 @@ export function Studio() {
     if (!files?.length) return;
     const keep = photos.filter((p) => !p.sample);
     const added: Photo[] = [];
+    setLoading(true);
     for (const f of Array.from(files).slice(0, 40 - keep.length)) {
       if (!f.type.startsWith("image/")) continue;
       const url = URL.createObjectURL(f);
-      try { added.push({ url, img: await loadImg(url), name: f.name }); } catch { toast(`Không đọc được ảnh ${f.name}`); }
+      try { added.push({ url, img: await prepareImage(await loadImg(url)), name: f.name }); } catch { toast(`Không đọc được ảnh ${f.name}`); }
     }
+    setLoading(false);
     const next = [...keep, ...added];
-    photos.filter((p) => p.sample).forEach((p) => URL.revokeObjectURL(p.url));
     setPhotos(next);
     rebuild(theme, next.length);
     toast(`Đã thêm ${added.length} ảnh và dựng lại trình chiếu`);
   };
   const removePhoto = (k: number) => {
     const next = photos.filter((_, i) => i !== k);
-    URL.revokeObjectURL(photos[k].url);
+    if (!photos[k].sample) URL.revokeObjectURL(photos[k].url);
     setPhotos(next);
     setScenes((x) => x.map((s) => ({ ...s, photos: s.photos.filter((i) => i !== k).map((i) => (i > k ? i - 1 : i)) })).filter((s) => s.photos.length >= PHOTOS_NEEDED[s.kind] || PHOTOS_NEEDED[s.kind] === 0));
   };
@@ -165,43 +191,52 @@ export function Studio() {
     setMusic({ kind: "upload", builtin: music.builtin, url: URL.createObjectURL(f), name: f.name });
   };
 
-  /* Toàn màn hình */
-  const fullscreen = () => { const el = stageRef.current; if (!el) return; if (document.fullscreenElement) document.exitFullscreen(); else el.requestFullscreen?.(); };
-
-  /* Xuất video: chiếu lại toàn bộ vào một canvas ẩn và ghi bằng MediaRecorder (thời gian thật). */
+  /* Xuất video: chiếu lại toàn bộ vào canvas ẩn, ghi bằng MediaRecorder (thời gian thật).
+     Giữ màn hình sáng (Wake Lock), cập nhật tiến độ 4 lần/giây để không làm chậm việc ghi, có nút huỷ. */
   const exportVideo = async () => {
     if (typeof MediaRecorder === "undefined") return toast("Trình duyệt này chưa hỗ trợ ghi video. Hãy dùng Chrome, Edge hoặc Safari mới.");
-    setPlaying(false); musicBox().stop();
+    pause();
+    cancelRef.current = false;
     const H = res, W = Math.round((H * 16) / 9);
     const c = document.createElement("canvas"); c.width = W; c.height = H;
-    const ctx = c.getContext("2d")!;
+    const ctx = c.getContext("2d", { alpha: false })!;
     const vstream = (c as HTMLCanvasElement & { captureStream(fps?: number): MediaStream }).captureStream(30);
     const tracks = [...vstream.getVideoTracks()];
     if (music.kind !== "none" && !muted) { const as = musicBox().recordStream(); if (as) tracks.push(...as.getAudioTracks()); }
-    const types = ["video/mp4;codecs=avc1.42E01E,mp4a.40.2", "video/mp4", "video/webm;codecs=vp9,opus", "video/webm;codecs=vp8,opus", "video/webm"];
+    const types = ["video/mp4;codecs=avc1.640028,mp4a.40.2", "video/mp4;codecs=avc1.42E01E,mp4a.40.2", "video/mp4", "video/webm;codecs=vp9,opus", "video/webm;codecs=vp8,opus", "video/webm"];
     const mime = types.find((x) => MediaRecorder.isTypeSupported(x)) || "";
-    const rec = new MediaRecorder(new MediaStream(tracks), { mimeType: mime || undefined, videoBitsPerSecond: H >= 1080 ? 10_000_000 : 6_000_000 });
+    const rec = new MediaRecorder(new MediaStream(tracks), { mimeType: mime || undefined, videoBitsPerSecond: H >= 1080 ? 12_000_000 : 6_000_000, audioBitsPerSecond: 192_000 });
     const chunks: Blob[] = [];
     rec.ondataavailable = (e) => e.data.size && chunks.push(e.data);
     const done = new Promise<void>((r) => (rec.onstop = () => r()));
+    let lock: { release(): Promise<void> } | null = null;
+    try { lock = await (navigator as Navigator & { wakeLock?: { request(t: "screen"): Promise<{ release(): Promise<void> }> } }).wakeLock?.request("screen") || null; } catch {}
+    const onHide = () => { if (document.hidden) toast("Hãy giữ tab này mở cho đến khi tải xong video."); };
+    document.addEventListener("visibilitychange", onHide);
     await document.fonts?.ready;
     setExporting({ p: 0 });
     drawFrame(ctx, W, H, input, 0);
-    rec.start(250);
+    rec.start(500);
     startMusic();
     const t0 = performance.now();
+    let lastUi = 0;
     await new Promise<void>((resolve) => {
-      const loop = () => {
-        const time = (performance.now() - t0) / 1000;
+      const loop = (now: number) => {
+        const time = (now - t0) / 1000;
+        if (cancelRef.current) return resolve();
         drawFrame(ctx, W, H, input, Math.min(time, total));
-        setExporting({ p: Math.min(1, time / total) });
-        if (time >= total + 0.3) return resolve();
+        if (now - lastUi > 250) { lastUi = now; setExporting({ p: Math.min(1, time / total) }); }
+        if (time >= total + 0.4) return resolve();
         requestAnimationFrame(loop);
       };
       requestAnimationFrame(loop);
     });
     rec.stop(); musicBox().stop();
     await done;
+    document.removeEventListener("visibilitychange", onHide);
+    lock?.release().catch(() => {});
+    setExporting(null);
+    if (cancelRef.current) return toast("Đã huỷ tải video");
     const type = rec.mimeType || mime || "video/webm";
     const blob = new Blob(chunks, { type });
     const a = document.createElement("a");
@@ -209,7 +244,6 @@ export function Studio() {
     a.download = `trinh-chieu-${info.names.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/gi, "d").replace(/[^a-z0-9]+/gi, "-").toLowerCase()}.${type.includes("mp4") ? "mp4" : "webm"}`;
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 60_000);
-    setExporting(null);
     toast(`Đã tải video (${(blob.size / 1e6).toFixed(1)} MB)`);
   };
 
@@ -217,30 +251,117 @@ export function Studio() {
   const isSample = photos.length > 0 && photos.every((p) => p.sample);
 
   return (
-    <div className="mx-auto w-full max-w-[1400px] px-4 py-6 sm:px-6">
-      {/* Tranh minh họa ẩn để tạo ảnh mẫu */}
-      <div ref={sampleRef} aria-hidden="true" style={{ position: "absolute", width: 0, height: 0, overflow: "hidden" }}>
-        {SAMPLE_ART.map(([k, tid], i) => <SceneSvg key={i} kind={k} t={TPLMAP[tid]} initials="K&A" />)}
-      </div>
-
+    <div className="mx-auto w-full max-w-[1440px] px-4 py-6 sm:px-6">
       <div className="flex flex-wrap items-center gap-3">
-        <h1 className="font-display text-3xl font-medium">Trình chiếu ảnh cưới</h1>
-        {isSample && <span className="pill pill-maybe">Bản xem thử · {photos.length} ảnh mẫu · không lưu</span>}
+        <div>
+          <h1 className="font-display text-3xl font-medium">Trình chiếu ảnh cưới</h1>
+          <p className="muted text-sm">Làm video slideshow từ ảnh của bạn, chiếu ở tiệc hoặc gửi qua Zalo. Ảnh chỉ xử lý trong trình duyệt.</p>
+        </div>
         <div className="ml-auto flex flex-wrap gap-2">
           <button className="btn btn-sm" onClick={() => setHelp(true)}><CircleHelp size={15} /> Hướng dẫn</button>
-          <button className="btn btn-sm" onClick={play} disabled={!scenes.length}>{playing ? <Pause size={15} /> : <Play size={15} />} {playing ? "Tạm dừng" : "Trình chiếu"}</button>
           <button className="btn btn-sm btn-primary" onClick={() => setTab("xuat")}><Download size={15} /> Tải video</button>
         </div>
       </div>
 
-      <div className="mt-5 grid gap-4 lg:grid-cols-[340px_1fr]">
-        {/* Cột trái */}
-        <aside className="card flex min-h-[420px] overflow-hidden lg:h-[calc(100vh-190px)]">
-          <nav className="flex w-16 shrink-0 flex-col border-r py-2" style={{ borderColor: "var(--line)" }} aria-label="Công cụ">
+      <div className="ss-layout mt-5">
+        {/* Khu xem trước (lên đầu trên điện thoại) */}
+        <section className="ss-main flex min-w-0 flex-col gap-3">
+          <div ref={stageRef} className="slide-stage relative overflow-hidden rounded-2xl bg-black shadow-lift">
+            <canvas ref={canvasRef} width={1280} height={720} className="block aspect-video w-full" onClick={play} />
+            {!playing && !loading && (
+              <button className="ss-bigplay" onClick={play} aria-label="Phát trình chiếu"><Play size={30} fill="currentColor" /></button>
+            )}
+            {loading && <div className="absolute inset-0 grid place-items-center bg-black/40 text-white"><Loader2 className="animate-spin" /></div>}
+            <div className="slide-controls flex items-center gap-2 px-3 py-3 sm:gap-3 sm:px-4">
+              <button className="ss-ctl" onClick={() => seekScene(Math.max(0, sel - 1))} aria-label="Cảnh trước"><SkipBack size={15} /></button>
+              <button className="ss-ctl" onClick={play} aria-label={playing ? "Tạm dừng" : "Phát"}>{playing ? <Pause size={16} /> : <Play size={16} />}</button>
+              <button className="ss-ctl" onClick={() => seekScene(Math.min(scenes.length - 1, sel + 1))} aria-label="Cảnh sau"><SkipForward size={15} /></button>
+              <input ref={rangeRef} type="range" min={0} max={Math.max(0.1, total)} step={0.02} defaultValue={t} onChange={(e) => seek(Number(e.target.value))} className="slide-range flex-1" aria-label="Tua" />
+              <span ref={clockRef} className="hidden tabular-nums text-xs text-white/85 sm:inline">{fmtTime(t)} / {fmtTime(total)}</span>
+              <button className="ss-ctl" onClick={toggleMute} aria-label={muted ? "Bật tiếng" : "Tắt tiếng"}>{muted ? <VolumeX size={16} /> : <Volume2 size={16} />}</button>
+              <button className="ss-ctl" onClick={fullscreen} aria-label="Toàn màn hình"><Maximize size={16} /></button>
+            </div>
+          </div>
+
+          {/* Dòng thời gian: độ rộng theo thời lượng cảnh, có vạch đang phát */}
+          <div className="flex flex-wrap items-center gap-2 text-sm">
+            <b>Dòng thời gian</b><span className="muted">{scenes.length} cảnh · {fmtTime(total)} · kéo thả để đổi thứ tự</span>
+            <button className="btn btn-sm btn-ghost ml-auto" onClick={() => rebuild()}><Sparkles size={14} /> Xếp tự động</button>
+            <button className="btn btn-sm btn-primary" onClick={addScene}><Plus size={14} /> Thêm cảnh</button>
+          </div>
+          <div className="ss-track">
+            <div className="ss-clips">
+              {scenes.map((s, i) => (
+                <SceneThumb key={s.id} i={i} s={s} input={input} on={i === sel} total={total} onClick={() => seekScene(i)}
+                  onDrop={(from) => { if (from === i) return; setScenes((x) => { const a = [...x]; const [m] = a.splice(from, 1); a.splice(i, 0, m); return a; }); setSel(i); }} />
+              ))}
+              <div ref={headRef} className="ss-head" aria-hidden="true" />
+            </div>
+          </div>
+
+          {/* Thuộc tính cảnh đang chọn */}
+          {cur && (
+            <div className="card ss-inspector">
+              <div className="flex flex-wrap items-center gap-2">
+                <b>Cảnh {sel + 1}/{scenes.length}</b>
+                <span className="muted text-sm">· bắt đầu {fmtTime(startOf(scenes, sel))}</span>
+                <span className="ml-auto inline-flex gap-1">
+                  <button className="btn btn-sm btn-ghost" onClick={() => move(-1)} disabled={sel === 0} aria-label="Dời cảnh sang trái"><ArrowLeft size={15} /></button>
+                  <button className="btn btn-sm btn-ghost" onClick={() => move(1)} disabled={sel === scenes.length - 1} aria-label="Dời cảnh sang phải"><ArrowRight size={15} /></button>
+                  <button className="btn btn-sm btn-ghost" onClick={duplicate} aria-label="Nhân bản cảnh"><Copy size={15} /></button>
+                  <button className="btn btn-sm btn-ghost" onClick={remove} disabled={scenes.length <= 1} aria-label="Xóa cảnh" style={{ color: "var(--accent)" }}><Trash2 size={15} /></button>
+                </span>
+              </div>
+              <div className="ss-props">
+                <label className="label">Kiểu cảnh
+                  <select className="input" value={cur.kind} onChange={(e) => setKind(e.target.value as SceneKind)}>{Object.entries(KIND_LABEL).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>
+                </label>
+                <label className="label">Thời lượng
+                  <span className="ss-step">
+                    <button type="button" onClick={() => upScene({ dur: Math.max(2, +(cur.dur - 0.5).toFixed(1)) })} aria-label="Giảm thời lượng">−</button>
+                    <span className="tabular-nums">{cur.dur}s</span>
+                    <button type="button" onClick={() => upScene({ dur: Math.min(20, +(cur.dur + 0.5).toFixed(1)) })} aria-label="Tăng thời lượng">+</button>
+                  </span>
+                </label>
+                <label className="label">Chuyển cảnh vào
+                  <select className="input" value={cur.transition} onChange={(e) => upScene({ transition: e.target.value as Transition })}>{Object.entries(TRANSITION_LABEL).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>
+                </label>
+                <label className="label">Chuyển động ảnh
+                  <select className="input" value={cur.motion} onChange={(e) => upScene({ motion: e.target.value as Motion })}>{Object.entries(MOTION_LABEL).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>
+                </label>
+              </div>
+              <label className="label">Chữ riêng cho cảnh
+                <input className="input" value={cur.text} onChange={(e) => upScene({ text: e.target.value })} placeholder="Bỏ trống = dùng chữ chung (tên, ngày…)" />
+              </label>
+              {cur.photos.length > 0 && (
+                <div>
+                  <span className="label mb-1.5 block">Ảnh trong cảnh (bấm để đổi)</span>
+                  <div className="flex flex-wrap gap-3">
+                    {cur.photos.map((ph, k) => (
+                      <div key={k} className="flex flex-col gap-1">
+                        <div className="ss-photo-pick">
+                          {photos.map((p, i) => (
+                            <button key={i} className={i === ph ? "on" : ""} onClick={() => upScene({ photos: cur.photos.map((x, j) => (j === k ? i : x)) })} aria-label={`Dùng ảnh ${i + 1}`}>
+                              {/* eslint-disable-next-line @next/next/no-img-element */}
+                              <img src={p.url} alt="" loading="lazy" />
+                            </button>
+                          ))}
+                        </div>
+                        <small className="muted">Vị trí {k + 1}</small>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+        </section>
+
+        {/* Bảng công cụ */}
+        <aside className="card ss-side">
+          <nav className="ss-rail" aria-label="Công cụ">
             {RAIL.map(([k, l, Icon]) => (
-              <button key={k} onClick={() => setTab(k)} className="flex flex-col items-center gap-1 py-3 text-[11px] font-medium" style={tab === k ? { color: "var(--accent)", boxShadow: "inset 3px 0 0 var(--accent)" } : { color: "var(--muted)" }} aria-pressed={tab === k}>
-                <Icon size={19} />{l}
-              </button>
+              <button key={k} onClick={() => setTab(k)} className={tab === k ? "on" : ""} aria-pressed={tab === k}><Icon size={19} />{l}</button>
             ))}
           </nav>
           <div className="min-w-0 flex-1 overflow-y-auto p-4">
@@ -249,15 +370,7 @@ export function Studio() {
                 <h2 className="font-semibold">Mẫu trình chiếu</h2>
                 <p className="muted text-xs">Mỗi mẫu là một bộ màu, khung ảnh, hiệu ứng và chuỗi bố cục cảnh.</p>
                 <div className="mt-3 grid grid-cols-2 gap-2.5">
-                  {THEMES.map((th) => (
-                    <button key={th.id} onClick={() => pickTheme(th.id)} className="rounded-xl border p-2 text-left transition" style={{ borderColor: themeId === th.id ? "var(--accent)" : "var(--line)", boxShadow: themeId === th.id ? "0 0 0 3px color-mix(in srgb, var(--accent) 15%, transparent)" : undefined }} aria-pressed={themeId === th.id}>
-                      <div className="flex h-12 gap-1 overflow-hidden rounded-lg p-1.5" style={{ background: `linear-gradient(135deg, ${th.bg[0]}, ${th.bg[1]})` }}>
-                        {[0, 1, 2].map((k) => <span key={k} className="flex-1 rounded" style={{ background: th.swatch[k], border: `1px solid ${th.accent}` }} />)}
-                      </div>
-                      <b className="mt-1.5 block text-[13px]">{th.name}</b>
-                      <span className="muted block text-[11px] leading-tight">{th.desc}</span>
-                    </button>
-                  ))}
+                  {THEMES.map((th) => <ThemeCard key={th.id} th={th} on={themeId === th.id} photo={photos[2]?.img || photos[0]?.img || null} info={info} onClick={() => pickTheme(th.id)} />)}
                 </div>
                 <button className="btn btn-sm mt-3 w-full" onClick={() => rebuild()}><RotateCcw size={14} /> Xếp lại ảnh theo mẫu đang dùng</button>
               </>
@@ -266,14 +379,15 @@ export function Studio() {
               <>
                 <h2 className="font-semibold">Ảnh ({photos.length})</h2>
                 <p className="muted text-xs">Chọn tối đa 40 ảnh. Ảnh chỉ nằm trong trình duyệt của bạn, không tải lên máy chủ.</p>
-                <label className="btn btn-primary mt-3 w-full cursor-pointer"><ImagePlus size={16} /> {isSample ? "Thay ảnh mẫu bằng ảnh của bạn" : "Thêm ảnh"}
+                <label className="btn btn-primary mt-3 w-full cursor-pointer">{loading ? <Loader2 size={16} className="animate-spin" /> : <ImagePlus size={16} />} {isSample ? "Thay ảnh mẫu bằng ảnh của bạn" : "Thêm ảnh"}
                   <input type="file" accept="image/*" multiple className="sr-only" onChange={(e) => { addPhotos(e.target.files); e.target.value = ""; }} />
                 </label>
+                {isSample && <p className="hint mt-2">Đang dùng {photos.length} ảnh mẫu để xem thử.</p>}
                 <div className="mt-3 grid grid-cols-3 gap-2">
                   {photos.map((p, k) => (
-                    <div key={p.url} className="group relative aspect-square overflow-hidden rounded-lg" style={{ background: "var(--soft)" }}>
+                    <div key={p.url + k} className="group relative aspect-square overflow-hidden rounded-lg" style={{ background: "var(--soft)" }}>
                       {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={p.url} alt={p.name} className="h-full w-full object-cover" />
+                      <img src={p.url} alt={p.name} className="h-full w-full object-cover" loading="lazy" />
                       <span className="absolute left-1 top-1 rounded bg-black/55 px-1.5 text-[10px] text-white">{k + 1}</span>
                       {!p.sample && <button className="absolute right-1 top-1 rounded bg-white/90 p-0.5 text-black" onClick={() => removePhoto(k)} aria-label={`Xóa ảnh ${k + 1}`}><X size={12} /></button>}
                     </div>
@@ -290,14 +404,14 @@ export function Studio() {
               </div>
             )}
             {tab === "nhac" && (
-              <div className="flex flex-col gap-3">
+              <div className="flex flex-col gap-2">
                 <h2 className="font-semibold">Nhạc nền</h2>
                 {MUSIC_LIST.map(([id, name]) => (
-                  <label key={id} className="flex items-center gap-2 text-sm"><input type="radio" name="music" checked={music.kind === "builtin" && music.builtin === id} onChange={() => setMusic({ ...music, kind: "builtin", builtin: id })} />{name}</label>
+                  <label key={id} className={`ss-opt${music.kind === "builtin" && music.builtin === id ? " on" : ""}`}><input type="radio" name="music" checked={music.kind === "builtin" && music.builtin === id} onChange={() => setMusic({ ...music, kind: "builtin", builtin: id })} />{name}</label>
                 ))}
-                <label className="flex items-center gap-2 text-sm"><input type="radio" name="music" checked={music.kind === "upload"} onChange={() => setMusic({ ...music, kind: "upload" })} disabled={!music.url} />Bài của bạn {music.name && <span className="muted truncate">({music.name})</span>}</label>
-                <label className="flex items-center gap-2 text-sm"><input type="radio" name="music" checked={music.kind === "none"} onChange={() => setMusic({ ...music, kind: "none" })} />Không dùng nhạc</label>
-                <label className="btn btn-sm cursor-pointer"><Music2 size={14} /> Chọn file nhạc (MP3, M4A)
+                <label className={`ss-opt${music.kind === "upload" ? " on" : ""}`}><input type="radio" name="music" checked={music.kind === "upload"} onChange={() => setMusic({ ...music, kind: "upload" })} disabled={!music.url} />Bài của bạn {music.name && <span className="muted truncate">({music.name})</span>}</label>
+                <label className={`ss-opt${music.kind === "none" ? " on" : ""}`}><input type="radio" name="music" checked={music.kind === "none"} onChange={() => setMusic({ ...music, kind: "none" })} />Không dùng nhạc</label>
+                <label className="btn btn-sm mt-1 cursor-pointer"><Music2 size={14} /> Chọn file nhạc (MP3, M4A)
                   <input type="file" accept="audio/*" className="sr-only" onChange={(e) => { pickMusicFile(e.target.files?.[0]); e.target.value = ""; }} />
                 </label>
                 <p className="hint">Nhạc được ghi kèm khi tải video. Hãy dùng bài bạn có quyền sử dụng.</p>
@@ -307,77 +421,23 @@ export function Studio() {
               <div className="flex flex-col gap-3">
                 <h2 className="font-semibold">Tải video</h2>
                 <div className="seg self-start">
-                  {([720, 1080] as const).map((r) => <button key={r} className={res === r ? "on" : ""} onClick={() => setRes(r)}>{r === 720 ? "HD 720p" : "Full HD 1080p"}</button>)}
+                  {([720, 1080] as const).map((r) => <button key={r} className={res === r ? "on" : ""} onClick={() => setRes(r)} disabled={!!exporting}>{r === 720 ? "HD 720p" : "Full HD 1080p"}</button>)}
                 </div>
-                <p className="muted text-sm">Video dài {fmtTime(total)}. Máy sẽ chiếu lại toàn bộ để ghi, nên cần khoảng {fmtTime(total)}. <b>Giữ nguyên tab này</b> cho đến khi xong.</p>
-                <button className="btn btn-primary" onClick={exportVideo} disabled={!!exporting || !scenes.length}>{exporting ? <Loader2 size={16} className="animate-spin" /> : <Download size={16} />} {exporting ? `Đang ghi ${Math.round(exporting.p * 100)}%` : "Bắt đầu tải video"}</button>
-                {exporting && <div className="h-2 overflow-hidden rounded-full" style={{ background: "var(--soft)" }}><div className="h-full" style={{ width: `${exporting.p * 100}%`, background: "var(--accent)" }} /></div>}
+                <p className="muted text-sm">Video dài <b>{fmtTime(total)}</b>, 30 khung hình/giây. Máy chiếu lại toàn bộ để ghi nên mất khoảng {fmtTime(total)}. <b>Giữ nguyên tab này</b> cho đến khi xong; màn hình được giữ sáng.</p>
+                {exporting ? (
+                  <>
+                    <div className="ss-prog"><i style={{ width: `${exporting.p * 100}%` }} /></div>
+                    <div className="flex items-center justify-between text-sm"><span><Loader2 size={14} className="mr-1 inline animate-spin" /> Đang ghi {Math.round(exporting.p * 100)}%</span><button className="btn btn-sm btn-ghost" onClick={() => { cancelRef.current = true; }}><Square size={13} /> Huỷ</button></div>
+                  </>
+                ) : (
+                  <button className="btn btn-primary" onClick={exportVideo} disabled={!scenes.length}><Download size={16} /> Bắt đầu tải video</button>
+                )}
                 <p className="hint">Chrome, Edge và Safari lưu file MP4 (Chrome cũ có thể lưu WebM). Video chiếu được trên TV, máy chiếu hoặc gửi qua Zalo.</p>
                 <Link href="/mau-thiep" className="btn btn-sm">Tạo thiệp mời đi kèm <ArrowRight size={14} /></Link>
               </div>
             )}
           </div>
         </aside>
-
-        {/* Khu xem trước */}
-        <section className="flex min-w-0 flex-col gap-3">
-          {cur && (
-            <div className="card flex flex-wrap items-center gap-2 p-2 text-sm">
-              <b className="px-2">Cảnh {sel + 1}/{scenes.length}</b>
-              <select className="input !w-auto !py-1.5 text-sm" value={cur.kind} onChange={(e) => setKind(e.target.value as SceneKind)} aria-label="Kiểu cảnh">
-                {Object.entries(KIND_LABEL).map(([k, l]) => <option key={k} value={k}>{l}</option>)}
-              </select>
-              <span className="inline-flex items-center rounded-lg border" style={{ borderColor: "var(--line)" }}>
-                <button className="px-2.5 py-1" onClick={() => upScene({ dur: Math.max(2, +(cur.dur - 0.5).toFixed(1)) })} aria-label="Giảm thời lượng">−</button>
-                <span className="w-12 text-center tabular-nums">{cur.dur}s</span>
-                <button className="px-2.5 py-1" onClick={() => upScene({ dur: Math.min(20, +(cur.dur + 0.5).toFixed(1)) })} aria-label="Tăng thời lượng">+</button>
-              </span>
-              <select className="input !w-auto !py-1.5 text-sm" value={cur.transition} onChange={(e) => upScene({ transition: e.target.value as Transition })} aria-label="Chuyển cảnh">
-                {Object.entries(TRANSITION_LABEL).map(([k, l]) => <option key={k} value={k}>Chuyển cảnh: {l}</option>)}
-              </select>
-              <select className="input !w-auto !py-1.5 text-sm" value={cur.motion} onChange={(e) => upScene({ motion: e.target.value as Motion })} aria-label="Chuyển động ảnh">
-                {Object.entries(MOTION_LABEL).map(([k, l]) => <option key={k} value={k}>Chuyển động: {l}</option>)}
-              </select>
-              <span className="ml-auto inline-flex gap-1">
-                <button className="btn btn-sm btn-ghost" onClick={() => move(-1)} disabled={sel === 0} aria-label="Dời cảnh sang trái"><ArrowLeft size={15} /></button>
-                <button className="btn btn-sm btn-ghost" onClick={() => move(1)} disabled={sel === scenes.length - 1} aria-label="Dời cảnh sang phải"><ArrowRight size={15} /></button>
-                <button className="btn btn-sm btn-ghost" onClick={duplicate} aria-label="Nhân bản cảnh"><Copy size={15} /></button>
-                <button className="btn btn-sm btn-ghost" onClick={remove} disabled={scenes.length <= 1} aria-label="Xóa cảnh" style={{ color: "var(--accent)" }}><Trash2 size={15} /></button>
-              </span>
-              <div className="flex w-full flex-wrap items-center gap-2 px-2 pb-1">
-                <input className="input !py-1.5 min-w-[200px] flex-1 text-sm" value={cur.text} onChange={(e) => upScene({ text: e.target.value })} placeholder="Chữ riêng cho cảnh này (bỏ trống = dùng chữ chung)" aria-label="Chữ của cảnh" />
-                {cur.photos.map((ph, k) => (
-                  <select key={k} className="input !w-auto !py-1.5 text-sm" value={ph} onChange={(e) => upScene({ photos: cur.photos.map((x, j) => (j === k ? Number(e.target.value) : x)) })} aria-label={`Ảnh thứ ${k + 1} của cảnh`}>
-                    {photos.map((_, i) => <option key={i} value={i}>Ảnh {i + 1}</option>)}
-                  </select>
-                ))}
-              </div>
-            </div>
-          )}
-
-          <div ref={stageRef} className="slide-stage relative overflow-hidden rounded-2xl bg-black shadow-lift">
-            <canvas ref={canvasRef} width={1280} height={720} className="block aspect-video w-full" onClick={play} />
-            <div className="slide-controls flex items-center gap-3 px-4 py-3">
-              <button className="grid h-9 w-9 place-items-center rounded-full bg-white/15 text-white" onClick={play} aria-label={playing ? "Tạm dừng" : "Phát"}>{playing ? <Pause size={16} /> : <Play size={16} />}</button>
-              <input type="range" min={0} max={Math.max(0.1, total)} step={0.05} value={Math.min(t, total)} onChange={(e) => { const v = Number(e.target.value); setT(v); setSel(locate(scenes, v).i); if (playing) { setPlaying(false); musicBox().stop(); } }} className="slide-range flex-1" aria-label="Tua" />
-              <span className="tabular-nums text-xs text-white/80">{fmtTime(t)} / {fmtTime(total)}</span>
-              <button className="grid h-9 w-9 place-items-center rounded-full bg-white/15 text-white" onClick={() => { setMuted(!muted); if (!muted) musicBox().stop(); else if (playing) startMusic(); }} aria-label={muted ? "Bật tiếng" : "Tắt tiếng"}>{muted ? <VolumeX size={16} /> : <Volume2 size={16} />}</button>
-              <button className="grid h-9 w-9 place-items-center rounded-full bg-white/15 text-white" onClick={fullscreen} aria-label="Toàn màn hình"><Maximize size={16} /></button>
-            </div>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2 text-sm">
-            <b>Các cảnh</b><span className="muted">({scenes.length}) · kéo thả để đổi thứ tự</span>
-            <button className="btn btn-sm btn-ghost ml-auto" onClick={() => rebuild()}><Sparkles size={14} /> Xếp tự động lại</button>
-            <button className="btn btn-sm btn-primary" onClick={addScene}><Plus size={14} /> Thêm cảnh</button>
-          </div>
-          <div className="flex gap-2.5 overflow-x-auto pb-2">
-            {scenes.map((s, i) => (
-              <SceneThumb key={s.id} i={i} s={s} input={input} on={i === sel} onClick={() => seekScene(i)}
-                onDrop={(from) => { if (from === i) return; setScenes((x) => { const a = [...x]; const [m] = a.splice(from, 1); a.splice(i, 0, m); return a; }); setSel(i); }} />
-            ))}
-          </div>
-        </section>
       </div>
 
       {help && (
@@ -385,10 +445,12 @@ export function Studio() {
           <div className="card max-w-lg p-6" onClick={(e) => e.stopPropagation()}>
             <h2 className="font-display text-2xl font-bold">Làm trình chiếu trong 3 bước</h2>
             <ol className="mt-3 list-decimal space-y-2 pl-5 text-sm">
-              <li><b>Ảnh:</b> bấm “Thay ảnh mẫu bằng ảnh của bạn”, chọn 10–40 ảnh. Cảnh được dựng tự động theo mẫu đang chọn.</li>
-              <li><b>Mẫu, chữ, nhạc:</b> đổi mẫu ở tab Mẫu, sửa tên và ngày ở tab Chữ, chọn nhạc ở tab Nhạc. Bấm một cảnh bên dưới để đổi kiểu cảnh, thời lượng, chuyển cảnh, ảnh.</li>
+              <li><b>Ảnh:</b> tab Ảnh → “Thay ảnh mẫu bằng ảnh của bạn”, chọn 10–40 ảnh. Cảnh được dựng tự động theo mẫu đang chọn.</li>
+              <li><b>Mẫu, chữ, nhạc:</b> đổi mẫu ở tab Mẫu, sửa tên và ngày ở tab Chữ, chọn nhạc ở tab Nhạc. Bấm một cảnh trên dòng thời gian để đổi kiểu cảnh, thời lượng, chuyển cảnh, ảnh.</li>
               <li><b>Xuất:</b> tab Xuất → “Bắt đầu tải video”. Giữ tab mở đến khi máy tải file về.</li>
             </ol>
+            <p className="mt-4 flex items-center gap-2 text-sm font-semibold"><Keyboard size={16} /> Phím tắt</p>
+            <p className="muted text-sm">Space: phát / dừng · ← →: cảnh trước / sau · F: toàn màn hình · M: tắt tiếng</p>
             <button className="btn btn-primary mt-5 w-full" onClick={() => setHelp(false)}>Đã hiểu</button>
           </div>
         </div>
@@ -397,7 +459,26 @@ export function Studio() {
   );
 }
 
-function SceneThumb({ i, s, input, on, onClick, onDrop }: { i: number; s: Scene; input: Parameters<typeof drawFrame>[3]; on: boolean; onClick: () => void; onDrop: (from: number) => void }) {
+/** Thẻ chọn mẫu: ảnh xem trước vẽ thật bằng trình chiếu (cảnh ảnh đơn có khung + tên). */
+function ThemeCard({ th, on, photo, info, onClick }: { th: Theme; on: boolean; photo: Img | null; info: Info; onClick: () => void }) {
+  const ref = useRef<HTMLCanvasElement>(null);
+  useEffect(() => {
+    const c = ref.current; const ctx = c?.getContext("2d"); if (!c || !ctx) return;
+    const kind: SceneKind = th.flow.includes("single") ? "single" : "full";
+    const scene: Scene = { id: `prev-${th.id}`, kind, photos: [0], text: "", dur: 5, transition: "cut", motion: "still" };
+    const id = requestAnimationFrame(() => drawFrame(ctx, c.width, c.height, { theme: th, scenes: [scene], photos: [photo], info }, 3));
+    return () => cancelAnimationFrame(id);
+  }, [th, photo, info]);
+  return (
+    <button onClick={onClick} className={`ss-theme${on ? " on" : ""}`} aria-pressed={on}>
+      <canvas ref={ref} width={384} height={216} className="block aspect-video w-full rounded-lg bg-black" />
+      <b className="mt-1.5 block text-[13px]">{th.name}</b>
+      <span className="muted block text-[11px] leading-tight">{th.desc}</span>
+    </button>
+  );
+}
+
+function SceneThumb({ i, s, input, on, total, onClick, onDrop }: { i: number; s: Scene; input: Parameters<typeof drawFrame>[3]; on: boolean; total: number; onClick: () => void; onDrop: (from: number) => void }) {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const c = ref.current; const ctx = c?.getContext("2d"); if (!c || !ctx) return;
@@ -406,11 +487,9 @@ function SceneThumb({ i, s, input, on, onClick, onDrop }: { i: number; s: Scene;
   }, [s, input]);
   return (
     <button draggable onDragStart={(e) => e.dataTransfer.setData("text/plain", String(i))} onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); onDrop(Number(e.dataTransfer.getData("text/plain"))); }}
-      onClick={onClick} className="shrink-0 overflow-hidden rounded-lg border-2 text-left" style={{ borderColor: on ? "var(--accent)" : "transparent", width: 150 }} aria-label={`Cảnh ${i + 1}: ${KIND_LABEL[s.kind]}`} aria-pressed={on}>
+      onClick={onClick} className={`ss-clip${on ? " on" : ""}`} style={{ flexGrow: s.dur, minWidth: Math.max(96, (s.dur / Math.max(1, total)) * 1400) }} aria-label={`Cảnh ${i + 1}: ${KIND_LABEL[s.kind]}, ${s.dur} giây`} aria-pressed={on}>
       <canvas ref={ref} width={320} height={180} className="block aspect-video w-full bg-black" />
-      <div className="flex justify-between gap-1 px-1.5 py-1 text-[11px]" style={{ background: on ? "var(--accent)" : "var(--card)", color: on ? "var(--accent-ink)" : "var(--fg)" }}>
-        <span className="truncate">{i + 1}. {KIND_LABEL[s.kind]}</span><span className="opacity-80">{s.dur}s</span>
-      </div>
+      <span className="ss-clip-cap"><span className="truncate">{i + 1}. {KIND_LABEL[s.kind]}</span><span>{s.dur}s</span></span>
     </button>
   );
 }

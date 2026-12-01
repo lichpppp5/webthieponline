@@ -1258,3 +1258,59 @@ html { scroll-behavior: smooth; }
 .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 4px; vertical-align: 1px; }
 .mg-todo { display: flex; align-items: center; gap: 10px; padding: 10px 0; font-size: 14.5px; }
 .mg-todo + .mg-todo { border-top: 1px solid var(--line); }
+
+/* =========================================================
+   TRÌNH CHIẾU (12/2026)
+   ========================================================= */
+.ss-layout { display: grid; gap: 18px; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 1024px) { .ss-layout { grid-template-columns: minmax(0, 1fr) 340px; align-items: start; } .ss-side { position: sticky; top: 84px; height: calc(100vh - 110px); } }
+.ss-side { display: flex; overflow: hidden; min-height: 420px; }
+.ss-rail { display: flex; flex-direction: column; flex-shrink: 0; width: 66px; padding: 8px 0; border-right: 1px solid var(--line); }
+.ss-rail button { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 12px 0; font-size: 11px; font-weight: 600; color: var(--muted); transition: color .2s; }
+.ss-rail button.on { color: var(--accent); box-shadow: inset 3px 0 0 var(--accent); }
+@media (max-width: 1023px) {
+  .ss-side { flex-direction: column; min-height: 0; }
+  .ss-rail { flex-direction: row; width: auto; padding: 0; border-right: 0; border-bottom: 1px solid var(--line); }
+  .ss-rail button { flex: 1; padding: 10px 0; }
+  .ss-rail button.on { box-shadow: inset 0 -3px 0 var(--accent); }
+}
+.ss-bigplay { position: absolute; left: 50%; top: 50%; translate: -50% -50%; display: grid; place-items: center; width: 76px; height: 76px; padding-left: 5px; border-radius: 50%; color: #fff; background: rgba(0,0,0,.45); backdrop-filter: blur(6px); box-shadow: 0 0 0 1px rgba(255,255,255,.35), 0 12px 30px rgba(0,0,0,.35); transition: transform .2s, background-color .2s; }
+.ss-bigplay:hover { transform: scale(1.06); background: color-mix(in srgb, var(--accent) 70%, rgba(0,0,0,.4)); }
+.ss-ctl { display: grid; place-items: center; flex-shrink: 0; width: 34px; height: 34px; border-radius: 50%; color: #fff; background: rgba(255,255,255,.16); transition: background-color .2s; }
+.ss-ctl:hover { background: rgba(255,255,255,.28); }
+.slide-stage:fullscreen .ss-bigplay { width: 96px; height: 96px; }
+
+/* Dòng thời gian */
+.ss-track { overflow-x: auto; padding-bottom: 6px; }
+.ss-clips { position: relative; display: flex; gap: 6px; min-width: 100%; }
+.ss-clip { position: relative; flex-shrink: 0; flex-basis: 0; overflow: hidden; border-radius: 10px; border: 2px solid transparent; background: var(--card); text-align: left; transition: border-color .2s, transform .2s; }
+.ss-clip:hover { transform: translateY(-2px); }
+.ss-clip.on { border-color: var(--accent); }
+.ss-clip canvas { height: 64px; width: 100%; object-fit: cover; }
+.ss-clip-cap { display: flex; justify-content: space-between; gap: 4px; padding: 3px 6px; font-size: 11px; }
+.ss-clip.on .ss-clip-cap { background: var(--accent); color: var(--accent-ink); }
+.ss-head { position: absolute; top: -4px; bottom: -4px; width: 2px; margin-left: -1px; background: var(--accent); border-radius: 2px; pointer-events: none; box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 25%, transparent); }
+.ss-head::before { content: ""; position: absolute; top: -4px; left: 50%; width: 10px; height: 10px; translate: -50% 0; rotate: 45deg; background: var(--accent); border-radius: 2px; }
+
+/* Thuộc tính cảnh */
+.ss-inspector { display: flex; flex-direction: column; gap: 14px; padding: 16px; }
+.ss-props { display: grid; gap: 12px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (min-width: 768px) { .ss-props { grid-template-columns: 1.3fr .8fr 1.2fr 1.1fr; } }
+.ss-step { display: flex; align-items: center; justify-content: space-between; height: 44px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); overflow: hidden; }
+.ss-step button { width: 40px; height: 100%; font-size: 18px; }
+.ss-step button:hover { background: var(--soft); }
+.ss-photo-pick { display: flex; gap: 6px; max-width: 100%; overflow-x: auto; padding: 2px; scrollbar-width: thin; }
+.ss-photo-pick button { flex-shrink: 0; width: 46px; height: 46px; border-radius: 8px; overflow: hidden; opacity: .55; transition: opacity .2s, box-shadow .2s; }
+.ss-photo-pick button img { width: 100%; height: 100%; object-fit: cover; }
+.ss-photo-pick button.on { opacity: 1; box-shadow: 0 0 0 2px var(--accent); }
+.ss-photo-pick button:hover { opacity: 1; }
+
+/* Bảng công cụ */
+.ss-theme { padding: 6px; border-radius: 14px; border: 1px solid var(--line); text-align: left; transition: border-color .2s, box-shadow .2s, transform .2s; }
+.ss-theme:hover { transform: translateY(-2px); }
+.ss-theme.on { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 16%, transparent); }
+.ss-opt { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line); font-size: 14px; cursor: pointer; transition: border-color .2s, background-color .2s; }
+.ss-opt.on { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 6%, transparent); }
+.ss-opt input { accent-color: var(--accent); }
+.ss-prog { height: 10px; border-radius: 999px; background: var(--soft); overflow: hidden; }
+.ss-prog i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--accent), var(--gold)); transition: width .25s linear; }

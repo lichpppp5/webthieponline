@@ -7,6 +7,43 @@ export interface RenderInput { theme: Theme; scenes: Scene[]; photos: (Img | nul
 
 const clamp = (x: number, a = 0, b = 1) => Math.max(a, Math.min(b, x));
 const ease = (x: number) => { const k = clamp(x); return k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2; };
+const sine = (x: number) => -(Math.cos(Math.PI * clamp(x)) - 1) / 2;
+/** Số ngẫu nhiên ổn định theo mã cảnh (để mỗi cảnh có hướng chuyển động riêng, không đổi giữa các khung hình). */
+const seedOf = (id: string) => { let h = 0; for (let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) | 0; return Math.abs(h); };
+
+/**
+ * Thu nhỏ ảnh trước khi dùng (cạnh dài tối đa `max` px). Ảnh điện thoại 4000px vẽ lại mỗi khung hình rất tốn,
+ * ảnh đã thu nhỏ giúp xem trước và xuất video mượt hơn nhiều.
+ */
+export async function prepareImage(img: HTMLImageElement, max = 1920): Promise<Img> {
+  const w = img.naturalWidth, h = img.naturalHeight;
+  const s = Math.min(1, max / Math.max(w, h));
+  const tw = Math.round(w * s), th = Math.round(h * s);
+  try {
+    if (typeof createImageBitmap === "function") return await createImageBitmap(img, { resizeWidth: tw, resizeHeight: th, resizeQuality: "high" });
+  } catch {}
+  const c = document.createElement("canvas"); c.width = tw; c.height = th;
+  const x = c.getContext("2d")!; x.imageSmoothingQuality = "high"; x.drawImage(img, 0, 0, tw, th);
+  return c;
+}
+
+/* Canvas phụ dùng lại cho hiệu ứng nhòe nhanh (vẽ nhỏ rồi phóng lên thay cho filter blur rất chậm). */
+let scratch: HTMLCanvasElement | null = null;
+function lowRes(W: number, H: number, k: number) {
+  if (typeof document === "undefined") return null;
+  if (!scratch) scratch = document.createElement("canvas");
+  const w = Math.max(16, Math.round(W / k)), h = Math.max(9, Math.round(H / k));
+  if (scratch.width !== w || scratch.height !== h) { scratch.width = w; scratch.height = h; }
+  return scratch;
+}
+function drawSoft(ctx: CanvasRenderingContext2D, W: number, H: number, amount: number, paint: (c: CanvasRenderingContext2D, w: number, h: number) => void) {
+  const k = 1 + amount * 14;
+  const sc = k > 1.3 ? lowRes(W, H, k) : null;
+  const sx = sc?.getContext("2d");
+  if (!sc || !sx) { paint(ctx, W, H); return; }
+  sx.save(); sx.scale(sc.width / W, sc.height / H); paint(sx, W, H); sx.restore();
+  ctx.save(); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high"; ctx.drawImage(sc, 0, 0, W, H); ctx.restore();
+}
 const out3 = (x: number) => 1 - Math.pow(1 - clamp(x), 3);
 const hash = (i: number, n: number) => { const v = Math.sin(i * 12.9898 + n * 78.233) * 43758.5453; return v - Math.floor(v); };
 const CONFETTI = ["#ff5a7a", "#ffc93c", "#4cc9f0", "#7b5cff", "#2ec27e", "#ff8a3d"];
@@ -27,7 +64,7 @@ export function drawFrame(ctx: CanvasRenderingContext2D, W: number, H: number, i
   const { i, local } = locate(scenes, t);
   const cur = scenes[i];
   const prev = i > 0 ? scenes[i - 1] : null;
-  const TR = prev ? Math.min(0.9, prev.dur * 0.4, cur.dur * 0.4) : 0;
+  const TR = prev ? Math.min(cur.transition === "dip" ? 1.3 : 1.1, prev.dur * 0.4, cur.dur * 0.4) : 0;
   if (!prev || cur.transition === "cut" || local >= TR) {
     drawScene(ctx, W, H, input, cur, local, t);
     return;
@@ -53,18 +90,33 @@ export function drawFrame(ctx: CanvasRenderingContext2D, W: number, H: number, i
       ctx.restore(); ctx.save();
       ctx.fillStyle = input.theme.accent; ctx.globalAlpha = 0.8 * (1 - Math.abs(k - 0.5) * 2); ctx.fillRect(k * W - 3, 0, 6, H);
       break;
-    case "blur":
-      if ("filter" in ctx) {
-        ctx.filter = `blur(${(k * 14).toFixed(1)}px)`; drawScene(ctx, W, H, input, prev, prevLocal, t);
-        ctx.filter = `blur(${((1 - k) * 14).toFixed(1)}px)`; ctx.globalAlpha = k; drawScene(ctx, W, H, input, cur, local, t);
-        ctx.filter = "none";
-        break;
-      }
-    // eslint-disable-next-line no-fallthrough
-    default: // fade
-      drawScene(ctx, W, H, input, prev, prevLocal, t);
+    case "blur": {
+      // Nhòe nhanh: vẽ cảnh ở độ phân giải thấp rồi phóng lên (mượt cả trên điện thoại).
+      drawSoft(ctx, W, H, Math.sin(k * Math.PI / 2), (c, w, h) => drawScene(c, w, h, input, prev, prevLocal, t));
       ctx.globalAlpha = k;
+      drawSoft(ctx, W, H, Math.cos(k * Math.PI / 2), (c, w, h) => drawScene(c, w, h, input, cur, local, t));
+      break;
+    }
+    case "dip": {
+      // Lướt qua nền: cảnh cũ mờ vào màu nền của mẫu, rồi cảnh mới hiện ra.
+      const s = sine(local / TR);
+      if (s < 0.5) drawScene(ctx, W, H, input, prev, prevLocal, t); else drawScene(ctx, W, H, input, cur, local, t);
+      ctx.globalAlpha = 1 - Math.abs(s - 0.5) * 2;
+      ctx.fillStyle = luminance(input.theme.bg[0]) < 0.35 ? "#000" : input.theme.bg[0];
+      ctx.fillRect(0, 0, W, H);
+      break;
+    }
+    case "circle": {
+      drawScene(ctx, W, H, input, prev, prevLocal, t);
+      ctx.beginPath(); ctx.arc(W / 2, H / 2, Math.hypot(W, H) * 0.5 * k, 0, Math.PI * 2); ctx.clip();
       drawScene(ctx, W, H, input, cur, local, t);
+      break;
+    }
+    default: { // fade: mờ chéo theo đường cong sin cho êm
+      drawScene(ctx, W, H, input, prev, prevLocal, t);
+      ctx.globalAlpha = sine(local / TR);
+      drawScene(ctx, W, H, input, cur, local, t);
+    }
   }
   ctx.restore();
 }
@@ -196,11 +248,23 @@ function cover(ctx: CanvasRenderingContext2D, img: Img | null, x: number, y: num
   ctx.drawImage(img, sx, sy, sw, sh, x, y, w, h);
 }
 
+/**
+ * Chuyển động ảnh. "Phóng chậm" có 4 hướng (phóng vào / lùi ra / lia trái / lia phải) chọn theo mã cảnh,
+ * để chuỗi cảnh không lặp một kiểu; tốc độ đều và nhẹ như phim (Ken Burns).
+ */
 function motionOf(s: Scene, p: number, framed: boolean) {
   const m = s.motion === "auto" ? (framed ? "still" : "kenburns") : s.motion;
-  if (m === "kenburns") return { zoom: 1.04 + 0.12 * p, px: (p - 0.5) * 0.25, py: 0 };
-  if (m === "pan") return { zoom: 1.15, px: -0.5 + p, py: 0 };
-  return { zoom: 1.02 + 0.03 * p, px: 0, py: 0 };
+  const q = p * 0.85 + sine(p) * 0.15; // gần như đều, hơi êm ở hai đầu
+  if (m === "kenburns") {
+    switch (seedOf(s.id) % 4) {
+      case 0: return { zoom: 1.03 + 0.11 * q, px: 0, py: -0.04 * q };
+      case 1: return { zoom: 1.15 - 0.11 * q, px: 0, py: 0.03 * q };
+      case 2: return { zoom: 1.1 + 0.03 * q, px: -0.22 + 0.44 * q, py: 0 };
+      default: return { zoom: 1.1 + 0.03 * q, px: 0.22 - 0.44 * q, py: 0 };
+    }
+  }
+  if (m === "pan") return { zoom: 1.16, px: (seedOf(s.id) % 2 ? 1 : -1) * (-0.5 + q), py: 0 };
+  return { zoom: 1.02 + 0.03 * q, px: 0, py: 0 };
 }
 
 interface Box { cx: number; cy: number; w: number; h: number; rot?: number }
@@ -211,7 +275,7 @@ function framed(ctx: CanvasRenderingContext2D, th: Theme, img: Img | null, b: Bo
   ctx.globalAlpha *= alpha;
   ctx.translate(b.cx, b.cy); ctx.rotate(((b.rot || 0) * Math.PI) / 180);
   const { w, h } = b, x = -w / 2, y = -h / 2;
-  ctx.shadowColor = "rgba(0,0,0,.28)"; ctx.shadowBlur = h * 0.06; ctx.shadowOffsetY = h * 0.02;
+  ctx.shadowColor = "rgba(0,0,0,.28)"; ctx.shadowBlur = Math.min(h * 0.05, 22); ctx.shadowOffsetY = h * 0.02;
   if (frame === "polaroid") {
     const pad = w * 0.06, bottom = h * 0.16;
     ctx.fillStyle = "#fffdf8"; ctx.fillRect(x - pad, y - pad, w + pad * 2, h + pad + bottom);
