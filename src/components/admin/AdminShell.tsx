@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { ArrowLeftRight, CreditCard, Crown, ExternalLink, FileHeart, Landmark, LayoutGrid, Menu, TicketPercent, Users, X } from "lucide-react";
+import { ArrowLeftRight, CreditCard, Crown, ExternalLink, FileHeart, Globe, Image as ImageIcon, Landmark, LayoutGrid, Mail, Menu, TicketPercent, Users, X } from "lucide-react";
 import { getApi } from "@/lib/data";
 import { demoAdminEmails } from "@/lib/plans";
 import { useAuth } from "@/components/site/AuthProvider";
@@ -12,8 +12,8 @@ const GROUPS: { title: string; items: { href: string; label: string; icon: typeo
   { title: "", items: [{ href: "/quan-tri", label: "Tổng quan", icon: LayoutGrid }] },
   { title: "Người dùng", items: [{ href: "/quan-tri/nguoi-dung", label: "Người dùng", icon: Users }, { href: "/quan-tri/doi-goi", label: "Đổi gói thủ công", icon: ArrowLeftRight }] },
   { title: "Kinh doanh", items: [{ href: "/quan-tri/thanh-toan", label: "Thanh toán", icon: CreditCard }, { href: "/quan-tri/goi", label: "Tính năng & gói", icon: Crown }, { href: "/quan-tri/khuyen-mai", label: "Mã khuyến mãi", icon: TicketPercent }] },
-  { title: "Nội dung", items: [{ href: "/quan-tri/mau-thiep", label: "Mẫu thiệp", icon: FileHeart }] },
-  { title: "Hệ thống", items: [{ href: "/quan-tri/cai-dat", label: "Tài khoản nhận tiền", icon: Landmark }] },
+  { title: "Nội dung", items: [{ href: "/quan-tri/mau-thiep", label: "Mẫu thiệp", icon: FileHeart }, { href: "/quan-tri/website", label: "Website", icon: Globe }, { href: "/quan-tri/poster", label: "Poster", icon: ImageIcon }] },
+  { title: "Hệ thống", items: [{ href: "/quan-tri/email", label: "Email", icon: Mail }, { href: "/quan-tri/cai-dat", label: "Tài khoản nhận tiền", icon: Landmark }] },
 ];
 
 export function AdminShell({ children }: { children: React.ReactNode }) {

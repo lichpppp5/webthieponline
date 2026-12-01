@@ -27,6 +27,10 @@ export function supabaseApi(url: string, key: string): DataApi {
       const { data } = await sb.auth.getSession();
       return toUser(data.session?.user);
     },
+    async accessToken() {
+      const { data } = await sb.auth.getSession();
+      return data.session?.access_token || null;
+    },
     onAuthChange(cb) {
       const { data } = sb.auth.onAuthStateChange((_e, s) => cb(toUser(s?.user)));
       return () => data.subscription.unsubscribe();

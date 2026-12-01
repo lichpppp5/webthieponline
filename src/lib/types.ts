@@ -151,7 +151,24 @@ export interface PlanConfig {
 
 export interface TemplateOverride { hidden?: boolean; isNew?: boolean; popular?: boolean }
 
+export interface SiteInfo {
+  email: string;
+  phone: string;
+  hours: string;
+  address: string;
+  facebook: string;
+  zalo: string;
+  tiktok: string;
+  /** Thanh thông báo trên đầu website. */
+  announcement: { on: boolean; text: string; link: string };
+}
+
+export interface EmailTemplate { subject: string; body: string; on: boolean }
+export type EmailKind = "order_created" | "order_paid" | "order_failed";
+
 export interface SiteSettings {
+  site: SiteInfo;
+  emails: Record<EmailKind, EmailTemplate>;
   plans: PlanConfig[];
   /** Tài khoản nhận tiền nâng gói. */
   bank: { bin: string; account: string; holder: string };

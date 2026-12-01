@@ -63,6 +63,7 @@ export function demoApi(): DataApi {
   return {
     mode: "demo",
     async getUser() { return currentUser(); },
+    async accessToken() { return null; },
     onAuthChange(cb) { listeners.add(cb); return () => listeners.delete(cb); },
     async signIn(email) { if (!email) throw new Error("Hãy nhập email."); setUser({ id: "demo-" + email.toLowerCase(), email }); },
     async signUp(email) { setUser({ id: "demo-" + email.toLowerCase(), email }); return { needsConfirm: false }; },

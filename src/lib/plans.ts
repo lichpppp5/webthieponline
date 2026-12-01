@@ -1,5 +1,6 @@
 // Gói, giá, mã khuyến mãi và cấu hình mặc định. Quản trị viên sửa được trong /quan-tri.
-import type { Invitation, PlanConfig, PlanId, PlanLimits, Promo, Quote, SiteSettings } from "./types";
+import type { EmailKind, EmailTemplate, Invitation, PlanConfig, PlanId, PlanLimits, Promo, Quote, SiteInfo, SiteSettings } from "./types";
+import { SITE } from "./site";
 import { stripVN } from "./format";
 
 export const DEFAULT_PLANS: PlanConfig[] = [
@@ -23,7 +24,31 @@ export const DEFAULT_PLANS: PlanConfig[] = [
   },
 ];
 
+export const DEFAULT_SITE: SiteInfo = {
+  email: SITE.contact.email, phone: SITE.contact.phone, hours: SITE.contact.hours, address: SITE.contact.address,
+  facebook: SITE.social.facebook, zalo: SITE.social.zalo, tiktok: SITE.social.tiktok,
+  announcement: { on: false, text: "", link: "" },
+};
+
+/** Mẫu email. Biến: {email} {ma_don} {so_tien} {goi} {thiep} {link} {ngan_hang} {so_tk} {chu_tk} {ten_web} */
+export const DEFAULT_EMAILS: Record<EmailKind, EmailTemplate> = {
+  order_created: {
+    on: true, subject: "Hướng dẫn thanh toán đơn {ma_don}",
+    body: "Chào bạn,\n\nCảm ơn bạn đã chọn gói {goi} cho thiệp {thiep}.\n\nVui lòng chuyển khoản {so_tien} tới:\n- Ngân hàng: {ngan_hang}\n- Số tài khoản: {so_tk}\n- Chủ tài khoản: {chu_tk}\n- Nội dung: {ma_don}\n\nThiệp sẽ được nâng cấp ngay khi chúng tôi nhận được tiền. Xem trạng thái tại: {link}\n\n{ten_web}",
+  },
+  order_paid: {
+    on: true, subject: "Thiệp {thiep} đã được nâng cấp",
+    body: "Chào bạn,\n\nChúng tôi đã nhận {so_tien} cho đơn {ma_don}. Thiệp {thiep} đã lên gói {goi}, mọi tính năng của gói đã được mở.\n\nQuản lý thiệp: {link}\n\nChúc ngày vui thật trọn vẹn!\n{ten_web}",
+  },
+  order_failed: {
+    on: true, subject: "Chưa xác nhận được thanh toán {ma_don}",
+    body: "Chào bạn,\n\nChúng tôi chưa tìm thấy khoản chuyển khoản khớp với đơn {ma_don} ({so_tien}). Nếu bạn đã chuyển, hãy trả lời email này kèm ảnh chụp giao dịch để được hỗ trợ.\n\n{ten_web}",
+  },
+};
+
 export const DEFAULT_SETTINGS: SiteSettings = {
+  site: DEFAULT_SITE,
+  emails: DEFAULT_EMAILS,
   plans: DEFAULT_PLANS,
   // TODO: quản trị viên điền tài khoản nhận tiền thật trong /quan-tri/cai-dat
   bank: { bin: "", account: "", holder: "" },
@@ -36,7 +61,11 @@ export function normalizeSettings(s: Partial<SiteSettings> | null | undefined): 
     const saved = s?.plans?.find((p) => p.id === d.id);
     return saved ? { ...d, ...saved, limits: { ...d.limits, ...(saved.limits || {}) } } : d;
   });
-  return { plans, bank: { ...DEFAULT_SETTINGS.bank, ...(s?.bank || {}) }, templates: { ...(s?.templates || {}) } };
+  const emails = Object.fromEntries((Object.keys(DEFAULT_EMAILS) as EmailKind[]).map((k) => [k, { ...DEFAULT_EMAILS[k], ...(s?.emails?.[k] || {}) }])) as Record<EmailKind, EmailTemplate>;
+  return {
+    site: { ...DEFAULT_SITE, ...(s?.site || {}), announcement: { ...DEFAULT_SITE.announcement, ...(s?.site?.announcement || {}) } },
+    emails, plans, bank: { ...DEFAULT_SETTINGS.bank, ...(s?.bank || {}) }, templates: { ...(s?.templates || {}) },
+  };
 }
 
 export const PLAN_LABEL: Record<PlanId, string> = { free: "Miễn phí", premium: "Cao cấp", studio: "Trọn gói" };

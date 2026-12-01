@@ -10,6 +10,7 @@ import { useSettings } from "@/lib/useSettings";
 import { qrSvg, vietQrPayload } from "@/lib/vietqr";
 import { fmtDateTime } from "@/lib/format";
 import { useAuth } from "@/components/site/AuthProvider";
+import { notifyOrder } from "@/lib/notify";
 import { copyText, useToast } from "@/components/site/Toast";
 
 export function Upgrade({ id }: { id: string }) {
@@ -65,6 +66,7 @@ export function Upgrade({ id }: { id: string }) {
     try {
       const o = await api.createOrder(id, plan, promo);
       if (o.status === "paid") toast("Đã nâng cấp bằng mã khuyến mãi!");
+      else notifyOrder(o.id, "order_created");
       await load();
     } catch (e) { toast((e as Error).message); }
     setBusy("");

@@ -76,6 +76,12 @@ Chọn mẫu (9 mẫu), thêm ảnh, sửa chữ, chọn nhạc, chỉnh từng 
 3. Trong SePay/Casso tạo webhook tới `https://<tên-miền>/api/thanh-toan/webhook`, xác thực bằng `PAYMENT_WEBHOOK_KEY` (SePay: “API Key”; Casso: “Secure token”).
 4. Khi có tiền vào kèm nội dung `TOxxxxxx` đủ số tiền, đơn tự chuyển “Đã thanh toán” và thiệp lên gói. Lịch sử xem ở /quan-tri/thanh-toan.
 
+## Website, Poster, Email (trong /quan-tri)
+
+- **Website:** email, điện thoại, giờ làm việc, địa chỉ, link Facebook/Zalo/TikTok (hiện ở chân trang và trang Liên hệ) và thanh thông báo trên đầu website.
+- **Poster:** tạo ảnh quảng cáo PNG (vuông 1080, story 1080×1920, ảnh bìa 1200×630) từ các mẫu thiệp, sửa nhãn, tiêu đề, mô tả.
+- **Email:** sửa 3 mẫu email gửi khách (hướng dẫn thanh toán, đã nâng cấp, chưa nhận được tiền), xem trước, gửi thử. Gửi qua [Resend](https://resend.com): thêm biến máy chủ `RESEND_API_KEY`, `EMAIL_FROM` (tên miền đã xác minh) và `SUPABASE_SERVICE_ROLE_KEY`.
+
 ## Đưa lên mạng (Vercel)
 
 1. Đẩy thư mục này lên GitHub.

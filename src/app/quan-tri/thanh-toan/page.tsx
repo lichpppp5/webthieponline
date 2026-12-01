@@ -9,6 +9,7 @@ import { AdminTitle, StatCard } from "@/components/admin/AdminShell";
 import { DAY, since, useLoad } from "@/components/admin/useAdmin";
 import { StatusPill } from "@/components/billing/Upgrade";
 import { useToast } from "@/components/site/Toast";
+import { notifyOrder } from "@/lib/notify";
 
 const PERIODS: [string, number | null][] = [["7 ngày", 7], ["30 ngày", 30], ["90 ngày", 90], ["365 ngày", 365], ["Tất cả", null]];
 const SERIES: { plan: PlanId; color: string }[] = [{ plan: "premium", color: "#a8445c" }, { plan: "studio", color: "#d4a23c" }];
@@ -56,6 +57,7 @@ export default function Page() {
     setBusy(o.id);
     try {
       await api.adminSetOrderStatus(o.id, s);
+      if (s === "paid" || s === "failed") notifyOrder(o.id, s === "paid" ? "order_paid" : "order_failed");
       toast(s === "paid" ? `Đã xác nhận ${o.code}, thiệp đã lên gói ${PLAN_LABEL[o.plan]}` : `Đã từ chối ${o.code}`);
       await reload();
     } catch (e) { toast((e as Error).message); }

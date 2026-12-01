@@ -24,6 +24,8 @@ export interface DataApi {
   mode: "supabase" | "demo";
   // auth
   getUser(): Promise<AppUser | null>;
+  /** Token đăng nhập để gọi API của máy chủ (null ở chế độ demo). */
+  accessToken(): Promise<string | null>;
   onAuthChange(cb: (u: AppUser | null) => void): () => void;
   signIn(email: string, password: string): Promise<void>;
   signUp(email: string, password: string): Promise<{ needsConfirm: boolean }>;

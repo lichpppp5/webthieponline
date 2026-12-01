@@ -4,6 +4,7 @@
 //   PAYMENT_WEBHOOK_KEY        – chuỗi bí mật tự đặt, dán vào phần cấu hình webhook của SePay/Casso
 import { createClient } from "@supabase/supabase-js";
 import { timingSafeEqual } from "node:crypto";
+import { sendOrderEmail } from "@/lib/server/email";
 
 export const dynamic = "force-dynamic";
 
@@ -55,6 +56,12 @@ export async function POST(req: Request) {
     });
     if (error) return Response.json({ success: false, error: error.message }, { status: 500 });
     results[t.id] = String(data);
+    if (data === "matched") {
+      // Báo cho khách qua email (nếu đã cấu hình Resend); lỗi gửi email không làm hỏng webhook.
+      const { data: ev } = await sb.from("payment_events").select("order_code").eq("id", `${provider}:${t.id}`).maybeSingle();
+      const { data: o } = ev?.order_code ? await sb.from("orders").select("id").eq("code", ev.order_code).maybeSingle() : { data: null };
+      if (o?.id) await sendOrderEmail(sb, o.id, "order_paid").catch(() => null);
+    }
   }
   return Response.json({ success: true, results });
 }

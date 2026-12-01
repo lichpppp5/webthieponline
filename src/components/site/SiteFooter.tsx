@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Logo } from "./Logo";
 import { SITE } from "@/lib/site";
 import { CATEGORIES } from "@/lib/catalog";
+import { FooterContact } from "./SiteInfo";
 
 export function SiteFooter() {
   return (
@@ -29,11 +30,7 @@ export function SiteFooter() {
         </div>
         <div>
           <h3 className="mb-3 text-sm font-semibold">Hỗ trợ</h3>
-          <ul className="muted flex flex-col gap-2 text-sm">
-            <li>{SITE.contact.email}</li>
-            <li>{SITE.contact.phone}</li>
-            <li>{SITE.contact.hours}</li>
-          </ul>
+          <FooterContact />
         </div>
       </div>
       <div className="border-t py-5 text-center text-xs muted" style={{ borderColor: "var(--line)" }}>© {new Date().getFullYear()} {SITE.name}. Mọi quyền được bảo lưu.</div>
