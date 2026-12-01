@@ -295,7 +295,7 @@ export function Editor({ initial, templateId }: { initial?: Invitation; template
             </div>
             {c.music.kind === "builtin" && <Select id="music" label="Giai điệu" value={c.music.builtin} onChange={(v) => up({ music: { ...c.music, builtin: v } })} options={MUSIC_LIST} />}
             {c.music.kind === "upload" && !limits.uploadMusic && c.music.url === "" && (
-              <p className="hint">Tải nhạc riêng thuộc gói Cao cấp.{id ? <> <Link href={`/nang-cap/${id}`} className="underline">Nâng cấp thiệp</Link></> : " Lưu thiệp rồi nâng cấp trong trang quản lý."}</p>
+              <p className="hint">Tải nhạc riêng thuộc gói Cao cấp. <Link href="/nang-cap" target={id ? undefined : "_blank"} className="underline">Nâng cấp tài khoản</Link></p>
             )}
             {c.music.kind === "upload" && (limits.uploadMusic || c.music.url !== "") && (
               <div className="flex flex-wrap items-center gap-3">

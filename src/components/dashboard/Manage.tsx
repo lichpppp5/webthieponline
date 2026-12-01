@@ -95,7 +95,7 @@ export function Manage({ id }: { id: string }) {
           </span>
         </div>
         <div className="flex flex-wrap gap-2">
-          {planOf(inv) === "free" && <Link href={`/nang-cap/${inv.id}`} className="btn"><Crown size={16} style={{ color: "var(--gold)" }} /> Nâng cấp</Link>}
+          {planOf(inv) === "free" && <Link href="/nang-cap" className="btn"><Crown size={16} style={{ color: "var(--gold)" }} /> Nâng cấp</Link>}
           <Link href={`/t/${inv.slug}`} target="_blank" className="btn"><Eye size={16} /> Xem thiệp</Link>
           <Link href={`/soan-thiep/${inv.id}`} className="btn"><Pencil size={16} /> Sửa thiệp</Link>
           <button className={`btn ${inv.status === "published" ? "" : "btn-primary"}`} onClick={togglePublish}>{inv.status === "published" ? "Chuyển về nháp" : "Phát hành"}</button>
@@ -256,7 +256,7 @@ function GuestsTab({ inv, guests, reload, guestLink }: { inv: Invitation; guests
 function CsvGate({ inv, ok, children }: { inv: Invitation; ok: boolean; children: React.ReactNode }) {
   if (ok) return <>{children}</>;
   return (
-    <Link href={`/nang-cap/${inv.id}`} className="btn btn-sm" title="Tính năng của gói Cao cấp">
+    <Link href="/nang-cap" className="btn btn-sm" title="Tính năng của gói Cao cấp">
       <Crown size={14} style={{ color: "var(--gold)" }} /> Tải Excel (gói Cao cấp)
     </Link>
   );

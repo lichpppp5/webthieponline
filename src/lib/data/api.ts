@@ -1,4 +1,4 @@
-import type { AppUser, Attending, CategoryId, ContactMessage, Guest, Invitation, InvitationContent, InvitationStatus, Order, OrderStatus, PaymentEvent, PlanId, Promo, Quote, Rsvp, SiteSettings, UserRow, Wish } from "../types";
+import type { AppUser, Attending, CategoryId, ContactMessage, Guest, Invitation, InvitationContent, InvitationStatus, MyAccount, Order, OrderStatus, PaymentEvent, PlanId, Promo, Quote, Rsvp, SiteSettings, UserRow, Wish } from "../types";
 
 export interface NewInvitation {
   template: string;
@@ -65,9 +65,11 @@ export interface DataApi {
   templateUsage(): Promise<Record<string, number>>;
   // nâng gói bằng chuyển khoản VietQR
   quoteOrder(plan: PlanId, promo: string): Promise<Quote>;
-  /** Tạo đơn chờ chuyển khoản. Nếu mã giảm 100% thì đơn được duyệt ngay và thiệp lên gói. */
-  createOrder(invitationId: string, plan: PlanId, promo: string): Promise<Order>;
-  listMyOrders(invitationId?: string): Promise<Order[]>;
+  /** Gói của tài khoản đang đăng nhập (đồng thời đồng bộ gói cho mọi thiệp của tài khoản). */
+  myAccount(): Promise<MyAccount>;
+  /** Tạo đơn nâng gói cho TÀI KHOẢN. Nếu mã giảm 100% thì đơn được duyệt ngay. */
+  createOrder(plan: PlanId, promo: string): Promise<Order>;
+  listMyOrders(): Promise<Order[]>;
   cancelOrder(id: string): Promise<void>;
 
   // quản trị
@@ -76,10 +78,12 @@ export interface DataApi {
   adminListUsers(): Promise<UserRow[]>;
   adminListInvitations(): Promise<(Invitation & { owner_email: string })[]>;
   adminListOrders(): Promise<Order[]>;
-  /** Duyệt (paid) hoặc từ chối (failed) đơn. Duyệt thì thiệp lên gói của đơn. */
+  /** Duyệt (paid) hoặc từ chối (failed) đơn. Duyệt thì tài khoản lên gói của đơn. */
   adminSetOrderStatus(id: string, status: OrderStatus, note?: string): Promise<void>;
-  /** Đổi gói thủ công cho một thiệp (ghi lại thành đơn "manual", không tính doanh thu). */
-  adminSetPlan(invitationId: string, plan: PlanId, note: string): Promise<void>;
+  /** Đổi gói thủ công cho một tài khoản, months = 0 là vĩnh viễn (ghi lại thành đơn "manual", không tính doanh thu). */
+  adminSetUserPlan(userId: string, plan: PlanId, months: number, note: string): Promise<void>;
+  /** Khoá / mở khoá tài khoản: bị khoá thì không tạo, sửa thiệp hay mua gói được, thiệp không hiện với khách. */
+  adminSetUserLocked(userId: string, locked: boolean): Promise<void>;
   adminListPromos(): Promise<Promo[]>;
   adminSavePromo(p: Omit<Promo, "used" | "created_at">): Promise<void>;
   adminDeletePromo(code: string): Promise<void>;

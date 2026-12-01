@@ -146,10 +146,16 @@ export interface PlanConfig {
   cta: string;
   /** Có cho khách tự mua qua chuyển khoản không (false = liên hệ tư vấn). */
   purchasable: boolean;
+  /** Thời hạn gói tính theo tháng cho TÀI KHOẢN (0 = vĩnh viễn). */
+  months: number;
   limits: PlanLimits;
 }
 
-export interface TemplateOverride { hidden?: boolean; isNew?: boolean; popular?: boolean }
+export interface TemplateOverride {
+  hidden?: boolean; isNew?: boolean; popular?: boolean;
+  /** Ảnh đại diện của mẫu: link ảnh, "none" = không dùng ảnh, bỏ trống = tự chọn từ ảnh mẫu của loại thiệp. */
+  cover?: string;
+}
 
 export interface SiteInfo {
   email: string;
@@ -173,6 +179,10 @@ export interface SiteSettings {
   /** Tài khoản nhận tiền nâng gói. */
   bank: { bin: string; account: string; holder: string };
   templates: Record<string, TemplateOverride>;
+  /** Ảnh minh hoạ cho thiệp mẫu theo từng loại thiệp (quản trị tải lên trong Mẫu thiệp). */
+  samplePhotos: Partial<Record<CategoryId, string[]>>;
+  /** Dùng ảnh mẫu làm ảnh đại diện cho các mẫu trong thư viện. */
+  thumbPhotos: boolean;
 }
 
 export type OrderStatus = "pending" | "paid" | "failed" | "cancelled";
@@ -185,9 +195,12 @@ export interface Order {
   code: string;
   owner: string;
   email: string;
-  invitation_id: string;
+  /** Đơn cũ (gói theo thiệp) có thiệp; đơn mới mua cho cả tài khoản nên để trống. */
+  invitation_id: string | null;
   invitation_slug: string;
   plan: PlanId;
+  /** Số tháng gói được cộng cho tài khoản khi duyệt (0 = vĩnh viễn). */
+  months: number;
   list_price: number;
   discount: number;
   amount: number;
@@ -215,7 +228,14 @@ export interface Promo {
 
 export interface Quote { plan: PlanId; list_price: number; discount: number; amount: number; promo: string; error?: string }
 
-export interface UserRow { id: string; email: string; created_at: string; invitations: number; paid_orders: number }
+export interface UserRow {
+  id: string; email: string; created_at: string; invitations: number; paid_orders: number;
+  /** Gói đang có hiệu lực của tài khoản. */
+  plan: PlanId; plan_expires_at: string | null; locked: boolean;
+}
+
+/** Gói của tài khoản đang đăng nhập. */
+export interface MyAccount { plan: PlanId; plan_expires_at: string | null; locked: boolean }
 
 export interface PaymentEvent {
   id: string;

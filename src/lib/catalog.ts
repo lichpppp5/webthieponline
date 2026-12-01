@@ -1,4 +1,4 @@
-import type { CategoryId, EventItem, InvitationContent } from "./types";
+import type { CategoryId, EventItem, InvitationContent, SiteSettings } from "./types";
 
 export interface Category {
   id: CategoryId;
@@ -331,4 +331,26 @@ export function normalizeContent(c: Partial<InvitationContent>, templateId: stri
     banks: c.banks || [],
     photos: c.photos || [],
   };
+}
+
+/**
+ * Ảnh minh hoạ cho một mẫu: lấy ảnh mẫu của loại thiệp, xoay vòng theo vị trí của mẫu để các mẫu cùng loại có ảnh bìa khác nhau.
+ * Ảnh đầu tiên là ảnh bìa. Trả về [] khi quản trị chưa tải ảnh mẫu.
+ */
+export function samplePhotosFor(templateId: string, s: Pick<SiteSettings, "samplePhotos" | "templates">): string[] {
+  const t = getTemplate(templateId);
+  const pool = (s.samplePhotos?.[t.cat] || []).filter(Boolean);
+  const cover = s.templates?.[t.id]?.cover;
+  if (!pool.length) return cover && cover !== "none" ? [cover] : [];
+  const i = TEMPLATES.filter((x) => x.cat === t.cat).findIndex((x) => x.id === t.id);
+  const rotated = [...pool.slice(i % pool.length), ...pool.slice(0, i % pool.length)];
+  return cover && cover !== "none" ? [cover, ...rotated.filter((p) => p !== cover)] : rotated;
+}
+
+/** Ảnh đại diện của mẫu trong thư viện ("" = dùng hình vẽ của mẫu). */
+export function thumbPhotoFor(templateId: string, s: Pick<SiteSettings, "samplePhotos" | "templates" | "thumbPhotos">): string {
+  const cover = s.templates?.[templateId]?.cover;
+  if (cover === "none") return "";
+  if (cover) return cover;
+  return s.thumbPhotos === false ? "" : samplePhotosFor(templateId, s)[0] || "";
 }

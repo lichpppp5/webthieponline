@@ -3,22 +3,23 @@ import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { ArrowLeft, Check, CheckCircle2, Copy, Loader2, Tag, X } from "lucide-react";
 import { getApi } from "@/lib/data";
-import type { Invitation, Order, PlanId, Quote } from "@/lib/types";
-import { BANKMAP, CATMAP, getTemplate } from "@/lib/catalog";
-import { PLAN_LABEL, fmtVnd, planOf } from "@/lib/plans";
+import type { MyAccount, Order, PlanId, Quote } from "@/lib/types";
+import { BANKMAP } from "@/lib/catalog";
+import { PLAN_LABEL, PLAN_RANK, activePlan, addMonths, fmtVnd, monthsLabel } from "@/lib/plans";
 import { useSettings } from "@/lib/useSettings";
 import { qrSvg, vietQrPayload } from "@/lib/vietqr";
-import { fmtDateTime } from "@/lib/format";
+import { fmtDate, fmtDateTime } from "@/lib/format";
 import { useAuth } from "@/components/site/AuthProvider";
-import { notifyOrder } from "@/lib/notify";
+import { notifyOrder, notifyTelegram } from "@/lib/notify";
 import { copyText, useToast } from "@/components/site/Toast";
 
-export function Upgrade({ id }: { id: string }) {
+/** Nâng gói cho TÀI KHOẢN: mọi thiệp của tài khoản đều được hưởng. */
+export function Upgrade({ back }: { back?: { href: string; label: string } }) {
   const { user } = useAuth();
   const toast = useToast();
   const settings = useSettings();
   const api = getApi();
-  const [inv, setInv] = useState<Invitation | null | undefined>(undefined);
+  const [acc, setAcc] = useState<MyAccount | null | undefined>(undefined);
   const [orders, setOrders] = useState<Order[]>([]);
   const buyable = settings.plans.filter((p) => p.purchasable && p.price > 0);
   const [plan, setPlan] = useState<PlanId>("premium");
@@ -28,11 +29,10 @@ export function Upgrade({ id }: { id: string }) {
 
   const load = useCallback(async () => {
     try {
-      const i = await api.getInvitation(id);
-      setInv(i);
-      if (i) setOrders(await api.listMyOrders(id));
-    } catch { setInv(null); }
-  }, [api, id]);
+      const [a, list] = await Promise.all([api.myAccount(), api.listMyOrders()]);
+      setAcc(a); setOrders(list);
+    } catch { setAcc(null); }
+  }, [api]);
   useEffect(() => { load(); }, [load]);
 
   const pending = orders.find((o) => o.status === "pending");
@@ -40,14 +40,14 @@ export function Upgrade({ id }: { id: string }) {
   useEffect(() => {
     if (!pending) return;
     const iv = setInterval(async () => {
-      const list = await api.listMyOrders(id).catch(() => null);
+      const list = await api.listMyOrders().catch(() => null);
       if (!list) return;
       setOrders(list);
       const o = list.find((x) => x.id === pending.id);
-      if (o?.status === "paid") { toast("Đã nhận thanh toán. Thiệp đã được nâng cấp!"); load(); }
+      if (o?.status === "paid") { toast("Đã nhận thanh toán. Tài khoản đã được nâng cấp!"); load(); }
     }, 10000);
     return () => clearInterval(iv);
-  }, [pending, api, id, toast, load]);
+  }, [pending, api, toast, load]);
 
   useEffect(() => { if (buyable.length && !buyable.some((p) => p.id === plan)) setPlan(buyable[0].id); }, [buyable, plan]);
   useEffect(() => { setQ(null); }, [plan]);
@@ -64,56 +64,64 @@ export function Upgrade({ id }: { id: string }) {
   const createOrder = async () => {
     setBusy("order");
     try {
-      const o = await api.createOrder(id, plan, promo);
+      const o = await api.createOrder(plan, promo);
       if (o.status === "paid") toast("Đã nâng cấp bằng mã khuyến mãi!");
       else notifyOrder(o.id, "order_created");
+      notifyTelegram("order", o.id);
       await load();
     } catch (e) { toast((e as Error).message); }
     setBusy("");
   };
   const cancel = async (o: Order) => { await api.cancelOrder(o.id).catch(() => {}); load(); };
 
-  if (inv === undefined) return <div className="container-x py-24 text-center muted">Đang tải…</div>;
-  if (!inv || inv.owner !== user?.id)
+  if (acc === undefined) return <div className="container-x py-24 text-center muted">Đang tải…</div>;
+  if (!acc || !user)
     return (
       <div className="container-x flex flex-col items-center gap-4 py-24 text-center">
-        <h1 className="font-display text-3xl font-bold">Không mở được thiệp</h1>
+        <h1 className="font-display text-3xl font-bold">Không tải được thông tin tài khoản</h1>
         <Link href="/bang-dieu-khien" className="btn btn-primary">Về Thiệp của tôi</Link>
       </div>
     );
 
-  const cat = CATMAP[getTemplate(inv.template).cat];
-  const title = cat.two ? `${inv.content.name1} & ${inv.content.name2}` : inv.content.name1;
-  const current = planOf(inv);
-  const cfg = settings.plans.find((p) => p.id === plan);
+  const current = activePlan(acc);
+  // Được mua: gói cao hơn gói hiện tại, hoặc gia hạn đúng gói đang dùng (nếu gói có thời hạn).
+  const options = buyable.filter((p) => PLAN_RANK[p.id] > PLAN_RANK[current] || (p.id === current && !!acc.plan_expires_at));
+  const cfg = options.find((p) => p.id === plan);
   const price = q && q.plan === plan ? q : null;
+  const newExpiry = cfg ? addMonths(cfg.id === current ? acc.plan_expires_at : null, cfg.months) : null;
 
   return (
     <div className="container-x max-w-4xl py-10">
-      <Link href={`/thiep/${inv.id}`} className="btn btn-sm btn-ghost -ml-3"><ArrowLeft size={16} /> {title || "Thiệp"}</Link>
-      <h1 className="font-display mt-3 text-3xl font-bold sm:text-4xl">Nâng cấp thiệp</h1>
-      <p className="muted mt-1">Gói hiện tại: <b style={{ color: "var(--fg)" }}>{PLAN_LABEL[current]}</b> · thanh toán một lần, áp dụng cho riêng thiệp này.</p>
+      <Link href={back?.href || "/bang-dieu-khien"} className="btn btn-sm btn-ghost -ml-3"><ArrowLeft size={16} /> {back?.label || "Thiệp của tôi"}</Link>
+      <h1 className="font-display mt-3 text-3xl font-bold sm:text-4xl">Nâng cấp tài khoản</h1>
+      <p className="muted mt-1">Tài khoản <b style={{ color: "var(--fg)" }}>{user.email}</b> · gói hiện tại: <b style={{ color: "var(--fg)" }}>{PLAN_LABEL[current]}</b>
+        {current !== "free" && <> · {acc.plan_expires_at ? `dùng đến ${fmtDate(acc.plan_expires_at)}` : "vĩnh viễn"}</>}
+        . Gói áp dụng cho <b style={{ color: "var(--fg)" }}>mọi thiệp</b> trong tài khoản.</p>
+
+      {acc.locked && (
+        <div className="card mt-6 p-5" style={{ borderColor: "#c0392b" }}><b>Tài khoản đang bị khoá.</b> <span className="muted">Vui lòng <Link href="/lien-he" className="underline">liên hệ hỗ trợ</Link>.</span></div>
+      )}
 
       {current !== "free" && !pending && (
         <div className="card mt-6 flex items-center gap-3 p-5" style={{ borderColor: "#1f9d5a" }}>
           <CheckCircle2 style={{ color: "#1f9d5a" }} />
-          <div><b>Thiệp đang dùng gói {PLAN_LABEL[current]}.</b> <span className="muted">Mọi tính năng của gói đã được mở.</span></div>
+          <div><b>Tài khoản đang dùng gói {PLAN_LABEL[current]}.</b> <span className="muted">Mọi thiệp của bạn đã được mở đầy đủ tính năng của gói.{options.length > 0 && " Bạn có thể gia hạn hoặc lên gói cao hơn bên dưới."}</span></div>
         </div>
       )}
 
       {pending ? (
         <PaymentPanel order={pending} onCancel={() => cancel(pending)} />
       ) : (
-        current === "free" && (
+        !acc.locked && options.length > 0 && (
           <div className="mt-8 grid gap-6 md:grid-cols-[1.2fr_1fr]">
             <div className="flex flex-col gap-3">
-              {buyable.length === 0 && <div className="card p-5 muted">Hiện chưa mở bán gói nào trực tuyến. <Link href="/lien-he" className="underline">Liên hệ</Link> để được hỗ trợ.</div>}
-              {buyable.map((p) => (
+              {options.map((p) => (
                 <button key={p.id} onClick={() => setPlan(p.id)} className="card card-hover p-5 text-left" style={plan === p.id ? { borderColor: "var(--accent)", boxShadow: "0 0 0 3px color-mix(in srgb, var(--accent) 16%, transparent)" } : undefined} aria-pressed={plan === p.id}>
                   <div className="flex items-baseline justify-between gap-3">
-                    <span className="text-lg font-semibold">{p.name}</span>
+                    <span className="text-lg font-semibold">{p.id === current ? `Gia hạn ${p.name}` : p.name}</span>
                     <span className="font-display text-2xl font-bold">{fmtVnd(p.price)}</span>
                   </div>
+                  <p className="muted mt-0.5 text-sm">Dùng {monthsLabel(p.months)} · mọi thiệp của tài khoản</p>
                   <ul className="muted mt-2 grid gap-1 text-sm">
                     {p.features.map((f) => <li key={f} className="flex gap-2"><Check size={15} className="mt-0.5 shrink-0" style={{ color: "var(--accent)" }} />{f}</li>)}
                   </ul>
@@ -131,6 +139,7 @@ export function Upgrade({ id }: { id: string }) {
                 <dl className="grid gap-1.5 text-sm">
                   <div className="flex justify-between"><dt className="muted">Gói {cfg.name}</dt><dd>{fmtVnd(cfg.price)}</dd></div>
                   {price && price.discount > 0 && <div className="flex justify-between" style={{ color: "#1f8a50" }}><dt>Giảm ({price.promo})</dt><dd>−{fmtVnd(price.discount)}</dd></div>}
+                  <div className="flex justify-between"><dt className="muted">Hiệu lực đến</dt><dd>{newExpiry ? fmtDate(newExpiry) : "Vĩnh viễn"}</dd></div>
                   <div className="mt-1 flex justify-between border-t pt-2 text-base font-semibold" style={{ borderColor: "var(--line)" }}><dt>Cần thanh toán</dt><dd>{fmtVnd(price ? price.amount : cfg.price)}</dd></div>
                 </dl>
                 {!(settings.bank.bin && settings.bank.account) && !(price && price.amount === 0) && (
@@ -146,6 +155,9 @@ export function Upgrade({ id }: { id: string }) {
           </div>
         )
       )}
+      {!pending && !acc.locked && current === "free" && buyable.length === 0 && (
+        <div className="card mt-8 p-5 muted">Hiện chưa mở bán gói nào trực tuyến. <Link href="/lien-he" className="underline">Liên hệ</Link> để được hỗ trợ.</div>
+      )}
 
       {orders.length > 0 && (
         <section className="mt-12">
@@ -154,7 +166,7 @@ export function Upgrade({ id }: { id: string }) {
             {orders.map((o) => (
               <div key={o.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 px-4 py-3 text-sm" style={{ borderColor: "var(--line)" }}>
                 <code className="font-semibold">{o.code}</code>
-                <span>{PLAN_LABEL[o.plan]}</span>
+                <span>{PLAN_LABEL[o.plan]}{o.plan !== "free" && o.months > 0 ? ` · ${monthsLabel(o.months)}` : ""}</span>
                 <span>{fmtVnd(o.amount)}</span>
                 <span className="muted">{fmtDateTime(o.created_at)}</span>
                 <span className="ml-auto"><StatusPill status={o.status} /></span>
@@ -194,7 +206,7 @@ function PaymentPanel({ order, onCancel }: { order: Order; onCancel: () => void 
       </div>
       <div className="card p-5">
         <div className="flex items-center gap-2"><Loader2 size={16} className="animate-spin" style={{ color: "var(--accent)" }} /><b>Đang chờ chuyển khoản</b></div>
-        <p className="muted mt-1 text-sm">Thiệp sẽ tự lên gói {PLAN_LABEL[order.plan]} khi chúng tôi xác nhận đã nhận tiền. Trang này tự cập nhật, bạn không cần tải lại.</p>
+        <p className="muted mt-1 text-sm">Tài khoản sẽ tự lên gói {PLAN_LABEL[order.plan]} khi chúng tôi xác nhận đã nhận tiền. Trang này tự cập nhật, bạn không cần tải lại.</p>
         <div className="mt-4">
           <Row k="Ngân hàng" v={BANKMAP[bank.bin] || bank.bin || "—"} />
           <Row k="Số tài khoản" v={bank.account || "—"} copy={bank.account || undefined} />

@@ -19,6 +19,12 @@ export function fmtDateTime(ts: string) {
   if (isNaN(+d)) return "";
   return d.toLocaleString("vi-VN", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" });
 }
+/** Ngày theo giờ Việt Nam, ví dụ 01/12/2027. */
+export function fmtDate(ts: string) {
+  const d = new Date(ts);
+  return isNaN(+d) ? "" : d.toLocaleDateString("vi-VN", { day: "2-digit", month: "2-digit", year: "numeric", timeZone: "Asia/Ho_Chi_Minh" });
+}
+
 export function stripVN(s: string) {
   return String(s || "")
     .normalize("NFD")

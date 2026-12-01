@@ -1,6 +1,6 @@
 import { createClient, type SupabaseClient, type User } from "@supabase/supabase-js";
 import type { DataApi } from "./api";
-import type { AppUser, Guest, Invitation, Order, PaymentEvent, Promo, Quote, Rsvp, SiteSettings, UserRow, Wish } from "../types";
+import type { AppUser, Guest, Invitation, MyAccount, Order, PaymentEvent, Promo, Quote, Rsvp, SiteSettings, UserRow, Wish } from "../types";
 import { normalizeContent } from "../catalog";
 import { randomId } from "../format";
 import { normCode, normalizeSettings } from "../plans";
@@ -150,14 +150,18 @@ export function supabaseApi(url: string, key: string): DataApi {
       const q = Array.isArray(rows) ? rows[0] : rows;
       return { ...q, error: q.error || undefined };
     },
-    async createOrder(invitationId, plan, promo) {
-      return must(await sb.rpc("create_order", { p_invitation: invitationId, p_plan: plan, p_promo: normCode(promo) })) as Order;
-    },
-    async listMyOrders(invitationId) {
+    async myAccount() {
       const id = await uid();
-      let q = sb.from("orders").select("*").eq("owner", id).order("created_at", { ascending: false });
-      if (invitationId) q = q.eq("invitation_id", invitationId);
-      return must(await q) as Order[];
+      await sb.rpc("sync_my_plan");
+      const r = must(await sb.from("profiles").select("plan,plan_expires_at,locked").eq("id", id).maybeSingle()) as MyAccount | null;
+      return r ? { plan: r.plan || "free", plan_expires_at: r.plan_expires_at, locked: !!r.locked } : { plan: "free", plan_expires_at: null, locked: false };
+    },
+    async createOrder(plan, promo) {
+      return must(await sb.rpc("create_account_order", { p_plan: plan, p_promo: normCode(promo) })) as Order;
+    },
+    async listMyOrders() {
+      const id = await uid();
+      return must(await sb.from("orders").select("*").eq("owner", id).order("created_at", { ascending: false })) as Order[];
     },
     async cancelOrder(id) {
       must(await sb.rpc("cancel_order", { p_order: id }));
@@ -187,8 +191,11 @@ export function supabaseApi(url: string, key: string): DataApi {
     async adminSetOrderStatus(id, status, note) {
       must(await sb.rpc("admin_set_order_status", { p_order: id, p_status: status, p_note: note ?? null }));
     },
-    async adminSetPlan(invitationId, plan, note) {
-      must(await sb.rpc("admin_set_plan", { p_invitation: invitationId, p_plan: plan, p_note: note }));
+    async adminSetUserPlan(userId, plan, months, note) {
+      must(await sb.rpc("admin_set_user_plan", { p_user: userId, p_plan: plan, p_months: months, p_note: note }));
+    },
+    async adminSetUserLocked(userId, locked) {
+      must(await sb.rpc("admin_set_user_locked", { p_user: userId, p_locked: locked }));
     },
     async adminListPromos() {
       return must(await sb.from("promos").select("*").order("created_at", { ascending: false })) as Promo[];

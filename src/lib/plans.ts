@@ -5,21 +5,21 @@ import { stripVN } from "./format";
 
 export const DEFAULT_PLANS: PlanConfig[] = [
   {
-    id: "free", name: "Miễn phí", price: 0, unit: "mãi mãi", purchasable: false, cta: "Bắt đầu miễn phí",
+    id: "free", name: "Miễn phí", price: 0, unit: "mãi mãi", purchasable: false, months: 0, cta: "Bắt đầu miễn phí",
     desc: "Đủ để gửi một tấm thiệp đẹp cho người thân.",
     features: ["Tất cả mẫu thiệp", "Xác nhận tham dự & sổ lưu bút", "Mã VietQR mừng cưới", "Tối đa 12 ảnh", "Nhạc nền có sẵn"],
     limits: { photos: 12, uploadMusic: false, hideBrand: false, exportCsv: false },
   },
   {
-    id: "premium", name: "Cao cấp", price: 199000, unit: "mỗi thiệp", purchasable: true, highlight: true, cta: "Nâng cấp thiệp",
-    desc: "Cho ngày trọng đại, không giới hạn và không quảng cáo.",
-    features: ["Mọi thứ của gói Miễn phí", "Tối đa 30 ảnh & chuyện tình yêu", "Tải nhạc riêng của bạn", "Xuất danh sách khách ra Excel", "Ẩn dòng chữ “Tạo bởi ThiepOnline”"],
+    id: "premium", name: "Cao cấp", price: 199000, unit: "2 năm · mọi thiệp", purchasable: true, months: 24, highlight: true, cta: "Nâng cấp tài khoản",
+    desc: "Một lần thanh toán, mọi thiệp trong tài khoản đều được nâng cấp.",
+    features: ["Mọi thứ của gói Miễn phí", "Áp dụng cho mọi thiệp của tài khoản", "Tối đa 30 ảnh mỗi thiệp & chuyện tình yêu", "Tải nhạc riêng của bạn", "Xuất danh sách khách ra Excel", "Ẩn dòng chữ “Tạo bởi ThiepOnline”"],
     limits: { photos: 30, uploadMusic: true, hideBrand: true, exportCsv: true },
   },
   {
-    id: "studio", name: "Trọn gói", price: 990000, unit: "mỗi thiệp", purchasable: false, cta: "Liên hệ tư vấn",
-    desc: "Đội ngũ thiết kế làm thiệp riêng theo ảnh cưới của bạn.",
-    features: ["Mọi thứ của gói Cao cấp", "Thiết kế riêng theo tông ảnh", "Chỉnh sửa không giới hạn trong 30 ngày", "Hỗ trợ qua Zalo"],
+    id: "studio", name: "Trọn gói", price: 499000, unit: "2 năm · làm hộ", purchasable: false, months: 24, cta: "Liên hệ tư vấn",
+    desc: "Gửi ảnh và thông tin, chúng tôi làm thiệp hoàn chỉnh giúp bạn.",
+    features: ["Mọi thứ của gói Cao cấp", "Nhập nội dung & chỉnh ảnh giúp bạn trong 24 giờ", "Tối đa 60 ảnh mỗi thiệp", "Chỉnh sửa không giới hạn trong 30 ngày", "Hỗ trợ riêng qua Zalo"],
     limits: { photos: 60, uploadMusic: true, hideBrand: true, exportCsv: true },
   },
 ];
@@ -30,15 +30,15 @@ export const DEFAULT_SITE: SiteInfo = {
   announcement: { on: false, text: "", link: "" },
 };
 
-/** Mẫu email. Biến: {email} {ma_don} {so_tien} {goi} {thiep} {link} {ngan_hang} {so_tk} {chu_tk} {ten_web} */
+/** Mẫu email. Biến: {email} {ma_don} {so_tien} {goi} {thoi_han} {link} {ngan_hang} {so_tk} {chu_tk} {ten_web} */
 export const DEFAULT_EMAILS: Record<EmailKind, EmailTemplate> = {
   order_created: {
     on: true, subject: "Hướng dẫn thanh toán đơn {ma_don}",
-    body: "Chào bạn,\n\nCảm ơn bạn đã chọn gói {goi} cho thiệp {thiep}.\n\nVui lòng chuyển khoản {so_tien} tới:\n- Ngân hàng: {ngan_hang}\n- Số tài khoản: {so_tk}\n- Chủ tài khoản: {chu_tk}\n- Nội dung: {ma_don}\n\nThiệp sẽ được nâng cấp ngay khi chúng tôi nhận được tiền. Xem trạng thái tại: {link}\n\n{ten_web}",
+    body: "Chào bạn,\n\nCảm ơn bạn đã chọn gói {goi} ({thoi_han}) cho tài khoản {email}.\n\nVui lòng chuyển khoản {so_tien} tới:\n- Ngân hàng: {ngan_hang}\n- Số tài khoản: {so_tk}\n- Chủ tài khoản: {chu_tk}\n- Nội dung: {ma_don}\n\nTài khoản sẽ được nâng cấp ngay khi chúng tôi nhận được tiền. Xem trạng thái tại: {link}\n\n{ten_web}",
   },
   order_paid: {
-    on: true, subject: "Thiệp {thiep} đã được nâng cấp",
-    body: "Chào bạn,\n\nChúng tôi đã nhận {so_tien} cho đơn {ma_don}. Thiệp {thiep} đã lên gói {goi}, mọi tính năng của gói đã được mở.\n\nQuản lý thiệp: {link}\n\nChúc ngày vui thật trọn vẹn!\n{ten_web}",
+    on: true, subject: "Tài khoản của bạn đã lên gói {goi}",
+    body: "Chào bạn,\n\nChúng tôi đã nhận {so_tien} cho đơn {ma_don}. Tài khoản {email} đã lên gói {goi} ({thoi_han}), mọi thiệp của bạn đều được mở đầy đủ tính năng.\n\nXem gói của bạn: {link}\n\nChúc ngày vui thật trọn vẹn!\n{ten_web}",
   },
   order_failed: {
     on: true, subject: "Chưa xác nhận được thanh toán {ma_don}",
@@ -53,6 +53,8 @@ export const DEFAULT_SETTINGS: SiteSettings = {
   // TODO: quản trị viên điền tài khoản nhận tiền thật trong /quan-tri/cai-dat
   bank: { bin: "", account: "", holder: "" },
   templates: {},
+  samplePhotos: {},
+  thumbPhotos: true,
 };
 
 /** Ghép cấu hình đã lưu với mặc định, để thêm trường mới không làm hỏng dữ liệu cũ. */
@@ -65,11 +67,27 @@ export function normalizeSettings(s: Partial<SiteSettings> | null | undefined): 
   return {
     site: { ...DEFAULT_SITE, ...(s?.site || {}), announcement: { ...DEFAULT_SITE.announcement, ...(s?.site?.announcement || {}) } },
     emails, plans, bank: { ...DEFAULT_SETTINGS.bank, ...(s?.bank || {}) }, templates: { ...(s?.templates || {}) },
+    samplePhotos: { ...(s?.samplePhotos || {}) }, thumbPhotos: s?.thumbPhotos ?? true,
   };
 }
 
 export const PLAN_LABEL: Record<PlanId, string> = { free: "Miễn phí", premium: "Cao cấp", studio: "Trọn gói" };
 export const planOf = (inv?: Pick<Invitation, "plan"> | null): PlanId => inv?.plan || "free";
+export const PLAN_RANK: Record<PlanId, number> = { free: 0, premium: 1, studio: 2 };
+/** "2 năm", "18 tháng", "vĩnh viễn". */
+export const monthsLabel = (m: number) => (!m || m <= 0 ? "vĩnh viễn" : m % 12 === 0 ? `${m / 12} năm` : `${m} tháng`);
+/** Gói còn hiệu lực của tài khoản (hết hạn thì về Miễn phí). */
+export function activePlan(a: { plan: PlanId; plan_expires_at: string | null } | null | undefined, now = Date.now()): PlanId {
+  if (!a || a.plan === "free") return "free";
+  return !a.plan_expires_at || +new Date(a.plan_expires_at) > now ? a.plan : "free";
+}
+/** Ngày hết hạn mới khi cộng thêm số tháng (gia hạn nối tiếp nếu hạn cũ còn). null = vĩnh viễn. */
+export function addMonths(fromIso: string | null, months: number): string | null {
+  if (!months || months <= 0) return null;
+  const base = fromIso && +new Date(fromIso) > Date.now() ? new Date(fromIso) : new Date();
+  base.setMonth(base.getMonth() + months);
+  return base.toISOString();
+}
 export function limitsOf(settings: SiteSettings, plan: PlanId): PlanLimits {
   return (settings.plans.find((p) => p.id === plan) || settings.plans[0]).limits;
 }

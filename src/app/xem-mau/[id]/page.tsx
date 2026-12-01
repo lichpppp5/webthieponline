@@ -2,8 +2,8 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
-import { CATMAP, TEMPLATES, TPLMAP, defaultContent } from "@/lib/catalog";
-import { InvitationView } from "@/components/invitation/InvitationView";
+import { CATMAP, TEMPLATES, TPLMAP } from "@/lib/catalog";
+import { SamplePreview } from "@/components/invitation/SamplePreview";
 
 export function generateStaticParams() {
   return TEMPLATES.map((t) => ({ id: t.id }));
@@ -29,7 +29,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
         </div>
       </div>
       <div className="mx-auto max-w-xl shadow-2xl">
-        <InvitationView content={defaultContent(t.id)} templateId={t.id} mode="sample" showBrand={false} />
+        <SamplePreview templateId={t.id} />
       </div>
       {same.length > 0 && (
         <div className="mx-auto flex max-w-xl flex-wrap justify-center gap-2 px-4 py-8">

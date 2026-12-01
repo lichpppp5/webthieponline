@@ -3,7 +3,7 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import type { EmailKind, Invitation, Order, SiteSettings } from "../types";
 import { BANKMAP, CATMAP, getTemplate } from "../catalog";
-import { PLAN_LABEL, fmtVnd, normalizeSettings } from "../plans";
+import { PLAN_LABEL, fmtVnd, monthsLabel, normalizeSettings } from "../plans";
 import { SITE } from "../site";
 
 export const emailConfigured = () => !!(process.env.RESEND_API_KEY && process.env.EMAIL_FROM);
@@ -33,12 +33,12 @@ export async function loadSettings(sb: SupabaseClient): Promise<SiteSettings> {
 
 export const fill = (s: string, vars: Record<string, string>) => s.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? vars[k] : m));
 
-export function orderVars(o: Pick<Order, "email" | "code" | "amount" | "plan" | "invitation_id">, settings: SiteSettings, inv?: Pick<Invitation, "content" | "template"> | null) {
+export function orderVars(o: Pick<Order, "email" | "code" | "amount" | "plan" | "invitation_id"> & { months?: number }, settings: SiteSettings, inv?: Pick<Invitation, "content" | "template"> | null) {
   const base = process.env.NEXT_PUBLIC_SITE_URL || SITE.url;
   let thiep = "của bạn";
   if (inv) { const cat = CATMAP[getTemplate(inv.template).cat]; thiep = cat.two ? `${inv.content.name1} & ${inv.content.name2}` : inv.content.name1; }
   return {
-    email: o.email, ma_don: o.code, so_tien: fmtVnd(o.amount), goi: PLAN_LABEL[o.plan], thiep, link: `${base}/nang-cap/${o.invitation_id}`,
+    email: o.email, ma_don: o.code, so_tien: fmtVnd(o.amount), goi: PLAN_LABEL[o.plan], thoi_han: monthsLabel(o.months || 0), thiep, link: `${base}/nang-cap`,
     ngan_hang: BANKMAP[settings.bank.bin] || settings.bank.bin, so_tk: settings.bank.account, chu_tk: settings.bank.holder, ten_web: SITE.name,
   };
 }
@@ -65,7 +65,7 @@ export async function sendOrderEmail(sb: SupabaseClient, orderId: string, kind: 
   const tpl = settings.emails[kind];
   if (!tpl.on) return { ok: false, error: "Mẫu email đang tắt" };
   if (!o.email) return { ok: false, error: "Đơn không có email" };
-  const { data: inv } = await sb.from("invitations").select("content,template").eq("id", o.invitation_id).maybeSingle();
+  const { data: inv } = o.invitation_id ? await sb.from("invitations").select("content,template").eq("id", o.invitation_id).maybeSingle() : { data: null };
   const vars = orderVars(o as Order, settings, inv as Invitation | null);
   return sendEmail(o.email, fill(tpl.subject, vars), fill(tpl.body, vars));
 }

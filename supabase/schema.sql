@@ -388,21 +388,13 @@ begin
   values ('TO' || upper(substr(md5(random()::text), 1, 6)), v_inv.owner, coalesce(v_email, ''), v_inv.id, v_inv.slug, p_plan, 'manual', 'paid', coalesce(p_note, ''), now());
 end $$;
 
-create or replace function public.admin_list_users()
-returns table(id uuid, email text, created_at timestamptz, invitations bigint, paid_orders bigint)
-language sql stable security definer set search_path = public as $$
-  select p.id, p.email, p.created_at,
-    (select count(*) from invitations i where i.owner = p.id),
-    (select count(*) from orders o where o.owner = p.id and o.status = 'paid' and o.method = 'transfer')
-  from profiles p where public.is_admin() order by p.created_at desc;
-$$;
+-- admin_list_users: xem mục "GÓI THEO TÀI KHOẢN" ở cuối file.
 
 grant execute on function public.quote_order(text, text) to authenticated;
 grant execute on function public.create_order(uuid, text, text) to authenticated;
 grant execute on function public.cancel_order(uuid) to authenticated;
 grant execute on function public.admin_set_order_status(uuid, text, text) to authenticated;
 grant execute on function public.admin_set_plan(uuid, text, text) to authenticated;
-grant execute on function public.admin_list_users() to authenticated;
 
 -- =========================================================
 -- TỰ XÁC NHẬN CHUYỂN KHOẢN (webhook SePay / Casso)
@@ -526,3 +518,217 @@ begin
 end $$;
 drop trigger if exists orders_guard on public.orders;
 create trigger orders_guard before insert on public.orders for each row execute function public.create_order_guard();
+
+-- =========================================================
+-- GÓI THEO TÀI KHOẢN, KHOÁ TÀI KHOẢN, TELEGRAM
+-- Gói mua cho TÀI KHOẢN (thời hạn theo tháng, 0 = vĩnh viễn), áp dụng cho mọi thiệp của tài khoản.
+-- Cột invitations.plan được giữ làm "gói đang có hiệu lực" của thiệp, đồng bộ từ tài khoản.
+-- =========================================================
+alter table public.profiles add column if not exists plan text not null default 'free';
+alter table public.profiles add column if not exists plan_expires_at timestamptz;
+alter table public.profiles add column if not exists locked boolean not null default false;
+alter table public.profiles add column if not exists tg_notified_at timestamptz;
+do $$ begin
+  alter table public.profiles add constraint profiles_plan_chk check (plan in ('free','premium','studio'));
+exception when duplicate_object then null; end $$;
+
+alter table public.orders alter column invitation_id drop not null;
+alter table public.orders add column if not exists months integer not null default 0;
+alter table public.orders add column if not exists tg_notified_at timestamptz;
+
+create or replace function public.plan_rank(p text) returns integer
+language sql immutable as $$ select case p when 'studio' then 2 when 'premium' then 1 else 0 end $$;
+
+-- Dữ liệu cũ (gói theo từng thiệp): tài khoản giữ gói cao nhất đã mua, vĩnh viễn.
+update public.profiles p set plan = x.plan, plan_expires_at = null
+from (select owner, (array_agg(plan order by public.plan_rank(plan) desc))[1] as plan from public.invitations where plan <> 'free' group by owner) x
+where p.id = x.owner and public.plan_rank(x.plan) > public.plan_rank(p.plan);
+
+-- Số tháng của gói (cấu hình trong Tính năng & gói), mặc định 24 tháng.
+create or replace function public.plan_months(p_plan text) returns integer
+language sql stable security definer set search_path = public as $$
+  select coalesce(
+    (select (p->>'months')::int from settings s, jsonb_array_elements(coalesce(s.data->'plans', '[]'::jsonb)) p where s.id = 1 and p->>'id' = p_plan limit 1),
+    case when p_plan = 'free' then 0 else 24 end);
+$$;
+
+-- Gói đang có hiệu lực của tài khoản (hết hạn thì về Miễn phí).
+create or replace function public.account_plan(p_user uuid) returns text
+language sql stable security definer set search_path = public as $$
+  select coalesce((select case when plan_expires_at is null or plan_expires_at > now() then plan else 'free' end from profiles where id = p_user), 'free');
+$$;
+create or replace function public.user_locked(p_user uuid) returns boolean
+language sql stable security definer set search_path = public as $$
+  select coalesce((select locked from profiles where id = p_user), false);
+$$;
+grant execute on function public.account_plan(uuid) to anon, authenticated;
+grant execute on function public.user_locked(uuid) to anon, authenticated;
+
+-- Đưa mọi thiệp của tài khoản về đúng gói của tài khoản.
+create or replace function public.sync_account_plan(p_user uuid) returns text
+language plpgsql security definer set search_path = public as $$
+declare v text := public.account_plan(p_user);
+begin
+  perform set_config('app.plan_ok', '1', true);
+  update invitations set plan = v where owner = p_user and plan is distinct from v;
+  perform set_config('app.plan_ok', '', true);
+  return v;
+end $$;
+revoke all on function public.sync_account_plan(uuid) from public, anon, authenticated;
+
+-- Người dùng tự đồng bộ (gọi khi mở Thiệp của tôi), trả về gói đang có hiệu lực.
+create or replace function public.sync_my_plan() returns text
+language sql security definer set search_path = public as $$ select public.sync_account_plan(auth.uid()); $$;
+grant execute on function public.sync_my_plan() to authenticated;
+
+-- Thiệp mới nhận gói của tài khoản; tài khoản bị khoá không tạo/sửa thiệp được.
+create or replace function public.guard_invitation_plan() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if coalesce(current_setting('app.plan_ok', true), '') = '1' or public.is_admin() then return new; end if;
+  if public.user_locked(new.owner) then raise exception 'Tài khoản đang bị khoá. Vui lòng liên hệ hỗ trợ.'; end if;
+  if tg_op = 'INSERT' then new.plan := public.account_plan(new.owner);
+  elsif new.plan is distinct from old.plan then new.plan := old.plan;
+  end if;
+  return new;
+end $$;
+
+-- Thiệp của tài khoản bị khoá không hiện với khách.
+drop policy if exists inv_read on public.invitations;
+create policy inv_read on public.invitations for select using ((status = 'published' and not public.user_locked(owner)) or owner = auth.uid());
+
+-- Duyệt đơn: tài khoản lên gói (gia hạn nối tiếp nếu đang dùng đúng gói đó), mọi thiệp được đồng bộ.
+create or replace function public.mark_order_paid(p_order uuid) returns void
+language plpgsql security definer set search_path = public as $$
+declare o orders; p profiles; v_base timestamptz; v_exp timestamptz;
+begin
+  select * into o from orders where id = p_order for update;
+  if not found or o.status = 'paid' then return; end if;
+  update orders set status = 'paid', paid_at = now() where id = p_order;
+  insert into profiles(id, email) select id, coalesce(email, '') from auth.users where id = o.owner on conflict (id) do nothing;
+  select * into p from profiles where id = o.owner for update;
+  if public.plan_rank(o.plan) > 0 then
+    if o.months > 0 then
+      v_base := case when p.plan = o.plan and p.plan_expires_at > now() then p.plan_expires_at else now() end;
+      v_exp := v_base + make_interval(months => o.months);
+    else v_exp := null; end if;
+    update profiles set plan = o.plan, plan_expires_at = v_exp where id = o.owner;
+  end if;
+  perform public.sync_account_plan(o.owner);
+  if o.promo <> '' then update promos set used = used + 1 where code = o.promo; end if;
+end $$;
+revoke all on function public.mark_order_paid(uuid) from public, anon, authenticated;
+
+create or replace function public.create_account_order(p_plan text, p_promo text) returns orders
+language plpgsql security definer set search_path = public as $$
+declare q record; o orders; v_code text; v_email text; v_cur text; v_exp timestamptz;
+begin
+  if auth.uid() is null then raise exception 'Bạn cần đăng nhập.'; end if;
+  if public.user_locked(auth.uid()) then raise exception 'Tài khoản đang bị khoá. Vui lòng liên hệ hỗ trợ.'; end if;
+  if not public.plan_purchasable(p_plan) then raise exception 'Gói này không mua trực tuyến được.'; end if;
+  v_cur := public.account_plan(auth.uid());
+  select plan_expires_at, email into v_exp, v_email from profiles where id = auth.uid();
+  if public.plan_rank(v_cur) > public.plan_rank(p_plan) then raise exception 'Tài khoản đang dùng gói cao hơn gói này.'; end if;
+  if v_cur = p_plan and v_exp is null then raise exception 'Tài khoản đã có gói này vĩnh viễn.'; end if;
+  select * into q from public.quote_order(p_plan, p_promo);
+  if q.error is not null then raise exception '%', q.error; end if;
+  if q.amount > 0 and coalesce((select data->'bank'->>'account' from settings where id = 1), '') = '' then
+    raise exception 'Website chưa cấu hình tài khoản nhận tiền.';
+  end if;
+  update orders set status = 'cancelled' where owner = auth.uid() and status = 'pending';
+  loop
+    v_code := 'TO' || upper(substr(translate(encode(gen_random_bytes(8), 'base64'), '+/=0O1Il', ''), 1, 6));
+    exit when length(v_code) = 8 and not exists(select 1 from orders where code = v_code);
+  end loop;
+  insert into orders(code, owner, email, invitation_id, invitation_slug, plan, months, list_price, discount, amount, promo, method)
+  values (v_code, auth.uid(), coalesce(v_email, ''), null, '', p_plan, public.plan_months(p_plan), q.list_price, q.discount, q.amount, q.promo,
+          case when q.amount = 0 then 'code' else 'transfer' end)
+  returning * into o;
+  if q.amount = 0 then perform public.mark_order_paid(o.id); select * into o from orders where id = o.id; end if;
+  return o;
+end $$;
+grant execute on function public.create_account_order(text, text) to authenticated;
+
+-- Bản cũ (theo thiệp) giờ mua cho cả tài khoản.
+create or replace function public.create_order(p_invitation uuid, p_plan text, p_promo text) returns orders
+language sql security definer set search_path = public as $$ select * from public.create_account_order(p_plan, p_promo); $$;
+
+-- Quản trị: đổi gói tài khoản (p_months = 0: vĩnh viễn), khoá / mở khoá.
+create or replace function public.admin_set_user_plan(p_user uuid, p_plan text, p_months integer, p_note text) returns void
+language plpgsql security definer set search_path = public as $$
+declare v_email text;
+begin
+  if not public.is_admin() then raise exception 'Bạn không có quyền quản trị.'; end if;
+  if p_plan not in ('free','premium','studio') then raise exception 'Gói không hợp lệ.'; end if;
+  update profiles set plan = p_plan,
+    plan_expires_at = case when p_plan = 'free' or coalesce(p_months, 0) <= 0 then null else now() + make_interval(months => p_months) end
+  where id = p_user returning email into v_email;
+  if not found then raise exception 'Không tìm thấy tài khoản.'; end if;
+  perform public.sync_account_plan(p_user);
+  insert into orders(code, owner, email, plan, months, method, status, note, paid_at)
+  values ('TO' || upper(substr(md5(random()::text), 1, 6)), p_user, coalesce(v_email, ''), p_plan, coalesce(p_months, 0), 'manual', 'paid', coalesce(p_note, ''), now());
+end $$;
+grant execute on function public.admin_set_user_plan(uuid, text, integer, text) to authenticated;
+
+create or replace function public.admin_set_plan(p_invitation uuid, p_plan text, p_note text) returns void
+language plpgsql security definer set search_path = public as $$
+declare v_owner uuid;
+begin
+  select owner into v_owner from invitations where id = p_invitation;
+  if v_owner is null then raise exception 'Không tìm thấy thiệp.'; end if;
+  perform public.admin_set_user_plan(v_owner, p_plan, 0, p_note);
+end $$;
+
+create or replace function public.admin_set_user_locked(p_user uuid, p_locked boolean) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  if not public.is_admin() then raise exception 'Bạn không có quyền quản trị.'; end if;
+  update profiles set locked = coalesce(p_locked, false) where id = p_user;
+end $$;
+grant execute on function public.admin_set_user_locked(uuid, boolean) to authenticated;
+
+drop function if exists public.admin_list_users();
+create or replace function public.admin_list_users()
+returns table(id uuid, email text, created_at timestamptz, invitations bigint, paid_orders bigint, plan text, plan_expires_at timestamptz, locked boolean)
+language sql stable security definer set search_path = public as $$
+  select p.id, p.email, p.created_at,
+    (select count(*) from invitations i where i.owner = p.id),
+    (select count(*) from orders o where o.owner = p.id and o.status = 'paid' and o.method = 'transfer'),
+    public.account_plan(p.id), p.plan_expires_at, p.locked
+  from profiles p where public.is_admin() order by p.created_at desc;
+$$;
+grant execute on function public.admin_list_users() to authenticated;
+
+-- Hết hạn gói: máy chủ gọi mỗi ngày (Vercel Cron → /api/cron/het-han).
+create or replace function public.expire_account_plans() returns integer
+language plpgsql security definer set search_path = public as $$
+declare r record; n int := 0;
+begin
+  for r in select id from profiles where plan <> 'free' and plan_expires_at is not null and plan_expires_at <= now() loop
+    update profiles set plan = 'free', plan_expires_at = null where id = r.id;
+    perform public.sync_account_plan(r.id);
+    n := n + 1;
+  end loop;
+  return n;
+end $$;
+revoke all on function public.expire_account_plans() from public, anon, authenticated;
+
+-- Cấu hình bí mật (bot Telegram). Chỉ quản trị viên và máy chủ (service role) đọc được.
+create table if not exists public.private_settings (
+  id         integer primary key default 1 check (id = 1),
+  data       jsonb not null default '{}'::jsonb,
+  updated_at timestamptz not null default now()
+);
+insert into public.private_settings(id) values (1) on conflict (id) do nothing;
+alter table public.private_settings enable row level security;
+drop policy if exists private_settings_admin on public.private_settings;
+create policy private_settings_admin on public.private_settings for all using (public.is_admin()) with check (public.is_admin());
+
+do $$ begin
+  grant execute on function public.sync_account_plan(uuid) to service_role;
+  grant execute on function public.expire_account_plans() to service_role;
+  grant execute on function public.mark_order_paid(uuid) to service_role;
+exception when undefined_object then null; end $$;
+
+-- Đồng bộ một lần cho dữ liệu hiện có.
+select public.sync_account_plan(id) from public.profiles;

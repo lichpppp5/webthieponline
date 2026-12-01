@@ -2,11 +2,11 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Eye, Pencil, Plus, Settings2, Trash2, Crown } from "lucide-react";
-import { PLAN_LABEL, planOf } from "@/lib/plans";
+import { PLAN_LABEL, activePlan, planOf } from "@/lib/plans";
 import { getApi } from "@/lib/data";
-import type { Invitation } from "@/lib/types";
+import type { Invitation, MyAccount } from "@/lib/types";
 import { CATMAP, getTemplate } from "@/lib/catalog";
-import { fmtLong } from "@/lib/format";
+import { fmtDate, fmtLong } from "@/lib/format";
 import { TemplateThumbFor } from "./TemplateThumbFor";
 import { DemoBanner } from "@/components/site/DemoBanner";
 import { useToast } from "@/components/site/Toast";
@@ -15,8 +15,10 @@ export function Dashboard() {
   const [list, setList] = useState<Invitation[] | null>(null);
   const [err, setErr] = useState("");
   const [confirm, setConfirm] = useState<string | null>(null);
+  const [acc, setAcc] = useState<MyAccount | null>(null);
   const toast = useToast();
-  const load = () => getApi().listMyInvitations().then(setList).catch((e) => setErr(e.message));
+  // Lấy gói tài khoản trước (đồng thời đồng bộ gói cho mọi thiệp), rồi mới tải danh sách thiệp.
+  const load = () => getApi().myAccount().catch(() => null).then((a) => { setAcc(a); return getApi().listMyInvitations(); }).then(setList).catch((e) => setErr(e.message));
   useEffect(() => { load(); }, []);
   const del = async (id: string) => {
     try { await getApi().deleteInvitation(id); toast("Đã xóa thiệp"); setConfirm(null); load(); }
@@ -32,6 +34,22 @@ export function Dashboard() {
         <Link href="/mau-thiep" className="btn btn-primary"><Plus size={17} /> Tạo thiệp mới</Link>
       </div>
       <div className="mt-6"><DemoBanner /></div>
+      {acc?.locked && (
+        <div className="card mt-6 p-5" style={{ borderColor: "#c0392b" }}>
+          <b>Tài khoản đang bị khoá.</b> <span className="muted">Thiệp tạm thời không hiện với khách và bạn chưa sửa được. Vui lòng <Link href="/lien-he" className="underline">liên hệ hỗ trợ</Link>.</span>
+        </div>
+      )}
+      {acc && !acc.locked && (
+        <div className="card mt-6 flex flex-wrap items-center gap-3 p-4 text-sm">
+          <Crown size={18} style={{ color: "var(--gold)" }} />
+          {activePlan(acc) === "free" ? (
+            <span>Tài khoản đang dùng gói <b>Miễn phí</b>. Nâng cấp một lần, <b>mọi thiệp</b> của bạn được thêm ảnh, tải nhạc riêng và ẩn thương hiệu.</span>
+          ) : (
+            <span>Gói <b>{PLAN_LABEL[activePlan(acc)]}</b> · {acc.plan_expires_at ? `dùng đến ${fmtDate(acc.plan_expires_at)}` : "vĩnh viễn"} · áp dụng cho mọi thiệp.</span>
+          )}
+          <Link href="/nang-cap" className="btn btn-sm ml-auto">{activePlan(acc) === "free" ? "Nâng cấp" : "Gia hạn / đổi gói"}</Link>
+        </div>
+      )}
       {err && <p className="mt-6" style={{ color: "var(--accent)" }}>Không tải được danh sách: {err}</p>}
       {!list && !err && <p className="muted mt-10">Đang tải…</p>}
       {list && list.length === 0 && (
@@ -60,7 +78,7 @@ export function Dashboard() {
                     <Link href={`/thiep/${inv.id}`} className="btn btn-sm btn-primary"><Settings2 size={14} /> Quản lý</Link>
                     <Link href={`/soan-thiep/${inv.id}`} className="btn btn-sm"><Pencil size={14} /> Sửa</Link>
                     <Link href={`/t/${inv.slug}`} className="btn btn-sm" target="_blank"><Eye size={14} /> Xem</Link>
-                    {planOf(inv) === "free" && <Link href={`/nang-cap/${inv.id}`} className="btn btn-sm" title="Nâng cấp thiệp"><Crown size={14} style={{ color: "var(--gold)" }} /> Nâng cấp</Link>}
+                    {planOf(inv) === "free" && <Link href="/nang-cap" className="btn btn-sm" title="Nâng cấp tài khoản"><Crown size={14} style={{ color: "var(--gold)" }} /> Nâng cấp</Link>}
                     {confirm === inv.id ? (
                       <span className="flex items-center gap-1">
                         <button className="btn btn-sm" style={{ color: "var(--accent)" }} onClick={() => del(inv.id)}>Xóa hẳn</button>

@@ -1,11 +1,11 @@
 // Chế độ DEMO: không cần máy chủ, mọi dữ liệu lưu trong localStorage của trình duyệt.
 import type { DataApi } from "./api";
-import type { AppUser, Guest, Invitation, Order, PlanId, Promo, Rsvp, SiteSettings, Wish } from "../types";
+import type { AppUser, Guest, Invitation, MyAccount, Order, PlanId, Promo, Rsvp, SiteSettings, Wish } from "../types";
 import { normalizeContent } from "../catalog";
 import { randomId } from "../format";
-import { demoAdminEmails, newOrderCode, normCode, normalizeSettings, quote } from "../plans";
+import { PLAN_RANK, activePlan, addMonths, demoAdminEmails, newOrderCode, normCode, normalizeSettings, quote } from "../plans";
 
-interface DemoUserRow { id: string; email: string; created_at: string }
+interface DemoUserRow { id: string; email: string; created_at: string; plan?: PlanId; plan_expires_at?: string | null; locked?: boolean }
 interface DB {
   invitations: Invitation[]; guests: Guest[]; rsvps: Rsvp[]; wishes: Wish[]; contacts: unknown[];
   users: DemoUserRow[]; orders: Order[]; promos: Promo[]; settings: Partial<SiteSettings> | null;
@@ -47,11 +47,29 @@ function needAdmin() {
   if (!isAdminUser(u)) throw new Error("Bạn không có quyền quản trị.");
   return u;
 }
-/** Duyệt đơn: đánh dấu đã thanh toán, đưa thiệp lên gói, tính một lượt dùng mã. */
+function userRow(db: DB, id: string, email = ""): DemoUserRow {
+  let r = db.users.find((x) => x.id === id);
+  if (!r) { r = { id, email: email || id.replace(/^demo-/, ""), created_at: now() }; db.users.push(r); }
+  return r;
+}
+const accountOf = (r?: DemoUserRow): MyAccount => ({ plan: r?.plan || "free", plan_expires_at: r?.plan_expires_at || null, locked: !!r?.locked });
+/** Đưa mọi thiệp của tài khoản về đúng gói còn hiệu lực của tài khoản. */
+function syncPlan(db: DB, id: string) {
+  const plan = activePlan(accountOf(db.users.find((x) => x.id === id)));
+  db.invitations.filter((i) => i.owner === id).forEach((i) => (i.plan = plan));
+  return plan;
+}
+const isLocked = (db: DB, id: string) => !!db.users.find((x) => x.id === id)?.locked;
+const LOCKED = "Tài khoản đang bị khoá. Vui lòng liên hệ hỗ trợ.";
+/** Duyệt đơn: đánh dấu đã thanh toán, tài khoản lên gói (gia hạn nối tiếp), tính một lượt dùng mã. */
 function markPaid(db: DB, o: Order) {
   o.status = "paid"; o.paid_at = now();
-  const inv = db.invitations.find((x) => x.id === o.invitation_id);
-  if (inv) inv.plan = o.plan;
+  const r = userRow(db, o.owner, o.email);
+  if (PLAN_RANK[o.plan] > 0) {
+    r.plan_expires_at = addMonths(r.plan === o.plan ? r.plan_expires_at || null : null, o.months || 0);
+    r.plan = o.plan;
+  }
+  syncPlan(db, o.owner);
   if (o.promo) { const p = db.promos.find((x) => x.code === o.promo); if (p) p.used += 1; }
 }
 
@@ -77,20 +95,23 @@ export function demoApi(): DataApi {
     async getInvitation(id) { const i = load().invitations.find((x) => x.id === id); return i ? fix(i) : null; },
     async getPublicInvitation(slug) {
       const u = currentUser();
-      const i = load().invitations.find((x) => x.slug === slug && (x.status === "published" || x.owner === u?.id));
+      const db = load();
+      const i = db.invitations.find((x) => x.slug === slug && ((x.status === "published" && !isLocked(db, x.owner)) || x.owner === u?.id));
       return i ? fix(i) : null;
     },
     async isSlugAvailable(slug, exceptId) { return !load().invitations.some((x) => x.slug === slug && x.id !== exceptId); },
     async createInvitation(input) {
       const u = needUser();
       const db = load();
-      const inv: Invitation = { id: uuid(), owner: u.id, views: 0, created_at: now(), updated_at: now(), status: "draft", ...input, plan: "free" };
+      if (isLocked(db, u.id)) throw new Error(LOCKED);
+      const inv: Invitation = { id: uuid(), owner: u.id, views: 0, created_at: now(), updated_at: now(), status: "draft", ...input, plan: activePlan(accountOf(db.users.find((x) => x.id === u.id))) };
       db.invitations.push(inv); save(db); return fix(inv);
     },
     async updateInvitation(id, patch) {
       const db = load();
       const i = db.invitations.find((x) => x.id === id);
       if (!i) throw new Error("Không tìm thấy thiệp.");
+      if (isLocked(db, i.owner)) throw new Error(LOCKED);
       const { plan: _ignored, ...safe } = patch as typeof patch & { plan?: PlanId };
       Object.assign(i, safe, { updated_at: now() }); save(db); return fix(i);
     },
@@ -137,21 +158,31 @@ export function demoApi(): DataApi {
       const db = load(); const code = normCode(promo);
       return quote(normalizeSettings(db.settings), plan, db.promos.find((p) => p.code === code), code);
     },
-    async createOrder(invitationId, plan, promo) {
+    async myAccount() {
+      const u = needUser(); const db = load();
+      const r = userRow(db, u.id, u.email);
+      if (r.plan && r.plan !== "free" && activePlan(accountOf(r)) === "free") { r.plan = "free"; r.plan_expires_at = null; }
+      syncPlan(db, u.id); save(db);
+      return accountOf(r);
+    },
+    async createOrder(plan, promo) {
       const u = needUser();
       const db = load();
-      const inv = db.invitations.find((x) => x.id === invitationId && x.owner === u.id);
-      if (!inv) throw new Error("Không tìm thấy thiệp.");
+      const acc = accountOf(userRow(db, u.id, u.email));
+      if (acc.locked) throw new Error(LOCKED);
       const settings = normalizeSettings(db.settings);
-      if (!settings.plans.find((p) => p.id === plan)?.purchasable) throw new Error("Gói này không mua trực tuyến được.");
-      if ((inv.plan || "free") === plan) throw new Error("Thiệp đã ở gói này rồi.");
+      const cfg = settings.plans.find((p) => p.id === plan);
+      if (!cfg?.purchasable) throw new Error("Gói này không mua trực tuyến được.");
+      const cur = activePlan(acc);
+      if (PLAN_RANK[cur] > PLAN_RANK[plan]) throw new Error("Tài khoản đang dùng gói cao hơn gói này.");
+      if (cur === plan && !acc.plan_expires_at) throw new Error("Tài khoản đã có gói này vĩnh viễn.");
       const code = normCode(promo);
       const q = quote(settings, plan, db.promos.find((p) => p.code === code), code);
       if (q.error) throw new Error(q.error);
       if (q.amount > 0 && !(settings.bank.bin && settings.bank.account)) throw new Error("Website chưa cấu hình tài khoản nhận tiền.");
-      db.orders.filter((o) => o.invitation_id === invitationId && o.status === "pending").forEach((o) => (o.status = "cancelled"));
+      db.orders.filter((o) => o.owner === u.id && o.status === "pending").forEach((o) => (o.status = "cancelled"));
       const o: Order = {
-        id: uuid(), code: newOrderCode(), owner: u.id, email: u.email, invitation_id: inv.id, invitation_slug: inv.slug, plan,
+        id: uuid(), code: newOrderCode(), owner: u.id, email: u.email, invitation_id: null, invitation_slug: "", plan, months: cfg.months || 0,
         list_price: q.list_price, discount: q.discount, amount: q.amount, promo: q.promo,
         method: q.amount === 0 ? "code" : "transfer", status: "pending", note: "", created_at: now(), paid_at: null,
       };
@@ -159,9 +190,9 @@ export function demoApi(): DataApi {
       if (q.amount === 0) markPaid(db, o);
       save(db); return o;
     },
-    async listMyOrders(invitationId) {
+    async listMyOrders() {
       const u = needUser();
-      return load().orders.filter((o) => o.owner === u.id && (!invitationId || o.invitation_id === invitationId)).sort((a, b) => b.created_at.localeCompare(a.created_at));
+      return load().orders.filter((o) => o.owner === u.id).sort((a, b) => b.created_at.localeCompare(a.created_at));
     },
     async cancelOrder(id) {
       const u = needUser(); const db = load();
@@ -176,8 +207,10 @@ export function demoApi(): DataApi {
       const ids = new Set([...db.users.map((x) => x.id), ...db.invitations.map((i) => i.owner)]);
       return Array.from(ids).map((id) => {
         const row = db.users.find((x) => x.id === id);
+        const acc = accountOf(row);
         return {
           id, email: row?.email || id.replace(/^demo-/, ""), created_at: row?.created_at || "",
+          plan: activePlan(acc), plan_expires_at: acc.plan_expires_at, locked: acc.locked,
           invitations: db.invitations.filter((i) => i.owner === id).length,
           paid_orders: db.orders.filter((o) => o.owner === id && o.status === "paid" && o.method === "transfer").length,
         };
@@ -197,15 +230,21 @@ export function demoApi(): DataApi {
       if (note !== undefined) o.note = note;
       save(db);
     },
-    async adminSetPlan(invitationId, plan, note) {
+    async adminSetUserPlan(userId, plan, months, note) {
       const a = needAdmin(); const db = load();
-      const inv = db.invitations.find((x) => x.id === invitationId);
-      if (!inv) throw new Error("Không tìm thấy thiệp.");
-      inv.plan = plan;
+      const r = userRow(db, userId);
+      r.plan = plan;
+      r.plan_expires_at = plan === "free" ? null : addMonths(null, months);
+      syncPlan(db, userId);
       db.orders.push({
-        id: uuid(), code: newOrderCode(), owner: inv.owner, email: db.users.find((x) => x.id === inv.owner)?.email || "", invitation_id: inv.id, invitation_slug: inv.slug,
-        plan, list_price: 0, discount: 0, amount: 0, promo: "", method: "manual", status: "paid", note: note || `Đổi thủ công bởi ${a.email}`, created_at: now(), paid_at: now(),
+        id: uuid(), code: newOrderCode(), owner: userId, email: r.email, invitation_id: null, invitation_slug: "",
+        plan, months, list_price: 0, discount: 0, amount: 0, promo: "", method: "manual", status: "paid", note: note || `Đổi thủ công bởi ${a.email}`, created_at: now(), paid_at: now(),
       });
+      save(db);
+    },
+    async adminSetUserLocked(userId, locked) {
+      needAdmin(); const db = load();
+      userRow(db, userId).locked = locked;
       save(db);
     },
     async adminListPromos() { needAdmin(); return load().promos.sort((a, b) => b.created_at.localeCompare(a.created_at)); },

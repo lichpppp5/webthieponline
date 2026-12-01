@@ -42,7 +42,7 @@ Mở http://localhost:3000. Khi chưa cấu hình Supabase, web chạy ở **ch�
 
 ## Quản trị & thanh toán chuyển khoản VietQR
 
-Trang quản trị: **/quan-tri** (Tổng quan, Người dùng, Đổi gói thủ công, Thanh toán, Tính năng & gói, Mã khuyến mãi, Mẫu thiệp, Tài khoản nhận tiền).
+Trang quản trị: **/quan-tri** (Tổng quan, Người dùng, Đổi gói thủ công, Thanh toán, Tính năng & gói, Mã khuyến mãi, Mẫu thiệp & ảnh mẫu, Website, Poster, Telegram, Email, Tài khoản nhận tiền).
 
 **Cấp quyền quản trị**
 - Chế độ demo: đăng nhập bằng `admin@thieponline.local` (hoặc email trong biến `NEXT_PUBLIC_ADMIN_EMAILS`).
@@ -51,13 +51,33 @@ Trang quản trị: **/quan-tri** (Tổng quan, Người dùng, Đổi gói th�
   insert into public.admins(user_id) select id from auth.users where email = 'email-cua-ban@gmail.com';
   ```
 
+**Gói theo tài khoản**
+Gói mua cho **tài khoản**, không phải từng thiệp: tài khoản lên Cao cấp thì mọi thiệp (cũ và mới) đều được mở tính năng. Mỗi gói có thời hạn (mặc định 24 tháng, 0 = vĩnh viễn, sửa trong /quan-tri/goi). Mua lại đúng gói đang dùng thì được cộng nối tiếp. Hết hạn thì tài khoản về Miễn phí (chạy tự động mỗi ngày, xem mục Vercel Cron). Tài khoản đã mua theo từng thiệp trước đây được giữ gói vĩnh viễn khi chạy lại `schema.sql`.
+
 **Luồng nâng gói**
 1. Vào /quan-tri/cai-dat nhập tài khoản ngân hàng nhận tiền.
-2. Khách bấm “Nâng cấp” ở thiệp → chọn gói, nhập mã khuyến mãi (nếu có) → nhận mã VietQR có sẵn số tiền và nội dung `TOxxxxxx`.
-3. Khi thấy tiền về, vào /quan-tri/thanh-toan bấm “Đã nhận tiền” (có thể dán dòng sao kê vào ô tìm để tìm đơn). Thiệp của khách tự lên gói, trang của khách tự cập nhật.
+2. Khách vào /nang-cap (hoặc bấm “Nâng cấp” ở Thiệp của tôi) → chọn gói, nhập mã khuyến mãi (nếu có) → nhận mã VietQR có sẵn số tiền và nội dung `TOxxxxxx`.
+3. Bot Telegram báo đơn mới kèm nút **Duyệt / Từ chối** (xem mục Telegram). Hoặc vào /quan-tri/thanh-toan bấm “Đã nhận tiền”. Tài khoản của khách tự lên gói, trang của khách tự cập nhật.
 4. Mã giảm 100% nâng gói ngay, ghi là “Nhận gói bằng mã”, không tính doanh thu.
 
-Giá, quyền lợi (số ảnh, tải nhạc, ẩn thương hiệu, xuất Excel) sửa trong /quan-tri/goi. Trên Supabase, giá và việc nâng gói được kiểm tra ở máy chủ (hàm `create_order`), chủ thiệp không tự đổi gói được.
+Giá, thời hạn, quyền lợi (số ảnh, tải nhạc, ẩn thương hiệu, xuất Excel) sửa trong /quan-tri/goi. Trên Supabase, giá và việc nâng gói được kiểm tra ở máy chủ (hàm `create_account_order`), chủ thiệp không tự đổi gói được. Quản trị viên đổi gói / gia hạn tay ở /quan-tri/doi-goi và khoá tài khoản rác ở /quan-tri/nguoi-dung (thiệp của tài khoản bị khoá không hiện với khách).
+
+## Telegram: duyệt đơn & báo tài khoản mới
+
+1. Cần `SUPABASE_SERVICE_ROLE_KEY` trên máy chủ và website chạy trên tên miền https (Vercel).
+2. Nhắn **@BotFather** lệnh `/newbot`, lấy bot token, dán vào **/quan-tri/telegram**.
+3. Mở bot, bấm **Start** (hoặc thêm bot vào nhóm và nhắn `/start`). Bot trả lời chat ID; chọn chat đó trong trang Telegram, bấm **Lưu**.
+4. Bấm **Kết nối** (đăng ký webhook `/api/telegram/webhook` có chuỗi bí mật), rồi **Gửi tin thử**.
+
+Mỗi đơn mới: bot nhắn mã đơn, email, gói, số tiền, kèm nút **✅ Duyệt & nâng gói** / **❌ Từ chối**; bấm xong phải xác nhận thêm một lần. Duyệt là tài khoản khách lên gói ngay (không dùng key), khách nhận email (nếu có Resend), tin nhắn tự cập nhật kết quả. Mỗi tài khoản mới: bot báo email và giờ đăng ký, kèm nút **🔒 Khoá**. Chỉ các chat đã cấu hình mới bấm được nút. Khi SePay/Casso tự xác nhận tiền về, bot báo kết quả (và cảnh báo khi chuyển thiếu tiền).
+
+## Vercel Cron (hết hạn gói)
+
+`vercel.json` đã có lịch chạy `/api/cron/het-han` mỗi ngày lúc 08:00 giờ Việt Nam. Thêm biến môi trường `CRON_SECRET` (chuỗi bí mật tự đặt) trên Vercel để bật. Tài khoản hết hạn về gói Miễn phí và bot Telegram báo số tài khoản vừa hết hạn.
+
+## Ảnh mẫu
+
+Vào **/quan-tri/mau-thiep**, mục “Ảnh mẫu theo loại thiệp”: tải tối đa 12 ảnh cho mỗi loại (cưới, sinh nhật, thôi nôi, khai trương, tân gia, sự kiện). Ảnh hiện ở trang xem mẫu (ảnh bìa + album) và làm ảnh đại diện cho các mẫu trong thư viện; mỗi mẫu tự lấy một ảnh bìa khác nhau, hoặc chọn tay cho từng mẫu. Dùng ảnh tự chụp hoặc ảnh có giấy phép thương mại (Unsplash, Pexels).
 
 Có thể tự xác nhận khi tiền về qua webhook SePay / Casso (xem mục bên dưới).
 
@@ -86,7 +106,7 @@ Chọn mẫu (9 mẫu), thêm ảnh, sửa chữ, chọn nhạc, chỉnh từng 
 
 1. Đẩy thư mục này lên GitHub.
 2. Vào https://vercel.com → **Add New Project** → chọn repo.
-3. Thêm 3 biến môi trường ở bước 4 phía trên → **Deploy**.
+3. Thêm 3 biến môi trường ở bước 4 phía trên, cùng `SUPABASE_SERVICE_ROLE_KEY` và `CRON_SECRET` → **Deploy**.
 4. Gắn tên miền riêng trong **Settings → Domains**.
 
 ## Cấu trúc thư mục
@@ -136,8 +156,12 @@ Trang /quan-tri hiện mục **“Chuẩn bị chạy thật”** liệt kê nh�
 - Nối Supabase và đặt `NEXT_PUBLIC_SITE_URL` đúng tên miền (dùng cho link gửi khách, email, `sitemap.xml`, `robots.txt`).
 - Nhập tài khoản ngân hàng nhận tiền trong /quan-tri/cai-dat.
 - Nhập email, số điện thoại thật trong /quan-tri/website và rà soát trang Chính sách.
+- Thêm `SUPABASE_SERVICE_ROLE_KEY`, `CRON_SECRET`, rồi nối bot Telegram ở /quan-tri/telegram.
+- Tải ảnh mẫu cho từng loại thiệp ở /quan-tri/mau-thiep.
 - Không bắt buộc: webhook SePay/Casso, Resend, Google Analytics.
 - Cổng thanh toán thẻ/ví (VNPay / MoMo / PayOS) chưa có, cần tài khoản merchant. Hiện thanh toán bằng chuyển khoản VietQR.
+
+Phân tích đối thủ, giá và nhu cầu thị trường: [docs/phan-tich-thi-truong.md](docs/phan-tich-thi-truong.md).
 
 ## SEO
 

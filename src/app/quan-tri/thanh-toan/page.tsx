@@ -3,7 +3,7 @@ import { useMemo, useState } from "react";
 import { Check, Search, X } from "lucide-react";
 import { getApi } from "@/lib/data";
 import type { Order, OrderStatus, PlanId } from "@/lib/types";
-import { PLAN_LABEL, fmtVnd } from "@/lib/plans";
+import { PLAN_LABEL, fmtVnd, monthsLabel } from "@/lib/plans";
 import { fmtDateTime } from "@/lib/format";
 import { AdminTitle, StatCard } from "@/components/admin/AdminShell";
 import { DAY, since, useLoad } from "@/components/admin/useAdmin";
@@ -58,7 +58,7 @@ export default function Page() {
     try {
       await api.adminSetOrderStatus(o.id, s);
       if (s === "paid" || s === "failed") notifyOrder(o.id, s === "paid" ? "order_paid" : "order_failed");
-      toast(s === "paid" ? `Đã xác nhận ${o.code}, thiệp đã lên gói ${PLAN_LABEL[o.plan]}` : `Đã từ chối ${o.code}`);
+      toast(s === "paid" ? `Đã xác nhận ${o.code}, tài khoản ${o.email} đã lên gói ${PLAN_LABEL[o.plan]}` : `Đã từ chối ${o.code}`);
       await reload();
     } catch (e) { toast((e as Error).message); }
     setBusy("");
@@ -102,7 +102,7 @@ export default function Page() {
             </div>
             <div className="overflow-x-auto">
               <table className="adm-table">
-                <thead><tr><th>Mã / nội dung CK</th><th className="text-right">Số tiền</th><th>Trạng thái</th><th>Gói</th><th>Thiệp</th><th>Hình thức</th><th>Thời gian</th></tr></thead>
+                <thead><tr><th>Mã / nội dung CK</th><th className="text-right">Số tiền</th><th>Trạng thái</th><th>Gói</th><th>Áp dụng cho</th><th>Hình thức</th><th>Thời gian</th></tr></thead>
                 <tbody>
                   {list.map((o) => (
                     <tr key={o.id}>
@@ -118,8 +118,8 @@ export default function Page() {
                         )}
                         {o.status === "failed" && <button className="btn btn-sm mt-1.5 block" disabled={busy === o.id} onClick={() => act(o, "paid")}>Duyệt lại</button>}
                       </td>
-                      <td>{PLAN_LABEL[o.plan]}</td>
-                      <td className="max-w-[160px] truncate">{o.invitation_slug}</td>
+                      <td>{PLAN_LABEL[o.plan]}{o.plan !== "free" && <div className="muted text-xs">{monthsLabel(o.months || 0)}</div>}</td>
+                      <td className="max-w-[160px] truncate">{o.invitation_slug ? `Thiệp /t/${o.invitation_slug}` : "Cả tài khoản"}</td>
                       <td>{METHOD[o.method]}</td>
                       <td className="whitespace-nowrap">{fmtDateTime(o.created_at)}</td>
                     </tr>
@@ -130,7 +130,7 @@ export default function Page() {
             </div>
           </section>
           <BankEvents />
-          <p className="muted mt-4 text-xs">Cách đối soát: mở ứng dụng ngân hàng, xem giao dịch đến có nội dung bắt đầu bằng “TO”, đối chiếu mã và số tiền rồi bấm “Đã nhận tiền”. Thiệp của khách sẽ tự lên gói.</p>
+          <p className="muted mt-4 text-xs">Cách đối soát: mở ứng dụng ngân hàng, xem giao dịch đến có nội dung bắt đầu bằng “TO”, đối chiếu mã và số tiền rồi bấm “Đã nhận tiền” (hoặc bấm Duyệt ngay trên Telegram). Tài khoản của khách sẽ tự lên gói.</p>
         </>
       )}
     </>

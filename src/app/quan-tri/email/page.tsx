@@ -15,7 +15,7 @@ const KINDS: [EmailKind, string, string][] = [
   ["order_paid", "Đã nâng cấp", "Gửi khi đơn được duyệt (bấm tay hoặc tự động qua SePay/Casso)."],
   ["order_failed", "Chưa nhận được tiền", "Gửi khi quản trị viên bấm “Từ chối”."],
 ];
-const VARS = ["{thiep}", "{goi}", "{so_tien}", "{ma_don}", "{ngan_hang}", "{so_tk}", "{chu_tk}", "{link}", "{email}", "{ten_web}"];
+const VARS = ["{goi}", "{thoi_han}", "{so_tien}", "{ma_don}", "{ngan_hang}", "{so_tk}", "{chu_tk}", "{link}", "{email}", "{ten_web}"];
 const fill = (s: string, v: Record<string, string>) => s.replace(/\{(\w+)\}/g, (m, k) => (k in v ? v[k] : m));
 
 export default function Page() {
@@ -33,7 +33,7 @@ export default function Page() {
   const sample: Record<string, string> = {
     thiep: "Minh Khôi & Thu An", goi: "Cao cấp", so_tien: fmtVnd(s.plans.find((p) => p.id === "premium")?.price || 0), ma_don: "TOABC123",
     ngan_hang: BANKMAP[s.bank.bin] || "(chưa chọn ngân hàng)", so_tk: s.bank.account || "(chưa nhập)", chu_tk: s.bank.holder || "(chưa nhập)",
-    link: `${SITE.url}/nang-cap/...`, email: "khach@vi-du.vn", ten_web: SITE.name,
+    link: `${SITE.url}/nang-cap`, thoi_han: "2 năm", email: "khach@vi-du.vn", ten_web: SITE.name,
   };
   const ready = status?.email && status?.server;
   const test = async () => {

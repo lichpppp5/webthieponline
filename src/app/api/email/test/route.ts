@@ -12,7 +12,7 @@ export async function POST(req: Request) {
   const settings = await loadSettings(serviceClient());
   const tpl = kind && settings.emails[kind];
   if (!tpl) return Response.json({ ok: false, error: "Mẫu không hợp lệ" }, { status: 400 });
-  const vars = orderVars({ email: to || me.email, code: "TOABC123", amount: 199000, plan: "premium", invitation_id: "vi-du" }, settings, null);
+  const vars = orderVars({ email: to || me.email, code: "TOABC123", amount: 199000, plan: "premium", invitation_id: null, months: 24 }, settings, null);
   const r = await sendEmail(to || me.email, `[Thử] ${fill(tpl.subject, vars)}`, fill(tpl.body, vars));
   return Response.json(r, { status: r.ok ? 200 : 422 });
 }

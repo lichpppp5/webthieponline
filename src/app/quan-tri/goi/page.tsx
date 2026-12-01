@@ -13,7 +13,7 @@ export default function Page() {
   const setLimit = (p: PlanConfig, patch: Partial<PlanLimits>) => setPlan(p.id, { limits: { ...p.limits, ...patch } });
   return (
     <>
-      <AdminTitle group="Kinh doanh" title="Tính năng & gói" desc="Giá, mô tả trên trang Bảng giá và quyền lợi của từng gói. Thay đổi áp dụng ngay cho đơn mới; đơn đã tạo giữ nguyên giá.">
+      <AdminTitle group="Kinh doanh" title="Tính năng & gói" desc="Giá, thời hạn, mô tả trên trang Bảng giá và quyền lợi của từng gói. Gói mua cho cả tài khoản, áp dụng cho mọi thiệp. Thay đổi áp dụng ngay cho đơn mới; đơn đã tạo giữ nguyên giá và thời hạn.">
         <button className="btn btn-primary" onClick={save} disabled={!dirty || saving}>{saving ? <Loader2 size={16} className="animate-spin" /> : <Save size={16} />} Lưu thay đổi</button>
       </AdminTitle>
       {!s ? <p className="muted">Đang tải…</p> : (
@@ -26,6 +26,11 @@ export default function Page() {
                 <label className="label">Giá (đồng)<input className="input" type="number" min={0} step={1000} value={p.price} disabled={p.id === "free"} onChange={(e) => setPlan(p.id, { price: Math.max(0, Number(e.target.value) || 0) })} /></label>
                 <label className="label">Đơn vị<input className="input" value={p.unit} onChange={(e) => setPlan(p.id, { unit: e.target.value })} /></label>
               </div>
+              {p.id !== "free" && (
+                <label className="label">Thời hạn cho tài khoản (tháng, 0 = vĩnh viễn)
+                  <input className="input" type="number" min={0} max={120} value={p.months} onChange={(e) => setPlan(p.id, { months: Math.max(0, Math.min(120, Math.round(Number(e.target.value) || 0))) })} />
+                </label>
+              )}
               <label className="label">Mô tả ngắn<input className="input" value={p.desc} onChange={(e) => setPlan(p.id, { desc: e.target.value })} /></label>
               <label className="label">Quyền lợi hiển thị (mỗi dòng một ý)
                 <textarea className="input min-h-[130px]" value={p.features.join("\n")} onChange={(e) => setPlan(p.id, { features: e.target.value.split("\n") })} onBlur={() => setPlan(p.id, { features: p.features.map((f) => f.trim()).filter(Boolean) })} />
