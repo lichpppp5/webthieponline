@@ -6,7 +6,7 @@ import { defaultContent, isTemplateHidden, samplePhotosFor, TEMPLATES, type Temp
 import { useSettings } from "@/lib/useSettings";
 import { InvitationView } from "@/components/invitation/InvitationView";
 import { TemplateThumb } from "@/components/invitation/TemplateThumb";
-import { Device } from "./Device";
+import { Device } from "@/components/site/Device";
 
 /** Số mẫu luân phiên ở đầu trang chủ: lấy các mẫu mới nhất (mẫu mới luôn được thêm ở đầu danh sách). */
 const HERO_COUNT = 6;

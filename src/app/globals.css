@@ -1544,3 +1544,23 @@ html { scroll-behavior: smooth; }
 .device-sm .device-home { width: 70px; height: 3.5px; bottom: 6px; }
 .hero-back { padding: 0; border: 0; border-radius: 36px; background: none; box-shadow: none; overflow: visible; }
 .device:not(.device-sm) .device-scroll .inv-cover.lay-korean { padding-top: 56px; }
+
+/* Khung máy thật cho mọi chỗ hiện thiệp: thẻ mẫu (.phone) dùng cùng viền kim loại và phần máy bản nhỏ */
+.device { height: 624px; }
+.phone { padding: 7px; border-radius: 2.3rem;
+  background: linear-gradient(150deg, #4a4752 0%, #1b1a20 22%, #0e0d12 50%, #26242c 78%, #57535f 100%);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.2), inset 0 0 0 3px #070609, 0 26px 46px -24px rgba(0,0,0,.55); }
+.phone::before, .phone::after { width: 3px; background: linear-gradient(90deg, #1c1b21, #5a5663 60%, #2a2830); }
+.phone-screen { border-radius: 1.85rem; }
+.phone .device-status, .device-sm .device-status { height: 30px; padding: 0 15px 0 20px; font-size: 10px; }
+.phone .device-icons, .device-sm .device-icons { gap: 3px; }
+.phone .device-icons svg, .device-sm .device-icons svg { width: 11px; height: 8px; }
+.phone .device-island, .device-sm .device-island { top: 8px; width: 30%; max-width: 70px; height: 18px; }
+.phone .device-island::after, .device-sm .device-island::after { right: 6px; width: 6px; height: 6px; }
+.phone .device-home, .device-sm .device-home { width: 34%; height: 3.5px; bottom: 6px; }
+.phone .device-status, .phone .device-island, .phone .device-home, .phone .device-glare { pointer-events: none; }
+.phone-notch { display: none; }
+.device.device-sm { height: 100%; }
+/* Chừa vùng thanh trạng thái trong khung máy lớn (giống "vùng an toàn" của điện thoại thật) */
+.device:not(.device-sm) .device-scroll .lay-hero .hero-top { padding-top: 62px; }
+.device:not(.device-sm) .device-scroll .lay-magazine .mg-head { padding-top: 54px; }

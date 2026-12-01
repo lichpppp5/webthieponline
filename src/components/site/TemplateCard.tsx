@@ -3,15 +3,16 @@ import { Eye, PenLine } from "lucide-react";
 import { CATMAP, SKINS, type Template } from "@/lib/catalog";
 import { Reveal } from "./Reveal";
 import { TemplateThumb } from "@/components/invitation/TemplateThumb";
+import { ScreenChrome } from "./Device";
 
 /** Thẻ mẫu thiệp: bìa thiệp đặt trong khung điện thoại, rê chuột để hiện nút xem / dùng mẫu. */
 export function TemplateCard({ t, i = 0 }: { t: Template; i?: number }) {
   return (
     <Reveal className="group flex flex-col items-center gap-3" delay={(i % 5) * 70}>
       <div className="phone relative w-full max-w-[240px]">
-        <span className="phone-notch" aria-hidden="true" />
         <div className="phone-screen shine">
           <TemplateThumb t={t} />
+          <ScreenChrome />
           <div className="phone-actions">
             <Link href={`/xem-mau/${t.id}`} className="btn btn-sm w-[78%]"><Eye size={14} /> Xem mẫu</Link>
             <Link href={`/tao-thiep?mau=${t.id}`} className="btn btn-sm btn-primary w-[78%]"><PenLine size={14} /> Dùng mẫu này</Link>

@@ -5,6 +5,7 @@ import { ArrowRight } from "lucide-react";
 import { defaultContent, samplePhotosFor } from "@/lib/catalog";
 import { useSettings } from "@/lib/useSettings";
 import { InvitationView } from "@/components/invitation/InvitationView";
+import { Device } from "@/components/site/Device";
 import { FEATURES } from "./Features";
 import { Reveal } from "@/components/site/Reveal";
 
@@ -40,9 +41,9 @@ export function GuestShowcase() {
     <section className="container-x mt-24" aria-labelledby="guest-title">
       <div className="grid items-center gap-12 lg:grid-cols-[minmax(0,380px)_1fr]">
         <Reveal variant="left" className="mx-auto w-[300px] max-w-full sm:w-[340px]">
-          <div className="phone-frame h-[620px]" ref={box}>
+          <Device scrollRef={box} style={{ height: 640 }}>
             <InvitationView content={content} templateId={DEMO} mode="preview" showBrand={false} />
-          </div>
+          </Device>
         </Reveal>
         <div>
           <Reveal>

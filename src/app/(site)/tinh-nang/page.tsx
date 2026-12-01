@@ -4,6 +4,7 @@ import { ArrowRight, Check, Minus } from "lucide-react";
 import { FeatureGrid } from "@/components/home/Features";
 import { Reveal } from "@/components/site/Reveal";
 import { PhoneDemo } from "@/components/site/PhoneDemo";
+import { ScreenChrome } from "@/components/site/Device";
 import { TemplateThumb } from "@/components/invitation/TemplateThumb";
 import { TplCount } from "@/components/site/TplCount";
 import { CATEGORIES, SKINS, TPLMAP } from "@/lib/catalog";
@@ -84,7 +85,7 @@ export default function Page() {
         <Reveal variant="left">
           <div className="feat-thumbs">
             {["bia-cuoi", "hong-hy", "nang-mai"].map((id) => (
-              <div key={id} className="phone"><span className="phone-notch" aria-hidden="true" /><div className="phone-screen"><TemplateThumb t={TPLMAP[id]} /></div></div>
+              <div key={id} className="phone"><div className="phone-screen"><TemplateThumb t={TPLMAP[id]} /><ScreenChrome /></div></div>
             ))}
           </div>
         </Reveal>

@@ -15,6 +15,7 @@ import { musicBox } from "@/lib/music";
 import { getApi } from "@/lib/data";
 import { InvitationView } from "@/components/invitation/InvitationView";
 import { WaxSealPreview } from "@/components/invitation/WaxSeal";
+import { Device } from "@/components/site/Device";
 import { useToast } from "@/components/site/Toast";
 import { DemoBanner } from "@/components/site/DemoBanner";
 import { Area, Grid, Panel, Select, Text, Toggle } from "./Fields";
@@ -502,9 +503,9 @@ export function Editor({ initial, templateId }: { initial?: Invitation; template
                 <button className="btn btn-sm btn-ghost" onClick={() => setPreviewKey((k) => k + 1)}>Về đầu</button>
               </span>
             </div>
-            <div key={previewKey} ref={previewRef} className="phone-frame mx-auto h-[calc(100vh-200px)] max-h-[780px] min-h-[520px] w-full max-w-[400px]">
+            <Device key={previewKey} scrollRef={previewRef} className="mx-auto w-full max-w-[400px]" style={{ height: "calc(100vh - 200px)", maxHeight: 780, minHeight: 520 }}>
               <InvitationView content={c} templateId={tpl} mode="preview" showBrand={!limits.hideBrand} />
-            </div>
+            </Device>
             {!limits.hideBrand && <p className="muted mt-2 text-center text-xs">Gói Miễn phí: cuối thiệp có dòng “Tạo thiệp tại {SITE.domain}”. <Link href="/nang-cap" target="_blank" className="underline">Ẩn dòng này</Link></p>}
           </div>
         </div>
