@@ -347,7 +347,7 @@ begin
   update orders set status = 'cancelled' where invitation_id = p_invitation and status = 'pending';
   select email into v_email from profiles where id = auth.uid();
   loop
-    v_code := 'TO' || upper(substr(translate(encode(gen_random_bytes(8), 'base64'), '+/=0O1Il', ''), 1, 6));
+    v_code := 'TO' || upper(substr(translate(replace(gen_random_uuid()::text, '-', ''), '01', 'kx'), 1, 6));
     exit when length(v_code) = 8 and not exists(select 1 from orders where code = v_code);
   end loop;
   insert into orders(code, owner, email, invitation_id, invitation_slug, plan, list_price, discount, amount, promo, method)
@@ -637,7 +637,7 @@ begin
   end if;
   update orders set status = 'cancelled' where owner = auth.uid() and status = 'pending';
   loop
-    v_code := 'TO' || upper(substr(translate(encode(gen_random_bytes(8), 'base64'), '+/=0O1Il', ''), 1, 6));
+    v_code := 'TO' || upper(substr(translate(replace(gen_random_uuid()::text, '-', ''), '01', 'kx'), 1, 6));
     exit when length(v_code) = 8 and not exists(select 1 from orders where code = v_code);
   end loop;
   insert into orders(code, owner, email, invitation_id, invitation_slug, plan, months, list_price, discount, amount, promo, method)
