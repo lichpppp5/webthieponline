@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { getApi } from "@/lib/data";
 import { safeNext } from "@/lib/safeNext";
 import { useAuth } from "./AuthProvider";
@@ -11,11 +11,22 @@ type Tab = "in" | "up" | "reset";
 export function AuthForm() {
   const router = useRouter();
   const { user, mode } = useAuth();
-  const [tab, setTab] = useState<Tab>("in");
+  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  // Tab đi theo địa chỉ (?tab=dang-ky / ?tab=quen-mat-khau): bấm Đăng nhập / Đăng ký ở đầu trang khi đang ở trang này cũng chuyển đúng.
+  const sp = useSearchParams();
+  const tabOf = (v: string | null): Tab => (v === "dang-ky" ? "up" : v === "quen-mat-khau" ? "reset" : "in");
+  const [tab, setTabState] = useState<Tab>(() => tabOf(sp.get("tab")));
+  useEffect(() => { setTabState(tabOf(sp.get("tab"))); setMsg(null); }, [sp]);
+  const setTab = (t: Tab) => {
+    const q = new URLSearchParams(window.location.search);
+    if (t === "in") q.delete("tab"); else q.set("tab", t === "up" ? "dang-ky" : "quen-mat-khau");
+    const qs = q.toString();
+    router.replace(`/dang-nhap${qs ? `?${qs}` : ""}`, { scroll: false });
+    setTabState(t); setMsg(null);
+  };
   const [email, setEmail] = useState("");
   const [pw, setPw] = useState("");
   const [busy, setBusy] = useState(false);
-  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [gBusy, setGBusy] = useState(false);
   const [gDemo, setGDemo] = useState<string | null>(null); // chế độ demo: ô nhập Gmail giả lập
   const next = () => {
@@ -27,8 +38,6 @@ export function AuthForm() {
   const [justSigned, setJustSigned] = useState(false);
   useEffect(() => {
     const q = new URLSearchParams(window.location.search);
-    // /dang-nhap?tab=dang-ky (nút "Đăng ký") mở thẳng tab tạo tài khoản
-    if (q.get("tab") === "dang-ky") setTab("up");
     if (q.get("google") === "1") setJustSigned(true);
     // Google / Supabase trả lỗi qua địa chỉ (?error_description=… hoặc #error_description=…)
     const h = new URLSearchParams(window.location.hash.replace(/^#/, ""));
