@@ -16,7 +16,7 @@ const GROUPS: { title: string; items: { href: string; label: string; icon: typeo
   { title: "", items: [{ href: "/admin-ad", label: "Tổng quan", icon: LayoutGrid }] },
   { title: "Người dùng", items: [{ href: "/admin-ad/nguoi-dung", label: "Người dùng", icon: Users }, { href: "/admin-ad/doi-goi", label: "Đổi gói thủ công", icon: ArrowLeftRight }] },
   { title: "Kinh doanh", items: [{ href: "/admin-ad/thanh-toan", label: "Thanh toán", icon: CreditCard }, { href: "/admin-ad/goi", label: "Tính năng & gói", icon: Crown }, { href: "/admin-ad/khuyen-mai", label: "Mã khuyến mãi", icon: TicketPercent }] },
-  { title: "Nội dung", items: [{ href: "/admin-ad/mau-thiep", label: "Mẫu thiệp", icon: FileHeart }, { href: "/admin-ad/website", label: "Website", icon: Globe }, { href: "/admin-ad/poster", label: "Poster", icon: ImageIcon }, { href: "/admin-ad/danh-gia", label: "Đánh giá & góp ý", icon: MessageSquareHeart }, { href: "/admin-ad/nhac", label: "Kho nhạc mẫu", icon: Music2 }] },
+  { title: "Nội dung", items: [{ href: "/admin-ad/mau-thiep", label: "Mẫu thiệp", icon: FileHeart }, { href: "/admin-ad/website", label: "Website", icon: Globe }, { href: "/admin-ad/poster", label: "Poster", icon: ImageIcon }, { href: "/admin-ad/danh-gia", label: "Đánh giá & góp ý", icon: MessageSquareHeart }, { href: "/admin-ad/nhac", label: "Nhạc nền & kho nhạc", icon: Music2 }] },
   { title: "Hệ thống", items: [{ href: "/admin-ad/telegram", label: "Telegram", icon: Send }, { href: "/admin-ad/email", label: "Email", icon: Mail }, { href: "/admin-ad/cai-dat", label: "Tài khoản nhận tiền", icon: Landmark }] },
 ];
 

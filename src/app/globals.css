@@ -1645,3 +1645,16 @@ html, body, .inv, .inv * { font-variant-numeric: lining-nums; }
 .auth-in-sm { border: 1px solid var(--line); background: var(--card); padding: 7px 12px; }
 @media (max-width: 380px) { .auth-in-sm span { display: none; } .auth-in-sm { padding: 8px; } }
 @media (min-width: 1024px) and (max-width: 1279px) { .auth-pair .auth-in .auth-txt { display: none; } .auth-pair .auth-in { padding: 7px 9px; } .auth-in, .auth-up { font-size: 13px; } }
+
+/* Nút nhạc nền website (góc dưới bên phải) */
+.site-music { position: fixed; right: calc(16px + env(safe-area-inset-right, 0px)); bottom: calc(16px + env(safe-area-inset-bottom, 0px)); z-index: 45;
+  width: 46px; height: 46px; border-radius: 50%; border: 1px solid var(--line); background: var(--card); color: var(--muted); display: grid; place-items: center; cursor: pointer;
+  box-shadow: 0 8px 22px -10px rgba(0,0,0,.35); transition: transform .2s ease, color .2s ease, background .2s ease; }
+.site-music:hover { transform: translateY(-2px); color: var(--accent); }
+.site-music.on { background: linear-gradient(135deg, var(--accent-2), var(--accent)); color: #fff; border-color: transparent; }
+.site-music-x { position: absolute; width: 26px; height: 2px; border-radius: 2px; background: currentColor; transform: rotate(-45deg); opacity: .75; }
+.site-music-bars { display: inline-flex; align-items: flex-end; gap: 2.5px; height: 16px; }
+.site-music-bars i { width: 3px; height: 100%; border-radius: 2px; background: currentColor; animation: smBar 1s ease-in-out infinite; transform-origin: bottom; }
+.site-music-bars i:nth-child(2) { animation-delay: -.3s; } .site-music-bars i:nth-child(3) { animation-delay: -.6s; } .site-music-bars i:nth-child(4) { animation-delay: -.15s; }
+@keyframes smBar { 0%, 100% { transform: scaleY(.35); } 50% { transform: scaleY(1); } }
+@media (prefers-reduced-motion: reduce) { .site-music-bars i { animation: none; transform: scaleY(.7); } }

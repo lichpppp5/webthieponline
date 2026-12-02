@@ -1,10 +1,10 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ArrowDown, ArrowUp, Loader2, Music2, Pause, Play, Save, Trash2, Upload } from "lucide-react";
 import { getApi } from "@/lib/data";
 import { musicBox } from "@/lib/music";
 import { randomId } from "@/lib/format";
-import type { MusicTrack } from "@/lib/types";
+import type { MusicTrack, SiteBgm, SiteSettings } from "@/lib/types";
 import { AdminTitle } from "@/components/admin/AdminShell";
 import { useSettingsEditor } from "@/components/admin/useAdmin";
 import { useToast } from "@/components/site/Toast";
@@ -53,6 +53,8 @@ export default function Page() {
       </AdminTitle>
       {!s ? <p className="muted">Đang tải…</p> : (
         <>
+          <BgmPanel s={s} update={update} />
+          <h2 className="mb-3 text-lg font-semibold">Kho nhạc</h2>
           <label className="card mb-6 flex cursor-pointer flex-col items-center gap-2 border-dashed p-8 text-center">
             {uploading ? <Loader2 className="animate-spin" /> : <Upload style={{ color: "var(--accent)" }} />}
             <b>{uploading ? `Đang tải lên ${uploading} bài…` : "Chọn file nhạc để tải lên"}</b>
@@ -87,5 +89,58 @@ export default function Page() {
         </>
       )}
     </>
+  );
+}
+
+/** Nhạc nền phát trên website (khách bật/tắt bằng nút nổi góc dưới bên phải). */
+function BgmPanel({ s, update }: { s: SiteSettings; update: (f: (x: SiteSettings) => SiteSettings) => void }) {
+  const bgm = s.site.bgm;
+  const lib = s.musicLibrary || [];
+  const set = (patch: Partial<SiteBgm>) => update((x) => ({ ...x, site: { ...x.site, bgm: { ...x.site.bgm, ...patch } } }));
+  const preview = useRef<HTMLAudioElement | null>(null);
+  const [on, setOn] = useState(false);
+  useEffect(() => () => preview.current?.pause(), []);
+  useEffect(() => { if (preview.current) preview.current.volume = bgm.volume / 100; }, [bgm.volume]);
+  const listen = () => {
+    if (on) { preview.current?.pause(); setOn(false); return; }
+    if (!bgm.url) return;
+    musicBox().stop();
+    const a = preview.current && preview.current.src === bgm.url ? preview.current : new Audio(bgm.url);
+    a.loop = true; a.volume = bgm.volume / 100; preview.current = a;
+    a.play().then(() => setOn(true)).catch(() => setOn(false));
+  };
+  const pick = (id: string) => { const t = lib.find((m) => m.id === id); if (t) { preview.current?.pause(); setOn(false); set({ url: t.url, name: t.name }); } };
+  const current = lib.find((m) => m.url === bgm.url);
+  return (
+    <section className="card mb-8 flex flex-col gap-4 p-5">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 className="text-lg font-semibold">Nhạc nền website</h2>
+          <p className="muted text-sm">Khách thấy nút nhạc tròn ở góc dưới bên phải để bật / tắt. Lựa chọn của khách được nhớ, nhạc phát liên tục khi chuyển trang.</p>
+        </div>
+        <label className="flex items-center gap-2 text-sm font-semibold"><input type="checkbox" checked={bgm.on} onChange={(e) => set({ on: e.target.checked })} /> Bật nhạc nền</label>
+      </div>
+      {lib.length === 0 ? (
+        <p className="rounded-lg px-3 py-2 text-sm" style={{ background: "var(--soft)" }}>Tải ít nhất một bài vào <b>Kho nhạc</b> bên dưới, rồi chọn bài ở đây.</p>
+      ) : (
+        <div className="grid gap-4 md:grid-cols-[1fr_1fr]">
+          <label className="label">Bài phát trên website
+            <select className="input" value={current?.id || ""} onChange={(e) => pick(e.target.value)}>
+              {!current && <option value="">Chọn bài…</option>}
+              {lib.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}
+            </select>
+          </label>
+          <label className="label">Âm lượng: {bgm.volume}%
+            <input type="range" min={5} max={100} step={5} value={bgm.volume} onChange={(e) => set({ volume: Number(e.target.value) })} className="mt-2" style={{ accentColor: "var(--accent)" }} />
+            <span className="hint">Nên để 25–45% để nhạc chỉ làm nền, không lấn tiếng video hay nhạc thiệp.</span>
+          </label>
+        </div>
+      )}
+      <div className="flex flex-wrap items-center gap-3">
+        <button className="btn btn-sm" onClick={listen} disabled={!bgm.url}>{on ? <><Pause size={14} /> Dừng nghe thử</> : <><Play size={14} /> Nghe thử với âm lượng này</>}</button>
+        <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={bgm.autoStart} onChange={(e) => set({ autoStart: e.target.checked })} /> Tự phát khi khách chạm / bấm lần đầu vào trang</label>
+      </div>
+      <p className="hint">Trình duyệt không cho phát nhạc khi khách chưa tương tác. Khi tắt “tự phát”, nhạc chỉ phát lúc khách bấm nút. Nhạc tự dừng khi khách xem thiệp có nhạc, ở trình soạn hoặc trình chiếu. Nhớ bấm <b>Lưu thay đổi</b>.</p>
+    </section>
   );
 }

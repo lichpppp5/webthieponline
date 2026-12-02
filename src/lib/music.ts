@@ -6,6 +6,10 @@ const SEQ: Record<string, Seq> = {
   "trang-trong": { bpm: 66, base: 392, notes: [0, 7, 12, 16, 12, 7, 5, 9, 12, 17, 12, 9, 7, 11, 14, 19, 14, 11, 0, 7, 12, 16, 19, 24] },
 };
 
+/** Báo cho nhạc nền website biết có nhạc khác (thiệp, trình soạn, trình chiếu) bắt đầu phát để tự tạm dừng. */
+export const OTHER_MUSIC_EVENT = "loimoi:music-start";
+function announce() { try { window.dispatchEvent(new Event(OTHER_MUSIC_EVENT)); } catch {} }
+
 class MusicBox {
   private ctx: AudioContext | null = null;
   private timer: ReturnType<typeof setInterval> | null = null;
@@ -59,6 +63,7 @@ class MusicBox {
   };
   playBuiltin(id: string) {
     this.stop();
+    announce();
     const s = SEQ[id];
     if (!s) return false;
     try { this.ensure(); } catch { return false; }
@@ -70,6 +75,7 @@ class MusicBox {
   /** routed = đi qua Web Audio (để ghi vào video). File phải cùng nguồn hoặc cho phép CORS. */
   playUrl(url: string, routed = false) {
     this.stop();
+    announce();
     if (!url) return false;
     this.audio = new Audio();
     if (routed) this.audio.crossOrigin = "anonymous";

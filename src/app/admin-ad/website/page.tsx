@@ -4,7 +4,7 @@ import type { SiteInfo } from "@/lib/types";
 import { AdminTitle } from "@/components/admin/AdminShell";
 import { useSettingsEditor } from "@/components/admin/useAdmin";
 
-const FIELDS: [keyof Omit<SiteInfo, "announcement">, string, string][] = [
+const FIELDS: [keyof Omit<SiteInfo, "announcement" | "bgm">, string, string][] = [
   ["email", "Email liên hệ", "lienhe@ten-mien.vn"], ["phone", "Điện thoại / Zalo", "0900 000 000"], ["hours", "Giờ làm việc", "Thứ Hai – Thứ Bảy, 8:00 – 18:00"],
   ["address", "Địa chỉ", "TP. Hồ Chí Minh"], ["facebook", "Link Facebook", "https://facebook.com/..."], ["zalo", "Link Zalo", "https://zalo.me/..."], ["tiktok", "Link TikTok", "https://tiktok.com/@..."],
 ];

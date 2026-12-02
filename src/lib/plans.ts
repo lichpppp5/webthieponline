@@ -28,6 +28,7 @@ export const DEFAULT_SITE: SiteInfo = {
   email: SITE.contact.email, phone: SITE.contact.phone, hours: SITE.contact.hours, address: SITE.contact.address,
   facebook: SITE.social.facebook, zalo: SITE.social.zalo, tiktok: SITE.social.tiktok,
   announcement: { on: false, text: "", link: "" },
+  bgm: { on: false, url: "", name: "", volume: 40, autoStart: false },
 };
 
 /** Mẫu email. Biến: {email} {ma_don} {so_tien} {goi} {thoi_han} {link} {ngan_hang} {so_tk} {chu_tk} {ten_web} */
@@ -68,7 +69,7 @@ export function normalizeSettings(s: Partial<SiteSettings> | null | undefined): 
   });
   const emails = Object.fromEntries((Object.keys(DEFAULT_EMAILS) as EmailKind[]).map((k) => [k, { ...DEFAULT_EMAILS[k], ...(s?.emails?.[k] || {}) }])) as Record<EmailKind, EmailTemplate>;
   return {
-    site: { ...DEFAULT_SITE, ...(s?.site || {}), announcement: { ...DEFAULT_SITE.announcement, ...(s?.site?.announcement || {}) } },
+    site: { ...DEFAULT_SITE, ...(s?.site || {}), announcement: { ...DEFAULT_SITE.announcement, ...(s?.site?.announcement || {}) }, bgm: { ...DEFAULT_SITE.bgm, ...(s?.site?.bgm || {}) } },
     emails, plans, bank: { ...DEFAULT_SETTINGS.bank, ...(s?.bank || {}) }, templates: { ...(s?.templates || {}) },
     samplePhotos: { ...(s?.samplePhotos || {}) }, thumbPhotos: s?.thumbPhotos ?? true,
     musicLibrary: Array.isArray(s?.musicLibrary) ? s!.musicLibrary!.filter((m) => m && m.url) : [],

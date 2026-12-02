@@ -175,6 +175,18 @@ export interface SiteInfo {
   tiktok: string;
   /** Thanh thông báo trên đầu website. */
   announcement: { on: boolean; text: string; link: string };
+  /** Nhạc nền website: khách bật/tắt bằng nút nổi; mặc định khách phải bấm mới phát (trình duyệt cấm tự phát). */
+  bgm: SiteBgm;
+}
+
+export interface SiteBgm {
+  on: boolean;
+  url: string;
+  name: string;
+  /** Âm lượng 0–100. */
+  volume: number;
+  /** Tự phát ngay khi khách chạm / bấm lần đầu vào trang (nếu khách chưa từng tắt). */
+  autoStart: boolean;
 }
 
 export interface EmailTemplate { subject: string; body: string; on: boolean }
