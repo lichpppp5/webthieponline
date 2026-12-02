@@ -2,6 +2,7 @@ import { createClient, type SupabaseClient, type User } from "@supabase/supabase
 import type { DataApi } from "./api";
 import type { AppUser, Guest, Invitation, MyAccount, Order, PaymentEvent, Promo, Quote, Rsvp, SiteSettings, UserRow, Wish, PublicReview, Review } from "../types";
 import { reviewError, reviewName } from "../reviews";
+import { safeNext } from "../safeNext";
 import { normalizeContent } from "../catalog";
 import { randomId } from "../format";
 import { normCode, normalizeSettings } from "../plans";
@@ -42,7 +43,7 @@ export function supabaseApi(url: string, key: string): DataApi {
     },
     googleEnabled: process.env.NEXT_PUBLIC_GOOGLE_AUTH === "1",
     async signInWithGoogle(next) {
-      const back = `${window.location.origin}/dang-nhap?google=1&tiep=${encodeURIComponent(next.startsWith("/") ? next : "/bang-dieu-khien")}`;
+      const back = `${window.location.origin}/dang-nhap?google=1&tiep=${encodeURIComponent(safeNext(next))}`;
       const { error } = await sb.auth.signInWithOAuth({ provider: "google", options: { redirectTo: back, queryParams: { prompt: "select_account" } } });
       if (error) throw new Error(/not enabled|Unsupported provider/i.test(error.message) ? "Đăng nhập Google chưa được bật trên máy chủ." : error.message);
     },
@@ -69,7 +70,10 @@ export function supabaseApi(url: string, key: string): DataApi {
       return r ? fixInv(r as Invitation) : null;
     },
     async getPublicInvitation(slug) {
-      const r = must(await sb.from("invitations").select("*").eq("slug", slug).maybeSingle());
+      // Đọc qua hàm máy chủ theo đúng đường link, không cho liệt kê toàn bộ thiệp.
+      const { data, error } = await sb.rpc("public_invitation", { p_slug: slug });
+      if (error) throw new Error(error.message);
+      const r = Array.isArray(data) ? data[0] : data;
       return r ? fixInv(r as Invitation) : null;
     },
     async isSlugAvailable(slug, exceptId) {
@@ -126,7 +130,7 @@ export function supabaseApi(url: string, key: string): DataApi {
     },
 
     async listPublicWishes(invitationId) {
-      return must(await sb.from("wishes").select("*").eq("invitation_id", invitationId).eq("hidden", false).order("created_at", { ascending: false }).limit(100)) as Wish[];
+      return (must(await sb.rpc("public_wishes", { p_invitation: invitationId })) as Wish[]) || [];
     },
     async listAllWishes(invitationId) {
       return must(await sb.from("wishes").select("*").eq("invitation_id", invitationId).order("created_at", { ascending: false })) as Wish[];

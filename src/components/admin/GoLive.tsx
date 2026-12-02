@@ -1,4 +1,5 @@
 "use client";
+import { adminFetch } from "@/lib/adminFetch";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { CheckCircle2, Circle } from "lucide-react";
@@ -10,7 +11,7 @@ type Status = { supabase: boolean; server: boolean; email: boolean; webhook: boo
 export function GoLive() {
   const s = useSettings();
   const [st, setSt] = useState<Status | null>(null);
-  useEffect(() => { fetch("/api/status").then((r) => r.json()).then(setSt).catch(() => null); }, []);
+  useEffect(() => { adminFetch("/api/status").then((r) => r.json()).then(setSt).catch(() => null); }, []);
   if (!st) return null;
   const items: [boolean, string, string, string?][] = [
     [st.supabase, "Nối Supabase (dữ liệu thật, dùng chung mọi thiết bị)", "Chưa nối: website đang chạy thử, dữ liệu chỉ nằm trong trình duyệt. Làm theo README mục “Chạy thật với Supabase”."],

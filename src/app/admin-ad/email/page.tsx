@@ -1,4 +1,5 @@
 "use client";
+import { adminFetch } from "@/lib/adminFetch";
 import { useEffect, useState } from "react";
 import { Loader2, Save, Send } from "lucide-react";
 import type { EmailKind } from "@/lib/types";
@@ -25,7 +26,7 @@ export default function Page() {
   const [status, setStatus] = useState<{ email: boolean; server: boolean } | null>(null);
   const [to, setTo] = useState("");
   const [sending, setSending] = useState(false);
-  useEffect(() => { fetch("/api/email/status").then((r) => r.json()).then(setStatus).catch(() => setStatus({ email: false, server: false })); }, []);
+  useEffect(() => { adminFetch("/api/email/status").then((r) => r.json()).then(setStatus).catch(() => setStatus({ email: false, server: false })); }, []);
 
   if (!s) return <><AdminTitle group="Hệ thống" title="Email" /><p className="muted">Đang tải…</p></>;
   const tpl = s.emails[kind];

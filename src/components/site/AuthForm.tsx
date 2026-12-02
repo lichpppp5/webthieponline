@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { getApi } from "@/lib/data";
+import { safeNext } from "@/lib/safeNext";
 import { useAuth } from "./AuthProvider";
 
 type Tab = "in" | "up" | "reset";
@@ -18,7 +19,7 @@ export function AuthForm() {
   const [gDemo, setGDemo] = useState<string | null>(null); // chế độ demo: ô nhập Gmail giả lập
   const next = () => {
     const t = new URLSearchParams(window.location.search).get("tiep");
-    return t && t.startsWith("/") ? t : "/bang-dieu-khien";
+    return safeNext(t);
   };
   // Đã đăng nhập thì không tự chuyển trang nữa: hiện email đang dùng để có thể đổi sang email khác.
   // Riêng khi vừa quay về từ Google (?google=1) thì chuyển thẳng tới trang cần đến.

@@ -820,3 +820,34 @@ language sql stable security definer set search_path = public as $$
 $$;
 grant execute on function public.list_reviews() to anon, authenticated;
 grant insert on public.reviews to anon, authenticated;
+
+-- =========================================================
+-- CHỐNG LIỆT KÊ DỮ LIỆU (rà soát bảo mật 12/2026)
+-- Trước đây ai có khoá công khai cũng có thể gọi API liệt kê MỌI thiệp đã phát hành (tên, địa chỉ, số tài khoản)
+-- và mọi lời chúc. Nay khách chỉ đọc được đúng một thiệp khi biết đường link (slug), lời chúc theo đúng mã thiệp.
+-- Chủ thiệp và quản trị viên vẫn đọc như cũ.
+-- =========================================================
+create or replace function public.public_invitation(p_slug text)
+returns setof public.invitations
+language sql stable security definer set search_path = public as $$
+  select i.* from invitations i
+  where i.slug = p_slug
+    and ((i.status = 'published' and not public.user_locked(i.owner)) or i.owner = auth.uid() or public.is_admin())
+  limit 1;
+$$;
+grant execute on function public.public_invitation(text) to anon, authenticated;
+
+create or replace function public.public_wishes(p_invitation uuid)
+returns table(id uuid, invitation_id uuid, name text, message text, hidden boolean, created_at timestamptz)
+language sql stable security definer set search_path = public as $$
+  select w.id, w.invitation_id, w.name, w.message, w.hidden, w.created_at from wishes w
+  where w.invitation_id = p_invitation and not w.hidden
+    and (public.is_published(p_invitation) or public.is_owner(p_invitation))
+  order by w.created_at desc limit 100;
+$$;
+grant execute on function public.public_wishes(uuid) to anon, authenticated;
+
+drop policy if exists inv_read on public.invitations;
+create policy inv_read on public.invitations for select using (owner = auth.uid());
+drop policy if exists wishes_read on public.wishes;
+create policy wishes_read on public.wishes for select using (public.is_owner(invitation_id));
