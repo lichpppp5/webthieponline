@@ -2,7 +2,7 @@
 import { SITE } from "@/lib/site";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { BANKMAP, CATMAP, getTemplate, monogramOf, type Template } from "@/lib/catalog";
-import type { Attending, InvitationContent, Wish } from "@/lib/types";
+import type { Attending, InvitationContent, Wish, CategoryId } from "@/lib/types";
 import { WEEKDAYS, googleCalendarUrl, mapsUrl, parseISODate } from "@/lib/format";
 import { lunarText } from "@/lib/lunar";
 import { qrSvg, vietQrPayload } from "@/lib/vietqr";
@@ -229,7 +229,7 @@ export function InvitationView({ content: c, templateId, mode, invitationId, gue
       )}
 
       {S.rsvp && <RsvpSection t={t} c={c} mode={mode} invitationId={invitationId} guest={guest} n={no("rsvp")} />}
-      {S.wishes && <WishesSection mode={mode} invitationId={invitationId} guestName={guest?.name} to={cat.wishTo} n={no("wishes")} />}
+      {S.wishes && <WishesSection mode={mode} invitationId={invitationId} guestName={guest?.name} to={cat.wishTo} n={no("wishes")} cat={t.cat} />}
 
       {S.gift && c.banks.some((b) => b.bin && b.account) && (
         <section className="inv-sec">
@@ -408,13 +408,45 @@ function RsvpSection({ t, c, mode, invitationId, guest, n }: { t: Template; c: I
   );
 }
 
-const SAMPLE_WISHES: Wish[] = [
-  { id: "s1", invitation_id: "", name: "Lan Anh", message: "Chúc hai bạn trăm năm hạnh phúc, sớm có tin vui nhé!", hidden: false, created_at: "" },
-  { id: "s2", invitation_id: "", name: "Đức & Mai", message: "Mừng ngày vui của hai bạn. Hẹn gặp ở tiệc!", hidden: false, created_at: "" },
-];
+/** Lời chúc minh hoạ (chỉ hiện ở bản xem trước / thiệp mẫu), đúng với từng dịp. */
+const SAMPLE_WISHES_BY_CAT: Record<CategoryId, [string, string][]> = {
+  cuoi: [
+    ["Lan Anh", "Chúc hai bạn trăm năm hạnh phúc, sớm có tin vui nhé!"],
+    ["Đức & Mai", "Mừng ngày vui của hai bạn. Hẹn gặp ở tiệc!"],
+    ["Cô Hoa", "Chúc hai con đầu bạc răng long, luôn thương yêu và nhường nhịn nhau."],
+  ],
+  sinhnhat: [
+    ["Minh Thư", "Chúc mừng sinh nhật! Tuổi mới thật nhiều niềm vui và sức khoẻ nhé."],
+    ["Hoàng Nam", "Happy birthday! Chúc mọi điều ước đều thành hiện thực."],
+    ["Nhóm bạn cấp 3", "Sinh nhật vui vẻ, hẹn tối nay quẩy hết mình!"],
+  ],
+  thoinoi: [
+    ["Bác Ba", "Chúc bé hay ăn chóng lớn, ngoan ngoãn và luôn khoẻ mạnh."],
+    ["Cô Thảo", "Mừng bé tròn một tuổi! Chúc bé bốc được món đồ thật may mắn."],
+    ["Anh chị Tuấn", "Chúc gia đình mình luôn đầy ắp tiếng cười cùng bé yêu."],
+  ],
+  khaitruong: [
+    ["Anh Phong", "Chúc mừng khai trương! Chúc cửa hàng đắt khách, buôn may bán đắt."],
+    ["Công ty Minh Long", "Khai trương hồng phát, vạn sự như ý, tiền vào như nước."],
+    ["Chị Ngọc", "Chúc mọi việc thuận buồm xuôi gió, sớm có thật nhiều khách quen."],
+  ],
+  tangia: [
+    ["Anh Khoa", "Chúc mừng tân gia! Chúc gia đình nhà mới thêm ấm áp, an khang."],
+    ["Chị Hương", "Nhà mới, niềm vui mới. Chúc cả nhà luôn mạnh khoẻ, bình an."],
+    ["Hàng xóm cũ", "Chúc gia chủ an cư lạc nghiệp, mọi điều tốt lành."],
+  ],
+  sukien: [
+    ["Phòng Kinh doanh", "Chúc chương trình thành công tốt đẹp!"],
+    ["Anh Dũng", "Cảm ơn ban tổ chức đã mời. Hẹn gặp mọi người tại sự kiện."],
+    ["Chị Lan", "Chúc một buổi tối thật vui và nhiều kỷ niệm đẹp."],
+  ],
+};
+const sampleWishes = (cat: CategoryId): Wish[] =>
+  SAMPLE_WISHES_BY_CAT[cat].map(([name, message], i) => ({ id: `s${i}`, invitation_id: "", name, message, hidden: false, created_at: "" }));
 
-function WishesSection({ mode, invitationId, guestName, to, n }: { mode: ViewMode; invitationId?: string; guestName?: string; to: string; n: number }) {
-  const [list, setList] = useState<Wish[]>(mode === "live" ? [] : SAMPLE_WISHES);
+function WishesSection({ mode, invitationId, guestName, to, n, cat }: { mode: ViewMode; invitationId?: string; guestName?: string; to: string; n: number; cat: CategoryId }) {
+  const [list, setList] = useState<Wish[]>(mode === "live" ? [] : sampleWishes(cat));
+  useEffect(() => { if (mode !== "live") setList(sampleWishes(cat)); }, [mode, cat]);
   const [name, setName] = useState(guestName || "");
   const [text, setText] = useState("");
   const [msg, setMsg] = useState("");

@@ -1612,3 +1612,11 @@ button.adm-link { width: 100%; text-align: left; background: none; border: 0; cu
 .btn-google:hover { border-color: color-mix(in srgb, var(--fg) 25%, var(--line)); background: var(--soft); }
 .auth-or { display: flex; align-items: center; gap: 12px; font-size: 12.5px; color: var(--muted); }
 .auth-or::before, .auth-or::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+
+/* Safari (iPhone/iPad) không cắt phần tử con đang chạy hiệu ứng (ảnh bìa phóng chậm, ảnh mờ nền, ánh sáng quét)
+   theo góc bo của khung có overflow. Dùng mask + lớp tổng hợp riêng để ảnh luôn nằm gọn trong khung điện thoại. */
+.phone-frame, .phone-screen, .device-screen, .device-scroll, .inv-mini {
+  -webkit-mask-image: -webkit-radial-gradient(white, black);
+  mask-image: radial-gradient(white, black);
+  transform: translateZ(0);
+}
