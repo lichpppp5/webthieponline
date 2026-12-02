@@ -250,3 +250,11 @@ export interface PaymentEvent {
   result: "matched" | "no_code" | "no_order" | "amount_low" | "already_paid";
   created_at: string;
 }
+
+/* ================= Đánh giá & góp ý (trang chủ) ================= */
+/** review = đánh giá công khai (có số sao); feedback = góp ý riêng, chỉ quản trị viên đọc. */
+export type ReviewKind = "review" | "feedback";
+export interface NewReview { name: string; rating: number | null; kind: ReviewKind; message: string }
+/** Đánh giá hiện công khai (không lộ mã tài khoản hay email). */
+export interface PublicReview { id: string; name: string; rating: number; message: string; member: boolean; created_at: string }
+export interface Review { id: string; user_id: string | null; name: string; rating: number | null; kind: ReviewKind; message: string; hidden: boolean; created_at: string; email?: string }

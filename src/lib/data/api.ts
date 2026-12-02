@@ -1,4 +1,4 @@
-import type { AppUser, Attending, CategoryId, ContactMessage, Guest, Invitation, InvitationContent, InvitationStatus, MyAccount, Order, OrderStatus, PaymentEvent, PlanId, Promo, Quote, Rsvp, SiteSettings, UserRow, Wish } from "../types";
+import type { AppUser, Attending, CategoryId, ContactMessage, Guest, Invitation, InvitationContent, InvitationStatus, MyAccount, Order, OrderStatus, PaymentEvent, PlanId, Promo, Quote, Rsvp, SiteSettings, UserRow, Wish, NewReview, PublicReview, Review } from "../types";
 
 export interface NewInvitation {
   template: string;
@@ -64,6 +64,9 @@ export interface DataApi {
   deleteWish(id: string): Promise<void>;
   // contact
   submitContact(m: ContactMessage): Promise<void>;
+  // đánh giá & góp ý trên trang chủ (ai cũng viết được; khách chưa đăng nhập phải đặt tên)
+  listReviews(): Promise<PublicReview[]>;
+  submitReview(r: NewReview): Promise<void>;
 
   // cấu hình chung (ai cũng đọc được; chỉ quản trị viên lưu)
   getSettings(): Promise<SiteSettings>;
@@ -104,4 +107,7 @@ export interface DataApi {
   adminDeletePromo(code: string): Promise<void>;
   /** Giao dịch ngân hàng nhận qua webhook (chỉ có khi dùng Supabase). */
   adminListPaymentEvents(): Promise<PaymentEvent[]>;
+  adminListReviews(): Promise<Review[]>;
+  adminSetReviewHidden(id: string, hidden: boolean): Promise<void>;
+  adminDeleteReview(id: string): Promise<void>;
 }

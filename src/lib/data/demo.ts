@@ -1,6 +1,7 @@
 // Chế độ DEMO: không cần máy chủ, mọi dữ liệu lưu trong localStorage của trình duyệt.
 import type { DataApi } from "./api";
-import type { AppUser, Guest, Invitation, MyAccount, Order, PlanId, Promo, Rsvp, SiteSettings, Wish } from "../types";
+import type { AppUser, Guest, Invitation, MyAccount, Order, PlanId, Promo, Rsvp, SiteSettings, Wish, Review } from "../types";
+import { reviewError, reviewName } from "../reviews";
 import { normalizeContent } from "../catalog";
 import { randomId } from "../format";
 import { PLAN_RANK, activePlan, addMonths, demoAdminEmails, demoAdminPassword, newOrderCode, normCode, normalizeSettings, quote } from "../plans";
@@ -9,6 +10,7 @@ interface DemoUserRow { id: string; email: string; created_at: string; plan?: Pl
 interface DB {
   invitations: Invitation[]; guests: Guest[]; rsvps: Rsvp[]; wishes: Wish[]; contacts: unknown[];
   users: DemoUserRow[]; orders: Order[]; promos: Promo[]; settings: Partial<SiteSettings> | null;
+  reviews?: Review[];
 }
 const KEY = "loimoi-demo-db";
 const UKEY = "loimoi-demo-user";
@@ -160,6 +162,19 @@ export function demoApi(): DataApi {
     async setWishHidden(id, hidden) { const db = load(); const w = db.wishes.find((x) => x.id === id); if (w) { w.hidden = hidden; save(db); } },
     async deleteWish(id) { const db = load(); db.wishes = db.wishes.filter((w) => w.id !== id); save(db); },
     async submitContact(m) { const db = load(); db.contacts.push({ ...m, created_at: now() }); save(db); },
+    async listReviews() {
+      return (load().reviews || []).filter((r) => r.kind === "review" && !r.hidden).sort((a, b) => b.created_at.localeCompare(a.created_at)).slice(0, 60)
+        .map((r) => ({ id: r.id, name: r.name, rating: r.rating || 5, message: r.message, member: !!r.user_id, created_at: r.created_at }));
+    },
+    async submitReview(r) {
+      const u = currentUser();
+      const err = reviewError(r, !!u);
+      if (err) throw new Error(err);
+      const db = load();
+      db.reviews = db.reviews || [];
+      db.reviews.push({ id: uuid(), user_id: u?.id || null, name: reviewName(r.name), rating: r.kind === "review" ? r.rating : null, kind: r.kind, message: r.message.trim(), hidden: false, created_at: now() });
+      save(db);
+    },
 
     async getSettings() { return normalizeSettings(load().settings); },
     async templateUsage() {
@@ -273,6 +288,12 @@ export function demoApi(): DataApi {
       save(db);
     },
     async adminListPaymentEvents() { needAdmin(); return []; },
+    async adminListReviews() {
+      needAdmin(); const db = load();
+      return (db.reviews || []).map((r) => ({ ...r, email: r.user_id ? db.users.find((x) => x.id === r.user_id)?.email : undefined })).sort((a, b) => b.created_at.localeCompare(a.created_at));
+    },
+    async adminSetReviewHidden(id, hidden) { needAdmin(); const db = load(); const r = (db.reviews || []).find((x) => x.id === id); if (r) { r.hidden = hidden; save(db); } },
+    async adminDeleteReview(id) { needAdmin(); const db = load(); db.reviews = (db.reviews || []).filter((x) => x.id !== id); save(db); },
     async adminDeletePromo(code) { needAdmin(); const db = load(); db.promos = db.promos.filter((x) => x.code !== code); save(db); },
   };
 }

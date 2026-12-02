@@ -762,3 +762,61 @@ language sql stable security definer set search_path = public as $$
 $$;
 revoke all on function public.admin_gate() from public;
 grant execute on function public.admin_gate() to authenticated;
+
+-- =========================================================
+-- ĐÁNH GIÁ & GÓP Ý (trang chủ)
+-- Ai cũng viết được. Khách chưa đăng nhập: user_id phải trống và bắt buộc có tên.
+-- Thành viên: user_id = chính mình (hiện nhãn "Thành viên"). review = công khai; feedback = góp ý riêng, chỉ quản trị đọc.
+-- Trang chủ đọc qua hàm list_reviews() (không lộ user_id / email). Quản trị ẩn hoặc xoá được.
+-- =========================================================
+create table if not exists public.reviews (
+  id         uuid primary key default gen_random_uuid(),
+  user_id    uuid references auth.users(id) on delete set null,
+  name       text not null check (char_length(btrim(name)) between 1 and 60),
+  rating     smallint check (rating between 1 and 5),
+  kind       text not null default 'review' check (kind in ('review','feedback')),
+  message    text not null check (char_length(btrim(message)) between 3 and 1000),
+  hidden     boolean not null default false,
+  created_at timestamptz not null default now(),
+  check (kind = 'feedback' or rating is not null)
+);
+create index if not exists reviews_created_idx on public.reviews(created_at desc);
+alter table public.reviews enable row level security;
+
+drop policy if exists reviews_insert on public.reviews;
+create policy reviews_insert on public.reviews for insert to anon, authenticated
+  with check (hidden = false and (user_id is null or user_id = auth.uid()));
+drop policy if exists reviews_admin_read on public.reviews;
+create policy reviews_admin_read on public.reviews for select using (public.is_admin());
+drop policy if exists reviews_admin_update on public.reviews;
+create policy reviews_admin_update on public.reviews for update using (public.is_admin()) with check (public.is_admin());
+drop policy if exists reviews_admin_delete on public.reviews;
+create policy reviews_admin_delete on public.reviews for delete using (public.is_admin());
+
+-- Chống spam đơn giản: mỗi tài khoản tối đa 5 bài / ngày; toàn hệ thống tối đa 60 bài khách vãng lai / giờ.
+create or replace function public.reviews_guard() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  new.created_at := now();
+  new.hidden := false;
+  if new.user_id is not null then
+    if (select count(*) from reviews where user_id = new.user_id and created_at > now() - interval '1 day') >= 5 then
+      raise exception 'Bạn đã gửi nhiều đánh giá hôm nay, hãy thử lại vào ngày mai (giới hạn).';
+    end if;
+  elsif (select count(*) from reviews where user_id is null and created_at > now() - interval '1 hour') >= 60 then
+    raise exception 'Hệ thống đang nhận quá nhiều đánh giá, hãy thử lại sau ít phút (giới hạn).';
+  end if;
+  return new;
+end $$;
+drop trigger if exists reviews_guard on public.reviews;
+create trigger reviews_guard before insert on public.reviews for each row execute function public.reviews_guard();
+
+create or replace function public.list_reviews()
+returns table(id uuid, name text, rating smallint, message text, member boolean, created_at timestamptz)
+language sql stable security definer set search_path = public as $$
+  select r.id, r.name, r.rating, r.message, r.user_id is not null, r.created_at
+  from reviews r where r.kind = 'review' and not r.hidden
+  order by r.created_at desc limit 60;
+$$;
+grant execute on function public.list_reviews() to anon, authenticated;
+grant insert on public.reviews to anon, authenticated;

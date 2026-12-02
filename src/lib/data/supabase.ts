@@ -1,6 +1,7 @@
 import { createClient, type SupabaseClient, type User } from "@supabase/supabase-js";
 import type { DataApi } from "./api";
-import type { AppUser, Guest, Invitation, MyAccount, Order, PaymentEvent, Promo, Quote, Rsvp, SiteSettings, UserRow, Wish } from "../types";
+import type { AppUser, Guest, Invitation, MyAccount, Order, PaymentEvent, Promo, Quote, Rsvp, SiteSettings, UserRow, Wish, PublicReview, Review } from "../types";
+import { reviewError, reviewName } from "../reviews";
 import { normalizeContent } from "../catalog";
 import { randomId } from "../format";
 import { normCode, normalizeSettings } from "../plans";
@@ -139,6 +140,21 @@ export function supabaseApi(url: string, key: string): DataApi {
     async deleteWish(id) {
       must(await sb.from("wishes").delete().eq("id", id));
     },
+    async listReviews() {
+      const { data, error } = await sb.rpc("list_reviews");
+      if (error) return [];
+      return (data as PublicReview[]) || [];
+    },
+    async submitReview(r) {
+      const { data: s } = await sb.auth.getSession();
+      const user = s.session?.user;
+      const err = reviewError(r, !!user);
+      if (err) throw new Error(err);
+      const { error } = await sb.from("reviews").insert({
+        user_id: user?.id ?? null, name: reviewName(r.name), rating: r.kind === "review" ? r.rating : null, kind: r.kind, message: r.message.trim(),
+      });
+      if (error) throw new Error(/too many|giới hạn/i.test(error.message) ? error.message : /violates|check/i.test(error.message) ? "Nội dung chưa hợp lệ, hãy kiểm tra lại tên và lời nhắn." : error.message);
+    },
     async submitContact(m) {
       must(await sb.from("contacts").insert(m));
     },
@@ -238,6 +254,20 @@ export function supabaseApi(url: string, key: string): DataApi {
     },
     async adminListPaymentEvents() {
       return must(await sb.from("payment_events").select("id,provider,amount,content,order_code,result,created_at").order("created_at", { ascending: false }).limit(50)) as PaymentEvent[];
+    },
+    async adminListReviews() {
+      const [rv, prof] = await Promise.all([
+        sb.from("reviews").select("*").order("created_at", { ascending: false }).limit(500),
+        sb.from("profiles").select("id,email"),
+      ]);
+      const emails = new Map(((prof.data || []) as { id: string; email: string }[]).map((p) => [p.id, p.email]));
+      return (must(rv) as Review[]).map((r) => ({ ...r, email: r.user_id ? emails.get(r.user_id) : undefined }));
+    },
+    async adminSetReviewHidden(id, hidden) {
+      must(await sb.from("reviews").update({ hidden }).eq("id", id));
+    },
+    async adminDeleteReview(id) {
+      must(await sb.from("reviews").delete().eq("id", id));
     },
     async adminDeletePromo(code) {
       must(await sb.from("promos").delete().eq("code", code));

@@ -3,7 +3,7 @@ import { ArrowRight, Check, Sparkles } from "lucide-react";
 import { Reveal } from "@/components/site/Reveal";
 import { Petals } from "@/components/home/Petals";
 import { HeroPhone } from "@/components/home/HeroPhone";
-import { PricingCards } from "@/components/site/PricingCards";
+import { Reviews } from "@/components/home/Reviews";
 import { CategoryShowcase } from "@/components/home/CategoryShowcase";
 import { TemplateTabs } from "@/components/home/TemplateTabs";
 import { SkinShowcase } from "@/components/home/SkinShowcase";
@@ -79,17 +79,14 @@ export default function Home() {
         <div className="mt-10 text-center"><Link href="/mau-thiep" className="btn btn-primary btn-lg">Bắt đầu với mẫu đầu tiên <ArrowRight size={18} /></Link></div>
       </section>
 
-      {/* PRICING TEASER */}
-      <section className="container-x mt-24" aria-labelledby="price-title">
-        <Reveal className="mb-8 flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <p className="eyebrow">Bảng giá</p>
-            <h2 id="price-title" className="font-display mt-2 text-3xl font-bold sm:text-4xl">Miễn phí để bắt đầu</h2>
-            <p className="muted mt-2">Nâng cấp một lần cho cả tài khoản khi cần thêm ảnh, nhạc riêng và ẩn thương hiệu.</p>
-          </div>
-          <Link href="/bang-gia" className="btn">So sánh các gói <ArrowRight size={16} /></Link>
+      {/* ĐÁNH GIÁ & GÓP Ý */}
+      <section className="container-x mt-24" aria-labelledby="reviews-title">
+        <Reveal className="mb-8">
+          <p className="eyebrow">Đánh giá & góp ý</p>
+          <h2 id="reviews-title" className="font-display mt-2 text-3xl font-bold sm:text-4xl">Mọi người nói gì về ThiepMungOnline</h2>
+          <p className="muted mt-2">Ai cũng có thể viết đánh giá hoặc gửi góp ý. Chưa đăng nhập thì chỉ cần để lại tên.</p>
         </Reveal>
-        <PricingCards teaser />
+        <Reviews />
       </section>
 
       {/* FAQ */}
