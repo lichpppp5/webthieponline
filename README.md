@@ -153,6 +153,21 @@ Chọn mẫu (9 mẫu), thêm ảnh, sửa chữ, chọn nhạc, chỉnh từng 
 - **Poster:** tạo ảnh quảng cáo PNG (vuông 1080, story 1080×1920, ảnh bìa 1200×630) từ các mẫu thiệp, sửa nhãn, tiêu đề, mô tả.
 - **Email:** sửa 3 mẫu email gửi khách (hướng dẫn thanh toán, đã nâng cấp, chưa nhận được tiền), xem trước, gửi thử. Gửi qua [Resend](https://resend.com): thêm biến máy chủ `RESEND_API_KEY`, `EMAIL_FROM` (tên miền đã xác minh) và `SUPABASE_SERVICE_ROLE_KEY`.
 
+## Đưa lên VPS riêng (Ubuntu + Nginx + PM2)
+
+Web chạy song song với web khác trên cùng VPS: dùng cổng riêng **3020** và một khối Nginx riêng cho `thiepmungonline.net`, không sửa cấu hình cũ.
+
+1. Trỏ tên miền: bản ghi **A** `thiepmungonline.net` (và `www`) → IP của VPS.
+2. Trên VPS (root):
+   ```bash
+   git clone https://github.com/lichpppp5/webthieponline.git /var/www/thiepmungonline
+   bash /var/www/thiepmungonline/deploy/setup-vps.sh
+   ```
+   Lần đầu script tạo `/var/www/thiepmungonline/.env.production` rồi dừng. Điền khoá (Supabase, `SUPABASE_SERVICE_ROLE_KEY`, `CRON_SECRET`…; các biến `NEXT_PUBLIC_` phải điền **trước khi build**) bằng `nano`, rồi chạy lại script (có thể thêm `CERT_EMAIL=ban@gmail.com` phía trước để nhận cảnh báo SSL).
+3. Script tự: thêm swap 2 GB (VPS 1 GB RAM mới build được), cài PM2, build, chạy ở cổng 3020, thêm Nginx, xin HTTPS Let's Encrypt (khi tên miền đã trỏ đúng), đặt lịch chạy `/api/cron/het-han` mỗi ngày lúc 08:00 (thay cho Vercel Cron).
+4. Cập nhật bản mới từ GitHub: `bash /var/www/thiepmungonline/deploy/update.sh`.
+5. Supabase → Authentication → URL Configuration: Site URL `https://thiepmungonline.net`. Webhook SePay/Casso: `https://thiepmungonline.net/api/thanh-toan/webhook`.
+
 ## Đưa lên mạng (Vercel)
 
 1. Đẩy thư mục này lên GitHub.
