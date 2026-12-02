@@ -10,7 +10,7 @@ import { lunarText } from "@/lib/lunar";
 import { photoBg } from "@/lib/photo";
 import { PhotoAdjust } from "./PhotoAdjust";
 import { randomId, slugify } from "@/lib/format";
-import { resizeImage } from "@/lib/image";
+import { mapLimit, prepareImage } from "@/lib/image";
 import { musicBox } from "@/lib/music";
 import { getApi } from "@/lib/data";
 import { InvitationView } from "@/components/invitation/InvitationView";
@@ -122,14 +122,17 @@ export function Editor({ initial, templateId }: { initial?: Invitation; template
     const list = Array.from(files).slice(0, Math.max(0, MAX_PHOTOS - c.photos.length));
     if (!list.length) return;
     setUploading(list.length);
-    const urls: string[] = [];
-    for (const f of list) {
+    const demo = getApi().mode === "demo";
+    // Nén từng ảnh trên máy (WebP, cạnh dài 1600px) rồi tải 3 ảnh song song, giữ đúng thứ tự đã chọn.
+    const res = await mapLimit(list, 3, async (f) => {
       try {
-        const blob = await resizeImage(f, getApi().mode === "demo" ? 900 : 1600, getApi().mode === "demo" ? 0.7 : 0.82);
-        urls.push(await getApi().uploadFile(blob, "photo", "jpg"));
-      } catch (e) { toast("Một ảnh chưa tải được: " + (e as Error).message); }
-      setUploading((n) => n - 1);
-    }
+        const { blob, ext } = await prepareImage(f, { max: demo ? 900 : 1600, quality: demo ? 0.7 : 0.8 });
+        return await getApi().uploadFile(blob, "photo", ext);
+      } finally { setUploading((n) => n - 1); }
+    });
+    const urls = res.filter((r): r is string => typeof r === "string");
+    const failed = res.length - urls.length;
+    if (failed) toast(`${failed} ảnh chưa tải được: ${(res.find((r) => r instanceof Error) as Error).message}`);
     setC((x) => ({ ...x, photos: [...x.photos, ...urls] }));
     setDirty(true);
   };

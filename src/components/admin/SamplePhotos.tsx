@@ -5,7 +5,7 @@ import { BUILTIN_PHOTOS, CATEGORIES } from "@/lib/catalog";
 import { photoSrc } from "@/lib/photo";
 import type { CategoryId, SiteSettings } from "@/lib/types";
 import { getApi } from "@/lib/data";
-import { resizeImage } from "@/lib/image";
+import { mapLimit, prepareImage } from "@/lib/image";
 import { useAuth } from "@/components/site/AuthProvider";
 import { useToast } from "@/components/site/Toast";
 
@@ -28,11 +28,14 @@ export function SamplePhotos({ s, update }: { s: SiteSettings; update: (f: (s: S
     setBusy(true);
     const added: string[] = [];
     try {
-      for (const f of Array.from(files).slice(0, room)) {
-        // Demo lưu ảnh trong trình duyệt nên thu nhỏ hơn để không đầy bộ nhớ.
-        const blob = await resizeImage(f, mode === "demo" ? 900 : 1600, mode === "demo" ? 0.7 : 0.82);
-        added.push(await getApi().uploadFile(blob, "photo", "jpg"));
-      }
+      // Demo lưu ảnh trong trình duyệt nên thu nhỏ hơn để không đầy bộ nhớ. Tải 3 ảnh song song.
+      const res = await mapLimit(Array.from(files).slice(0, room), 3, async (f) => {
+        const { blob, ext } = await prepareImage(f, { max: mode === "demo" ? 900 : 1600, quality: mode === "demo" ? 0.7 : 0.8 });
+        return getApi().uploadFile(blob, "photo", ext);
+      });
+      added.push(...res.filter((r): r is string => typeof r === "string"));
+      const err = res.find((r) => r instanceof Error) as Error | undefined;
+      if (err) toast(`${res.length - added.length} ảnh chưa tải được: ${err.message}`);
       setList([...list, ...added]);
       toast(`Đã thêm ${added.length} ảnh. Bấm “Lưu thay đổi” để áp dụng.`);
     } catch (e) { toast((e as Error).message); if (added.length) setList([...list, ...added]); }

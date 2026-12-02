@@ -9,8 +9,8 @@ import { AdminTitle } from "@/components/admin/AdminShell";
 import { useSettingsEditor } from "@/components/admin/useAdmin";
 import { useToast } from "@/components/site/Toast";
 
-const MAX_MB = 10;
-const OK_TYPES = ["audio/mpeg", "audio/mp4", "audio/aac", "audio/ogg", "audio/wav", "audio/x-m4a", "audio/mp3"];
+const MAX_MB = 15;
+const OK_TYPES = ["audio/mpeg", "audio/mp4", "audio/aac", "audio/ogg", "audio/wav", "audio/x-m4a", "audio/mp3", "audio/x-wav", "audio/webm"];
 
 export default function Page() {
   const { s, update, save, dirty, saving } = useSettingsEditor();

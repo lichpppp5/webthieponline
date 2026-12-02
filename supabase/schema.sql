@@ -925,3 +925,9 @@ begin
   end if;
   return new;
 end $$;
+
+-- Kho media: nhận thêm định dạng nhạc phổ biến từ iPhone/Mac (m4a) và nâng giới hạn 15 MB cho nhạc nền.
+update storage.buckets
+set file_size_limit = 15728640,
+    allowed_mime_types = array['image/jpeg','image/png','image/webp','image/gif','audio/mpeg','audio/mp3','audio/mp4','audio/x-m4a','audio/aac','audio/ogg','audio/wav','audio/x-wav','audio/webm']
+where id = 'media';
