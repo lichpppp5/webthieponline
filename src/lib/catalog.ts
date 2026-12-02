@@ -497,6 +497,13 @@ export const BANKS: [string, string][] = [
   ["970405", "Agribank"], ["970416", "ACB"], ["970432", "VPBank"], ["970423", "TPBank"], ["970403", "Sacombank"],
   ["970437", "HDBank"], ["970441", "VIB"], ["970443", "SHB"], ["970448", "OCB"], ["970454", "Viet Capital Bank"],
   ["970426", "MSB"], ["970431", "Eximbank"], ["970440", "SeABank"], ["970449", "LPBank"], ["970409", "Bac A Bank"],
+  // Các ngân hàng khác hỗ trợ chuyển khoản VietQR (danh sách NAPAS từ api.vietqr.io), xếp theo tên:
+  ["970425", "ABBANK"], ["970438", "BaoVietBank"], ["546034", "CAKE"], ["970444", "CBBank"], ["422589", "CIMB"],
+  ["970446", "COOPBANK"], ["970434", "IndovinaBank"], ["668888", "KBank"], ["970452", "KienLongBank"], ["970463", "KookminHCM"],
+  ["970462", "KookminHN"], ["970414", "MBV"], ["971025", "MoMo"], ["971032", "MVAS"], ["970428", "NamABank"],
+  ["970419", "NCB"], ["970430", "PGBank"], ["970412", "PVcomBank"], ["971133", "PVcomBank Pay"], ["970400", "SaigonBank"],
+  ["970429", "SCB"], ["970424", "ShinhanBank"], ["963388", "Timo"], ["546035", "Ubank"], ["970427", "VietABank"],
+  ["970433", "VietBank"], ["970457", "Woori"], ["971101", "ZaloPay"],
 ];
 export const BANKMAP = Object.fromEntries(BANKS) as Record<string, string>;
 
