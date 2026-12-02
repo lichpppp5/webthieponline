@@ -43,10 +43,14 @@ export interface SectionToggles {
 }
 
 export interface MusicSetting {
-  kind: "builtin" | "upload" | "none";
+  /** builtin = giai điệu hộp nhạc; library = bài trong kho nhạc mẫu của quản trị (builtin giữ mã bài); upload = bài khách tự tải (gói trả phí). */
+  kind: "builtin" | "library" | "upload" | "none";
   builtin: string;
   url: string;
 }
+
+/** Bài nhạc mẫu quản trị viên tải lên (kho nhạc nền cho mọi gói). */
+export interface MusicTrack { id: string; name: string; url: string }
 
 export interface InvitationContent {
   name1: string;
@@ -187,6 +191,8 @@ export interface SiteSettings {
   samplePhotos: Partial<Record<CategoryId, string[]>>;
   /** Dùng ảnh mẫu làm ảnh đại diện cho các mẫu trong thư viện. */
   thumbPhotos: boolean;
+  /** Kho nhạc nền mẫu (quản trị tải lên trong /admin-ad/nhac). */
+  musicLibrary: MusicTrack[];
 }
 
 export type OrderStatus = "pending" | "paid" | "failed" | "cancelled";

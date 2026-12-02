@@ -153,7 +153,15 @@ export function demoApi(): DataApi {
     async getGuestName(invId, code) { const g = load().guests.find((x) => x.invitation_id === invId && x.code === code); return g ? { id: g.id, name: g.name } : null; },
 
     async listRsvps(id) { return load().rsvps.filter((r) => r.invitation_id === id).sort((a, b) => b.created_at.localeCompare(a.created_at)); },
-    async submitRsvp(r) { const db = load(); db.rsvps.push({ ...r, id: uuid(), created_at: now() }); save(db); },
+    async submitRsvp(r, prev) {
+      const db = load();
+      const old = (prev && db.rsvps.find((x) => x.id === prev.id && x.invitation_id === r.invitation_id))
+        || (r.guest_id ? db.rsvps.find((x) => x.invitation_id === r.invitation_id && x.guest_id === r.guest_id) : undefined);
+      if (old) { Object.assign(old, r); save(db); return { id: old.id, token: prev?.token || old.id }; }
+      const id = uuid();
+      db.rsvps.push({ ...r, id, created_at: now() }); save(db);
+      return { id, token: id };
+    },
     async deleteRsvp(id) { const db = load(); db.rsvps = db.rsvps.filter((r) => r.id !== id); save(db); },
 
     async listPublicWishes(id) { return load().wishes.filter((w) => w.invitation_id === id && !w.hidden).sort((a, b) => b.created_at.localeCompare(a.created_at)); },

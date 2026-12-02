@@ -122,8 +122,14 @@ export function supabaseApi(url: string, key: string): DataApi {
     async listRsvps(invitationId) {
       return must(await sb.from("rsvps").select("*").eq("invitation_id", invitationId).order("created_at", { ascending: false })) as Rsvp[];
     },
-    async submitRsvp(r) {
-      must(await sb.from("rsvps").insert(r));
+    async submitRsvp(r, prev) {
+      const { data, error } = await sb.rpc("submit_rsvp", {
+        p_invitation: r.invitation_id, p_guest: r.guest_id, p_prev: prev?.id ?? null, p_token: prev?.token ?? null,
+        p_name: r.name, p_attending: r.attending, p_party: r.party_size, p_side: r.side, p_phone: r.phone, p_note: r.note,
+      });
+      if (error) throw new Error(error.message);
+      const row = Array.isArray(data) ? data[0] : data;
+      return { id: row.id, token: row.token };
     },
     async deleteRsvp(id) {
       must(await sb.from("rsvps").delete().eq("id", id));

@@ -1,4 +1,5 @@
 "use client";
+import { useSettings } from "@/lib/useSettings";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, CircleHelp, Copy, Download, ImagePlus, Keyboard, LayoutGrid, Loader2, Maximize, Music2, Pause, Play, Plus, RotateCcw, SkipBack, SkipForward, Sparkles, Square, Trash2, Type, Volume2, VolumeX, X } from "lucide-react";
@@ -25,6 +26,8 @@ const startOf = (scenes: Scene[], i: number) => scenes.slice(0, i).reduce((n, s)
 
 export function Studio() {
   const toast = useToast();
+  const settings = useSettings();
+  const isLib = (u: string) => settings.musicLibrary.some((m) => m.url === u);
   const [themeId, setThemeId] = useState("candle");
   const theme = THEME_MAP[themeId];
   const [photos, setPhotos] = useState<Photo[]>([]);
@@ -446,7 +449,10 @@ export function Studio() {
                 {MUSIC_LIST.map(([id, name]) => (
                   <label key={id} className={`ss-opt${music.kind === "builtin" && music.builtin === id ? " on" : ""}`}><input type="radio" name="music" checked={music.kind === "builtin" && music.builtin === id} onChange={() => setMusic({ ...music, kind: "builtin", builtin: id })} />{name}</label>
                 ))}
-                <label className={`ss-opt${music.kind === "upload" ? " on" : ""}`}><input type="radio" name="music" checked={music.kind === "upload"} onChange={() => setMusic({ ...music, kind: "upload" })} disabled={!music.url} />Bài của bạn {music.name && <span className="muted truncate">({music.name})</span>}</label>
+                {settings.musicLibrary.map((m) => (
+                  <label key={m.id} className={`ss-opt${music.kind === "upload" && music.url === m.url ? " on" : ""}`}><input type="radio" name="music" checked={music.kind === "upload" && music.url === m.url} onChange={() => setMusic({ kind: "upload", builtin: music.builtin, url: m.url, name: m.name })} />{m.name}</label>
+                ))}
+                <label className={`ss-opt${music.kind === "upload" && !isLib(music.url) ? " on" : ""}`}><input type="radio" name="music" checked={music.kind === "upload" && !isLib(music.url)} onChange={() => setMusic({ ...music, kind: "upload" })} disabled={!music.url} />Bài của bạn {music.name && <span className="muted truncate">({music.name})</span>}</label>
                 <label className={`ss-opt${music.kind === "none" ? " on" : ""}`}><input type="radio" name="music" checked={music.kind === "none"} onChange={() => setMusic({ ...music, kind: "none" })} />Không dùng nhạc</label>
                 <label className="btn btn-sm mt-1 cursor-pointer"><Music2 size={14} /> Chọn file nhạc (MP3, M4A)
                   <input type="file" accept="audio/*" className="sr-only" onChange={(e) => { pickMusicFile(e.target.files?.[0]); e.target.value = ""; }} />

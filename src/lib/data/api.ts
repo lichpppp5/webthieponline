@@ -9,6 +9,9 @@ export interface NewInvitation {
 }
 export type InvitationPatch = Partial<Pick<Invitation, "template" | "category" | "slug" | "status" | "content">>;
 
+/** Vé để khách sửa lại câu trả lời của chính mình (lưu trong trình duyệt của khách). */
+export interface RsvpTicket { id: string; token: string }
+
 export interface NewRsvp {
   invitation_id: string;
   guest_id: string | null;
@@ -54,7 +57,11 @@ export interface DataApi {
   getGuestName(invitationId: string, code: string): Promise<{ id: string; name: string } | null>;
   // rsvps
   listRsvps(invitationId: string): Promise<Rsvp[]>;
-  submitRsvp(r: NewRsvp): Promise<void>;
+  /**
+   * Gửi xác nhận tham dự. Có `prev` (vé lần trước lưu trên máy khách) hoặc khách mở bằng link riêng
+   * thì cập nhật đúng câu trả lời cũ thay vì tạo dòng mới (không bị trùng).
+   */
+  submitRsvp(r: NewRsvp, prev?: RsvpTicket | null): Promise<RsvpTicket>;
   deleteRsvp(id: string): Promise<void>;
   // wishes
   listPublicWishes(invitationId: string): Promise<Wish[]>;

@@ -851,3 +851,77 @@ drop policy if exists inv_read on public.invitations;
 create policy inv_read on public.invitations for select using (owner = auth.uid());
 drop policy if exists wishes_read on public.wishes;
 create policy wishes_read on public.wishes for select using (public.is_owner(invitation_id));
+
+-- =========================================================
+-- XÁC NHẬN THAM DỰ KHÔNG BỊ TRÙNG (12/2026)
+-- Khách gửi qua hàm submit_rsvp: lần đầu tạo mới và nhận "vé" (id + mã sửa); gửi lại bằng vé đó thì CẬP NHẬT câu trả lời cũ.
+-- Khách mở bằng link riêng (guest_id) thì mỗi khách chỉ có một câu trả lời.
+-- =========================================================
+alter table public.rsvps add column if not exists edit_token text;
+create index if not exists rsvps_guest_idx on public.rsvps(invitation_id, guest_id);
+
+create or replace function public.submit_rsvp(
+  p_invitation uuid, p_guest uuid, p_prev uuid, p_token text,
+  p_name text, p_attending text, p_party integer, p_side text, p_phone text, p_note text)
+returns table(id uuid, token text)
+language plpgsql security definer set search_path = public as $$
+declare r rsvps; v_guest uuid := p_guest;
+begin
+  if not (public.is_published(p_invitation) or public.is_owner(p_invitation)) then
+    raise exception 'Thiệp chưa phát hành.';
+  end if;
+  -- Mã khách phải thuộc đúng thiệp này
+  if v_guest is not null and not exists(select 1 from guests g where g.id = v_guest and g.invitation_id = p_invitation) then
+    v_guest := null;
+  end if;
+  if p_prev is not null and coalesce(p_token, '') <> '' then
+    select * into r from rsvps x where x.id = p_prev and x.invitation_id = p_invitation and x.edit_token = p_token;
+  end if;
+  if r.id is null and v_guest is not null then
+    select * into r from rsvps x where x.invitation_id = p_invitation and x.guest_id = v_guest order by x.created_at desc limit 1;
+  end if;
+  if r.id is not null then
+    update rsvps x set name = btrim(p_name), attending = p_attending, party_size = greatest(0, coalesce(p_party, 1)),
+      side = coalesce(p_side, ''), phone = coalesce(p_phone, ''), note = coalesce(p_note, ''), created_at = now(),
+      edit_token = coalesce(x.edit_token, replace(gen_random_uuid()::text, '-', ''))
+    where x.id = r.id returning x.* into r;
+  else
+    insert into rsvps(invitation_id, guest_id, name, attending, party_size, side, phone, note, edit_token)
+    values (p_invitation, v_guest, btrim(p_name), p_attending, greatest(0, coalesce(p_party, 1)), coalesce(p_side, ''), coalesce(p_phone, ''), coalesce(p_note, ''),
+            replace(gen_random_uuid()::text, '-', ''))
+    returning * into r;
+  end if;
+  return query select r.id, r.edit_token;
+end $$;
+grant execute on function public.submit_rsvp(uuid, uuid, uuid, text, text, text, integer, text, text, text) to anon, authenticated;
+
+-- =========================================================
+-- KHO NHẠC MẪU (quản trị tải lên, lưu trong settings.musicLibrary): gói nào cũng chọn được.
+-- Thiệp chỉ được dùng kind = 'library' với đúng địa chỉ bài có trong kho (không mượn đường này để gắn nhạc tự tải).
+-- =========================================================
+create or replace function public.enforce_plan_limits() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare
+  v_new int := coalesce(jsonb_array_length(case when jsonb_typeof(new.content->'photos') = 'array' then new.content->'photos' end), 0);
+  v_old int := 0; v_max int; v_music_new text; v_music_old text := '';
+begin
+  if public.is_admin() then return new; end if;
+  if tg_op = 'UPDATE' then
+    if new.content is not distinct from old.content then return new; end if;
+    v_old := coalesce(jsonb_array_length(case when jsonb_typeof(old.content->'photos') = 'array' then old.content->'photos' end), 0);
+    v_music_old := coalesce(old.content->'music'->>'url', '');
+  end if;
+  v_max := public.plan_limit_photos(new.plan);
+  if v_new > v_max and v_new > v_old then
+    raise exception 'Gói hiện tại cho tối đa % ảnh. Hãy nâng cấp thiệp để thêm ảnh.', v_max;
+  end if;
+  v_music_new := coalesce(new.content->'music'->>'url', '');
+  if new.content->'music'->>'kind' = 'upload' and v_music_new <> '' and v_music_new <> v_music_old and not public.plan_upload_music(new.plan) then
+    raise exception 'Tải nhạc riêng là tính năng của gói Cao cấp.';
+  end if;
+  if new.content->'music'->>'kind' = 'library' and v_music_new <> '' and v_music_new <> v_music_old
+     and not exists(select 1 from settings s, jsonb_array_elements(coalesce(s.data->'musicLibrary', '[]'::jsonb)) m where s.id = 1 and m->>'url' = v_music_new) then
+    raise exception 'Bài nhạc không có trong kho nhạc mẫu.';
+  end if;
+  return new;
+end $$;

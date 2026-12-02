@@ -46,12 +46,12 @@ export function InvitationView({ content: c, templateId, mode, invitationId, gue
   useSectionReveal(rootRef);
   const [playing, setPlaying] = useState(false);
   const [lightbox, setLightbox] = useState<string | null>(null);
-  const hasMusic = c.music.kind === "builtin" ? !!c.music.builtin : c.music.kind === "upload" && !!c.music.url;
+  const hasMusic = c.music.kind === "builtin" ? !!c.music.builtin : (c.music.kind === "upload" || c.music.kind === "library") && !!c.music.url;
 
   useEffect(() => () => musicBox().stop(), []);
   const startMusic = () => {
     if (!hasMusic) return;
-    const ok = c.music.kind === "upload" ? musicBox().playUrl(c.music.url) : musicBox().playBuiltin(c.music.builtin);
+    const ok = c.music.kind === "upload" || c.music.kind === "library" ? musicBox().playUrl(c.music.url) : musicBox().playBuiltin(c.music.builtin);
     setPlaying(ok);
   };
   const toggleMusic = () => {
@@ -350,10 +350,25 @@ function RsvpSection({ t, c, mode, invitationId, guest, n }: { t: Template; c: I
   const [note, setNote] = useState("");
   const [msg, setMsg] = useState("");
   const [busy, setBusy] = useState(false);
-  const [done, setDone] = useState(false);
-  const key = `loimoi-rsvp-${invitationId}`;
+  // Câu trả lời đã gửi từ trình duyệt này (vé để sửa lại, không tạo dòng mới).
+  type Saved = { id?: string; token?: string; att?: Attending; size?: number; name?: string };
+  const [saved, setSaved] = useState<Saved | null>(null);
+  const [editing, setEditing] = useState(false);
+  const sending = useRef(false);
+  const key = `loimoi-rsvp-${invitationId}${guest?.id ? `-${guest.id}` : ""}`;
   useEffect(() => { if (guest?.name) setName(guest.name); }, [guest?.name]);
-  useEffect(() => { try { if (invitationId && localStorage.getItem(key)) setDone(true); } catch {} }, [key, invitationId]);
+  useEffect(() => {
+    if (!invitationId) return;
+    try {
+      const raw = localStorage.getItem(key) || localStorage.getItem(`loimoi-rsvp-${invitationId}`);
+      if (!raw) return;
+      const v: Saved = raw === "1" ? {} : JSON.parse(raw);
+      setSaved(v);
+      if (v.name) setName(v.name);
+      if (v.att) setAtt(v.att);
+      if (v.size) setSize(v.size);
+    } catch {}
+  }, [key, invitationId]);
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -361,23 +376,42 @@ function RsvpSection({ t, c, mode, invitationId, guest, n }: { t: Template; c: I
       setMsg(mode === "sample" ? "Đây là thiệp mẫu. Tạo thiệp của bạn để nhận xác nhận thật." : "Bản xem trước: khách sẽ gửi xác nhận tại đây.");
       return;
     }
-    setBusy(true); setMsg("");
+    if (sending.current) return; // chặn bấm hai lần liên tiếp
+    sending.current = true; setBusy(true); setMsg("");
     try {
-      await getApi().submitRsvp({ invitation_id: invitationId, guest_id: guest?.id || null, name: name.trim(), attending: att, party_size: att === "no" ? 0 : size, side, phone: phone.trim(), note: note.trim() });
-      try { localStorage.setItem(key, "1"); } catch {}
-      setDone(true);
+      const prev = saved?.id && saved?.token ? { id: saved.id, token: saved.token } : null;
+      const ticket = await getApi().submitRsvp({ invitation_id: invitationId, guest_id: guest?.id || null, name: name.trim(), attending: att, party_size: att === "no" ? 0 : size, side, phone: phone.trim(), note: note.trim() }, prev);
+      const v: Saved = { ...ticket, att, size: att === "no" ? 0 : size, name: name.trim() };
+      try { localStorage.setItem(key, JSON.stringify(v)); } catch {}
+      setSaved(v); setEditing(false);
       setMsg(att === "no" ? "Cảm ơn bạn đã báo. Tiếc là bạn không đến được." : "Cảm ơn bạn! Hẹn gặp bạn nhé.");
     } catch (err) {
       setMsg("Chưa gửi được: " + (err as Error).message);
     }
-    setBusy(false);
+    sending.current = false; setBusy(false);
   };
+  const ATT_LABEL: Record<Attending, string> = { yes: "Sẽ đến", maybe: "Chưa chắc", no: "Không thể đến" };
+  if (saved && !editing) {
+    return (
+      <section className="inv-sec">
+        <SecHead icon="rsvp" n={n} en="RSVP">Xác nhận tham dự</SecHead>
+        <div className="inv-rsvp-done" role="status">
+          <span className="ok" aria-hidden="true">✓</span>
+          <b>Bạn đã xác nhận</b>
+          {saved.att && <span>{saved.name ? `${saved.name} · ` : ""}{ATT_LABEL[saved.att]}{saved.att !== "no" && saved.size ? ` · ${saved.size} người` : ""}</span>}
+          {msg && <span className="inv-note">{msg}</span>}
+        </div>
+        <button className="inv-btn fill" type="button" disabled aria-disabled="true">✓ Đã xác nhận</button>
+        <button className="inv-link" type="button" onClick={() => { setEditing(true); setMsg(""); }}>Đổi câu trả lời</button>
+      </section>
+    );
+  }
   const opts: [Attending, string][] = [["yes", "Sẽ đến"], ["maybe", "Chưa chắc"], ["no", "Không thể đến"]];
   return (
     <section className="inv-sec">
       <SecHead icon="rsvp" n={n} en="RSVP">Xác nhận tham dự</SecHead>
       <p>{cat.rsvp}</p>
-      {done && !msg && <div className="inv-note">Bạn đã gửi xác nhận. Gửi lại nếu muốn đổi câu trả lời.</div>}
+      {editing && <div className="inv-note">Sửa câu trả lời rồi bấm Cập nhật. Câu trả lời cũ sẽ được thay, không bị gửi trùng.</div>}
       <form className="inv-form" onSubmit={submit}>
         <input required maxLength={100} placeholder="Tên của bạn" value={name} onChange={(e) => setName(e.target.value)} aria-label="Tên của bạn" />
         <div className="opts" role="radiogroup" aria-label="Bạn có tham dự không">
@@ -401,7 +435,8 @@ function RsvpSection({ t, c, mode, invitationId, guest, n }: { t: Template; c: I
         )}
         <input maxLength={20} inputMode="tel" placeholder="Số điện thoại (không bắt buộc)" value={phone} onChange={(e) => setPhone(e.target.value)} aria-label="Số điện thoại" />
         <textarea maxLength={500} placeholder="Ghi chú cho gia chủ (không bắt buộc)" value={note} onChange={(e) => setNote(e.target.value)} aria-label="Ghi chú" />
-        <button className="inv-btn fill" type="submit" disabled={busy}>{busy ? "Đang gửi…" : "Gửi xác nhận"}</button>
+        <button className="inv-btn fill" type="submit" disabled={busy}>{busy ? "Đang gửi…" : editing ? "Cập nhật xác nhận" : "Gửi xác nhận"}</button>
+        {editing && <button className="inv-link" type="button" onClick={() => setEditing(false)}>Huỷ, giữ câu trả lời cũ</button>}
         {msg && <div className="inv-note" role="status">{msg}</div>}
       </form>
     </section>

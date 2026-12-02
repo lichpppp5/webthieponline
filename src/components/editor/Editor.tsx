@@ -150,7 +150,7 @@ export function Editor({ initial, templateId }: { initial?: Invitation; template
   const [previewing, setPreviewing] = useState(false);
   const previewMusic = () => {
     if (previewing) { musicBox().stop(); setPreviewing(false); return; }
-    const ok = c.music.kind === "upload" ? musicBox().playUrl(c.music.url) : musicBox().playBuiltin(c.music.builtin);
+    const ok = c.music.kind === "upload" || c.music.kind === "library" ? musicBox().playUrl(c.music.url) : musicBox().playBuiltin(c.music.builtin);
     setPreviewing(ok);
   };
   useEffect(() => () => musicBox().stop(), []);
@@ -446,11 +446,19 @@ export function Editor({ initial, templateId }: { initial?: Invitation; template
 
           <S id="nhac" active={active} onFocus={focusStep}><Panel title="Nhạc nền" defaultOpen={false}>
             <div className="flex flex-wrap gap-2">
-              {([["builtin", "Nhạc có sẵn"], ["upload", "Tải nhạc của bạn"], ["none", "Không dùng nhạc"]] as const).map(([k, l]) => (
-                <button key={k} className="btn btn-sm" style={c.music.kind === k ? { borderColor: "var(--accent)", color: "var(--accent)" } : undefined} onClick={() => up({ music: { ...c.music, kind: k } })}>{l}{k === "upload" && <PaidTag on={limits.uploadMusic} />}</button>
+              {([["builtin", "Nhạc có sẵn"], ...(settings.musicLibrary.length ? [["library", "Kho nhạc mẫu"]] : []), ["upload", "Tải nhạc của bạn"], ["none", "Không dùng nhạc"]] as ["builtin" | "library" | "upload" | "none", string][]).map(([k, l]) => (
+                <button key={k} className="btn btn-sm" style={c.music.kind === k ? { borderColor: "var(--accent)", color: "var(--accent)" } : undefined}
+                  onClick={() => up({ music: k === "library" ? { kind: "library", builtin: settings.musicLibrary[0].id, url: settings.musicLibrary[0].url } : { ...c.music, kind: k, url: k === "upload" && c.music.kind === "upload" ? c.music.url : k === "upload" ? "" : c.music.url } })}>
+                  {l}{k === "upload" && <PaidTag on={limits.uploadMusic} />}
+                </button>
               ))}
             </div>
             {c.music.kind === "builtin" && <Select id="music" label="Giai điệu" value={c.music.builtin} onChange={(v) => up({ music: { ...c.music, builtin: v } })} options={MUSIC_LIST} />}
+            {c.music.kind === "library" && (
+              <Select id="music-lib" label="Bài nhạc (miễn phí cho mọi gói)" value={settings.musicLibrary.find((m) => m.url === c.music.url)?.id || ""}
+                onChange={(v) => { const m = settings.musicLibrary.find((x) => x.id === v); if (m) up({ music: { kind: "library", builtin: m.id, url: m.url } }); }}
+                options={[...(settings.musicLibrary.some((m) => m.url === c.music.url) ? [] : [["", "Chọn bài…"] as [string, string]]), ...settings.musicLibrary.map((m) => [m.id, m.name] as [string, string])]} />
+            )}
             {c.music.kind === "upload" && !limits.uploadMusic && c.music.url === "" && (
               <p className="plan-note"><Lock size={14} /> Tải nhạc riêng thuộc gói Cao cấp. Gói Miễn phí dùng các giai điệu có sẵn. <Link href="/nang-cap" target={id ? undefined : "_blank"} className="underline">Nâng cấp tài khoản</Link></p>
             )}

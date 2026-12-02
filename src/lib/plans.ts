@@ -55,6 +55,7 @@ export const DEFAULT_SETTINGS: SiteSettings = {
   templates: {},
   samplePhotos: {},
   thumbPhotos: true,
+  musicLibrary: [],
 };
 
 /** Ghép cấu hình đã lưu với mặc định, để thêm trường mới không làm hỏng dữ liệu cũ. */
@@ -70,6 +71,7 @@ export function normalizeSettings(s: Partial<SiteSettings> | null | undefined): 
     site: { ...DEFAULT_SITE, ...(s?.site || {}), announcement: { ...DEFAULT_SITE.announcement, ...(s?.site?.announcement || {}) } },
     emails, plans, bank: { ...DEFAULT_SETTINGS.bank, ...(s?.bank || {}) }, templates: { ...(s?.templates || {}) },
     samplePhotos: { ...(s?.samplePhotos || {}) }, thumbPhotos: s?.thumbPhotos ?? true,
+    musicLibrary: Array.isArray(s?.musicLibrary) ? s!.musicLibrary!.filter((m) => m && m.url) : [],
   };
 }
 
