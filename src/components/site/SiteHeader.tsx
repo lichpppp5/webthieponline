@@ -115,6 +115,7 @@ export function SiteHeader() {
           ) : (
             <>
               <Link href="/dang-nhap" className="btn btn-sm btn-ghost">Đăng nhập</Link>
+              <Link href="/dang-nhap?tab=dang-ky" className="btn btn-sm btn-ghost hidden xl:inline-flex">Đăng ký</Link>
               <Link href="/mau-thiep" className="btn btn-sm btn-primary rounded-full px-4">Tạo thiệp miễn phí</Link>
             </>
           )}
@@ -162,6 +163,7 @@ export function SiteHeader() {
                   <>
                     <Link href="/mau-thiep" className="btn btn-primary">Tạo thiệp miễn phí</Link>
                     <Link href="/dang-nhap" className="btn">Đăng nhập</Link>
+                    <Link href="/dang-nhap?tab=dang-ky" className="btn">Đăng ký</Link>
                   </>
                 )}
               </div>

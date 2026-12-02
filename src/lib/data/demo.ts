@@ -92,6 +92,7 @@ export function demoApi(): DataApi {
       setUser({ id: "demo-" + email.toLowerCase(), email });
     },
     googleEnabled: true,
+    async signInWithGoogleIdToken() { throw new Error("Chế độ demo không dùng Google One Tap."); },
     async signInWithGoogle(_next, demoEmail) {
       const email = (demoEmail || "").trim().toLowerCase();
       if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) throw new Error("Hãy nhập địa chỉ Gmail.");

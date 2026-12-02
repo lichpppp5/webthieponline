@@ -37,6 +37,8 @@ export interface DataApi {
   googleEnabled: boolean;
   /** Đăng nhập / đăng ký bằng Google. Supabase: chuyển sang trang Google rồi quay lại `next`. Demo: giả lập bằng email nhập vào. */
   signInWithGoogle(next: string, demoEmail?: string): Promise<void>;
+  /** Google One Tap: đăng nhập bằng mã (ID token) Google trả về ngay trên trang, không cần chuyển trang. */
+  signInWithGoogleIdToken(token: string, nonce: string): Promise<void>;
   signUp(email: string, password: string): Promise<{ needsConfirm: boolean }>;
   resetPassword(email: string): Promise<void>;
   signOut(): Promise<void>;

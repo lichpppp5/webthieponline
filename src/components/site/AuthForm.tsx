@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { getApi } from "@/lib/data";
 import { safeNext } from "@/lib/safeNext";
 import { useAuth } from "./AuthProvider";
+import { GoogleOneTap } from "./GoogleOneTap";
 
 type Tab = "in" | "up" | "reset";
 
@@ -26,6 +27,8 @@ export function AuthForm() {
   const [justSigned, setJustSigned] = useState(false);
   useEffect(() => {
     const q = new URLSearchParams(window.location.search);
+    // /dang-nhap?tab=dang-ky (nút "Đăng ký") mở thẳng tab tạo tài khoản
+    if (q.get("tab") === "dang-ky") setTab("up");
     if (q.get("google") === "1") setJustSigned(true);
     // Google / Supabase trả lỗi qua địa chỉ (?error_description=… hoặc #error_description=…)
     const h = new URLSearchParams(window.location.hash.replace(/^#/, ""));
@@ -73,6 +76,10 @@ export function AuthForm() {
     );
   return (
     <div className="card w-full max-w-md p-7 sm:p-9">
+      {tab !== "reset" && (
+        <GoogleOneTap context={tab === "up" ? "signup" : "signin"} onSuccess={() => { setJustSigned(true); router.replace(next()); }}
+          onError={(m) => setMsg({ ok: false, text: `Đăng nhập Google chưa thành công: ${m}` })} />
+      )}
       <h1 className="font-display text-3xl font-bold">{title}</h1>
       <p className="muted mt-1 text-sm">{tab === "up" ? "Miễn phí. Lưu thiệp và theo dõi khách mời ở một nơi." : tab === "in" ? "Chào mừng bạn quay lại." : "Nhập email, chúng tôi gửi link đặt lại mật khẩu."}</p>
       {mode === "demo" && <p className="mt-4 rounded-xl px-3 py-2 text-sm" style={{ background: "var(--soft)" }}>Chế độ demo: nhập email bất kỳ, mật khẩu bất kỳ để vào thử.</p>}
