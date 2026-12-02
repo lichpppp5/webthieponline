@@ -1627,3 +1627,9 @@ button.adm-link { width: 100%; text-align: left; background: none; border: 0; cu
 .inv-rsvp-done b { font-family: var(--t-disp); font-size: 20px; color: var(--t-accent); }
 .inv-btn:disabled { opacity: .75; cursor: default; }
 .inv-link { background: none; border: none; color: var(--t-muted); text-decoration: underline; font-size: 13px; cursor: pointer; padding: 6px; font-family: var(--t-body); }
+
+/* Số kiểu chữ thẳng hàng (lining) cho mọi chữ số trong thiệp và trang web.
+   Cormorant Garamond / Playfair mặc định dùng số kiểu cổ (oldstyle): "10" trông như "IO", "0" như "o". */
+html, body, .inv, .inv * { font-variant-numeric: lining-nums; }
+.inv-cal .g, .inv-cd b, .adm-gate-code { font-variant-numeric: lining-nums tabular-nums; }
+.tabular-nums { --tw-numeric-figure: lining-nums; }
