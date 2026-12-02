@@ -539,6 +539,71 @@ const SAMPLES: Record<CategoryId, Sample> = {
   sukien: { name1: "Year End Party 2026", subtitle: "Đêm tri ân đội ngũ", events: [ev("Gala tất niên", "2027-01-22", "18:30", "Khách sạn (ví dụ) · Sảnh lớn", "Quận 1, TP. Hồ Chí Minh")], dressCode: "Dạ hội · Đen & vàng" },
 };
 
+/* ----- Tên mẫu đa dạng: mỗi mẫu thiệp lấy một cặp tên khác nhau (cố định theo mã mẫu) ----- */
+type Couple = { groom: [string, string]; bride: [string, string]; gp: [string, string]; bp: [string, string]; ga: string; ba: string };
+// [họ tên đệm, tên gọi]; gp/bp: [bố, mẹ] nhà trai / nhà gái; ga/ba: địa chỉ hai nhà.
+const COUPLES: Couple[] = [
+  { groom: ["Trần", "Minh Khôi"], bride: ["Nguyễn", "Thu An"], gp: ["Trần Văn Hải", "Lê Thị Hoa"], bp: ["Nguyễn Quốc Bảo", "Phạm Thị Lan"], ga: "Q. Bình Thạnh, TP. Hồ Chí Minh", ba: "TP. Biên Hòa, Đồng Nai" },
+  { groom: ["Lê", "Hoàng Nam"], bride: ["Phạm", "Ngọc Linh"], gp: ["Lê Văn Thành", "Nguyễn Thị Mai"], bp: ["Phạm Minh Đức", "Trần Thị Hằng"], ga: "Q. Cầu Giấy, Hà Nội", ba: "Q. Long Biên, Hà Nội" },
+  { groom: ["Nguyễn", "Đức Anh"], bride: ["Võ", "Thảo Vy"], gp: ["Nguyễn Văn Tâm", "Đỗ Thị Thu"], bp: ["Võ Thành Long", "Huỳnh Thị Ngọc"], ga: "Q. Hải Châu, Đà Nẵng", ba: "TP. Hội An, Quảng Nam" },
+  { groom: ["Phạm", "Quang Huy"], bride: ["Đặng", "Khánh Linh"], gp: ["Phạm Văn Lợi", "Bùi Thị Nga"], bp: ["Đặng Quốc Hưng", "Lý Thị Hồng"], ga: "TP. Thủ Đức, TP. Hồ Chí Minh", ba: "Q. 7, TP. Hồ Chí Minh" },
+  { groom: ["Hoàng", "Gia Bảo"], bride: ["Trịnh", "Mai Anh"], gp: ["Hoàng Văn Phú", "Ngô Thị Bích"], bp: ["Trịnh Đình Khoa", "Vũ Thị Yến"], ga: "TP. Hải Phòng", ba: "TP. Hạ Long, Quảng Ninh" },
+  { groom: ["Vũ", "Tuấn Kiệt"], bride: ["Lý", "Bảo Châu"], gp: ["Vũ Văn Sơn", "Trần Thị Lý"], bp: ["Lý Minh Tân", "Châu Thị Diễm"], ga: "TP. Cần Thơ", ba: "TP. Long Xuyên, An Giang" },
+  { groom: ["Đỗ", "Thành Đạt"], bride: ["Bùi", "Phương Thảo"], gp: ["Đỗ Văn Quý", "Phan Thị Hạnh"], bp: ["Bùi Xuân Trường", "Đinh Thị Loan"], ga: "TP. Nam Định", ba: "TP. Ninh Bình" },
+  { groom: ["Huỳnh", "Nhật Minh"], bride: ["Trương", "Gia Hân"], gp: ["Huỳnh Văn Lộc", "Lâm Thị Kim"], bp: ["Trương Quốc Việt", "Tạ Thị Xuân"], ga: "TP. Nha Trang, Khánh Hòa", ba: "TP. Tuy Hòa, Phú Yên" },
+  { groom: ["Bùi", "Anh Tuấn"], bride: ["Ngô", "Thanh Hương"], gp: ["Bùi Văn Hòa", "Lương Thị Mến"], bp: ["Ngô Đức Thắng", "Đào Thị Tuyết"], ga: "TP. Vinh, Nghệ An", ba: "TP. Hà Tĩnh" },
+  { groom: ["Đặng", "Hải Đăng"], bride: ["Lâm", "Tú Anh"], gp: ["Đặng Văn Minh", "Hồ Thị Sen"], bp: ["Lâm Chí Thanh", "Quách Thị Lệ"], ga: "Q. 3, TP. Hồ Chí Minh", ba: "Q. 10, TP. Hồ Chí Minh" },
+  { groom: ["Phan", "Trung Hiếu"], bride: ["Hồ", "Diệu Linh"], gp: ["Phan Văn Dũng", "Mai Thị Hương"], bp: ["Hồ Sỹ Tùng", "Kiều Thị Thanh"], ga: "TP. Huế", ba: "TP. Đông Hà, Quảng Trị" },
+  { groom: ["Ngô", "Bảo Long"], bride: ["Dương", "Quỳnh Như"], gp: ["Ngô Văn Kiên", "Tô Thị Nhung"], bp: ["Dương Minh Phát", "Lại Thị Thu"], ga: "TP. Biên Hòa, Đồng Nai", ba: "TP. Thủ Dầu Một, Bình Dương" },
+  { groom: ["Trương", "Văn Khoa"], bride: ["Mai", "Hồng Nhung"], gp: ["Trương Văn Bình", "Hà Thị Liên"], bp: ["Mai Xuân Hùng", "Cao Thị Duyên"], ga: "TP. Thanh Hóa", ba: "TP. Sầm Sơn, Thanh Hóa" },
+  { groom: ["Lý", "Thiên Phúc"], bride: ["Tô", "Ngọc Hà"], gp: ["Lý Văn Cường", "Thái Thị Hoa"], bp: ["Tô Quang Định", "Âu Thị Ngân"], ga: "TP. Đà Lạt, Lâm Đồng", ba: "TP. Bảo Lộc, Lâm Đồng" },
+  { groom: ["Đinh", "Công Thành"], bride: ["Lương", "Minh Thư"], gp: ["Đinh Văn Hưng", "Vương Thị Thanh"], bp: ["Lương Văn Tài", "Nghiêm Thị Hoà"], ga: "TP. Bắc Ninh", ba: "TP. Từ Sơn, Bắc Ninh" },
+  { groom: ["Võ", "Hữu Phước"], bride: ["Châu", "Kim Ngân"], gp: ["Võ Văn Thắng", "Lê Thị Út"], bp: ["Châu Minh Tài", "Trần Thị Bé"], ga: "TP. Mỹ Tho, Tiền Giang", ba: "TP. Bến Tre" },
+  { groom: ["Cao", "Đình Nguyên"], bride: ["Hà", "Thu Trang"], gp: ["Cao Văn Thịnh", "Đoàn Thị Hiền"], bp: ["Hà Mạnh Cường", "Phí Thị Lan"], ga: "TP. Thái Nguyên", ba: "TP. Việt Trì, Phú Thọ" },
+  { groom: ["Tạ", "Duy Khánh"], bride: ["Kiều", "Anh Thư"], gp: ["Tạ Văn Nghĩa", "Vi Thị Hạnh"], bp: ["Kiều Văn Lâm", "Ninh Thị Hoa"], ga: "Q. Hoàng Mai, Hà Nội", ba: "Q. Thanh Xuân, Hà Nội" },
+];
+const BIRTHDAYS: [string, string, string][] = [
+  ["Bảo Ngọc", "tròn 25 tuổi", "LE BAO NGOC"], ["Minh Châu", "tròn 18 tuổi", "TRAN MINH CHAU"], ["Hoàng Long", "tròn 30 tuổi", "NGUYEN HOANG LONG"],
+  ["Khánh Vy", "tròn 22 tuổi", "PHAM KHANH VY"], ["Tuấn Anh", "tròn 40 tuổi", "VU TUAN ANH"], ["Thanh Trúc", "tròn 20 tuổi", "DO THANH TRUC"],
+];
+const BABIES: [string, string][] = [
+  ["Bé Su Su", "Nguyễn Gia Hân · tròn 1 tuổi"], ["Bé Bông", "Trần Ngọc Diệp · tròn 1 tuổi"], ["Bé Tôm", "Lê Minh Quân · tròn 1 tuổi"],
+  ["Bé Mít", "Phạm Bảo Anh · tròn 1 tuổi"], ["Bé Cốm", "Vũ Đức Minh · tròn 1 tuổi"], ["Bé Kem", "Đỗ An Nhiên · tròn 1 tuổi"],
+];
+/** Chia tên lần lượt theo thứ tự mẫu trong cùng loại thiệp: mẫu đứng cạnh nhau luôn khác tên, mỗi mẫu luôn cố định một bộ tên. */
+const pick = (id: string, n: number) => {
+  const t = TEMPLATES.find((x) => x.id === id);
+  const i = t ? TEMPLATES.filter((x) => x.cat === t.cat).indexOf(t) : 0;
+  return Math.max(0, i) % n;
+};
+const upNoMark = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D").toUpperCase();
+
+function variedSample(t: Template): Sample {
+  if (t.cat === "cuoi") {
+    const c = COUPLES[pick(t.id, COUPLES.length)];
+    return {
+      name1: c.groom[1], name2: c.bride[1],
+      families: {
+        a: { label: "Nhà trai", father: `Ông ${c.gp[0]}`, mother: `Bà ${c.gp[1]}`, address: c.ga },
+        b: { label: "Nhà gái", father: `Ông ${c.bp[0]}`, mother: `Bà ${c.bp[1]}`, address: c.ba },
+      },
+      banks: [
+        { label: "Mừng cưới chú rể", bin: "970436", account: "0123456789", holder: upNoMark(`${c.groom[0]} ${c.groom[1]}`) },
+        { label: "Mừng cưới cô dâu", bin: "970407", account: "1903123456789", holder: upNoMark(`${c.bride[0]} ${c.bride[1]}`) },
+      ],
+    };
+  }
+  if (t.cat === "sinhnhat") {
+    const [n, sub, holder] = BIRTHDAYS[pick(t.id, BIRTHDAYS.length)];
+    return { name1: n, subtitle: sub, banks: [{ label: "Gửi quà", bin: "970422", account: "0987654321", holder }] };
+  }
+  if (t.cat === "thoinoi") {
+    const [n, sub] = BABIES[pick(t.id, BABIES.length)];
+    return { name1: n, subtitle: sub };
+  }
+  return {};
+}
+
 /** Nội dung mẫu riêng cho một số mẫu (ghi đè nội dung mẫu theo loại thiệp). */
 const TEMPLATE_SAMPLES: Record<string, Sample> = {
   "tot-nghiep": { name1: "Nguyễn Minh Anh", subtitle: "Cử nhân Kinh tế · Khoá 2023–2027", events: [ev("Lễ tốt nghiệp", "2027-06-20", "08:00", "Hội trường A (ví dụ)", "Quận Đống Đa, Hà Nội")],
@@ -589,7 +654,7 @@ const TEMPLATE_SAMPLES: Record<string, Sample> = {
 export function defaultContent(templateId: string, sample = true): InvitationContent {
   const t = getTemplate(templateId);
   const c = CATMAP[t.cat];
-  const s: Sample = sample ? JSON.parse(JSON.stringify({ ...SAMPLES[t.cat], ...(TEMPLATE_SAMPLES[t.id] || {}) })) : {};
+  const s: Sample = sample ? JSON.parse(JSON.stringify({ ...SAMPLES[t.cat], ...variedSample(t), ...(TEMPLATE_SAMPLES[t.id] || {}) })) : {};
   return {
     name1: s.name1 || "",
     name2: s.name2 || "",
