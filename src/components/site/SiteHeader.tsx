@@ -3,7 +3,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { ArrowRight, ChevronDown, Clapperboard, LayoutGrid, LogOut, Menu, ShieldCheck, X } from "lucide-react";
+import { ArrowRight, ChevronDown, Clapperboard, LayoutGrid, LogOut, Menu, ShieldCheck, X, LogIn, UserPlus } from "lucide-react";
 import { ThemeToggle } from "./ThemeToggle";
 import { Logo } from "./Logo";
 import { useAuth } from "./AuthProvider";
@@ -114,14 +114,15 @@ export function SiteHeader() {
             </>
           ) : (
             <>
-              <Link href="/dang-nhap" className="btn btn-sm btn-ghost">Đăng nhập</Link>
-              <Link href="/dang-nhap?tab=dang-ky" className="btn btn-sm btn-ghost hidden xl:inline-flex">Đăng ký</Link>
-              <Link href="/mau-thiep" className="btn btn-sm btn-primary rounded-full px-4">Tạo thiệp miễn phí</Link>
+              <div className="auth-pair" role="group" aria-label="Tài khoản">
+                <Link href="/dang-nhap" className="auth-in" aria-label="Đăng nhập" title="Đăng nhập"><LogIn size={15} aria-hidden="true" /><span className="auth-txt">Đăng nhập</span></Link>
+                <Link href="/dang-nhap?tab=dang-ky" className="auth-up"><UserPlus size={15} aria-hidden="true" />Đăng ký</Link>
+              </div>
             </>
           )}
         </div>
         <div className="ml-auto flex items-center gap-2 lg:hidden">
-          {!user && <Link href="/mau-thiep" className="btn btn-sm btn-primary rounded-full">Tạo thiệp</Link>}
+          {ready && !user && <Link href="/dang-nhap" className="auth-in auth-in-sm" aria-label="Đăng nhập"><LogIn size={15} aria-hidden="true" /><span>Đăng nhập</span></Link>}
           <button className="btn btn-sm" onClick={() => setOpen(true)} aria-expanded={open} aria-label="Mở menu"><Menu size={18} /></button>
         </div>
       </div>
@@ -161,9 +162,8 @@ export function SiteHeader() {
                   </>
                 ) : (
                   <>
-                    <Link href="/mau-thiep" className="btn btn-primary">Tạo thiệp miễn phí</Link>
-                    <Link href="/dang-nhap" className="btn">Đăng nhập</Link>
-                    <Link href="/dang-nhap?tab=dang-ky" className="btn">Đăng ký</Link>
+                    <Link href="/dang-nhap?tab=dang-ky" className="btn btn-primary"><UserPlus size={16} /> Đăng ký miễn phí</Link>
+                    <Link href="/dang-nhap" className="btn"><LogIn size={16} /> Đăng nhập</Link>
                   </>
                 )}
               </div>
