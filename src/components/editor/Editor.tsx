@@ -57,7 +57,7 @@ function PlanCard({ plan, acc, photos, compact }: { plan: PlanId; acc: MyAccount
 
 const emptyEvent = (): EventItem => ({ title: "", date: "", time: "", venue: "", address: "", mapUrl: "" });
 
-export function Editor({ initial, templateId }: { initial?: Invitation; templateId?: string }) {
+export function Editor({ initial, templateId, musicPick }: { initial?: Invitation; templateId?: string; musicPick?: string }) {
   const router = useRouter();
   const toast = useToast();
   const [id, setId] = useState(initial?.id || "");
@@ -74,6 +74,18 @@ export function Editor({ initial, templateId }: { initial?: Invitation; template
   const t = getTemplate(tpl);
   const cat = CATMAP[t.cat];
   const settings = useSettings();
+  // Nhạc đã chọn ở trang xem thiệp mẫu (?nhac=b:<giai điệu> | l:<mã bài kho nhạc> | none): áp dụng cho thiệp mới.
+  const pickedMusic = useRef(false);
+  useEffect(() => {
+    if (initial || !musicPick || pickedMusic.current) return;
+    const [k, v] = musicPick.split(":");
+    if (k === "b" && MUSIC_LIST.some(([id]) => id === v)) { pickedMusic.current = true; setC((x) => ({ ...x, music: { kind: "builtin", builtin: v, url: "" } })); }
+    else if (k === "none") { pickedMusic.current = true; setC((x) => ({ ...x, music: { ...x.music, kind: "none" } })); }
+    else if (k === "l") {
+      const m = settings.musicLibrary.find((x) => x.id === v);
+      if (m) { pickedMusic.current = true; setC((x) => ({ ...x, music: { kind: "library", builtin: m.id, url: m.url } })); }
+    }
+  }, [initial, musicPick, settings.musicLibrary]);
   // Gói hiệu lực = gói cao hơn giữa gói đã ghi trên thiệp và gói hiện tại của tài khoản
   // (thiệp mới chưa lưu cũng được hưởng ngay gói của tài khoản).
   const [acc, setAcc] = useState<MyAccount | null>(null);
